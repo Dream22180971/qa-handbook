@@ -1,0 +1,133 @@
+# API 测试数据示例（YAML）
+# 所有域名、账号、订单号与 Token 均为虚构，仅用于接口测试练习。
+# 使用前请按你的被测接口调整路径、字段名与业务码。
+
+baseUrl: "https://api-test.example.com"
+
+login:
+  - name: "手机号与验证码正确，登录成功"
+    method: POST
+    path: /api/v1/auth/login
+    headers:
+      Content-Type: application/json
+    body:
+      phone: "13800000000"
+      code: "123456"
+    expected:
+      httpStatus: 200
+      businessCode: 0
+      fields:
+        - data.token
+  - name: "验证码错误，登录失败"
+    method: POST
+    path: /api/v1/auth/login
+    headers:
+      Content-Type: application/json
+    body:
+      phone: "13800000000"
+      code: "000000"
+    expected:
+      httpStatus: 200
+      businessCode: 1001
+      message: "验证码错误或已过期"
+  - name: "手机号格式错误"
+    method: POST
+    path: /api/v1/auth/login
+    headers:
+      Content-Type: application/json
+    body:
+      phone: "1380000"
+      code: "123456"
+    expected:
+      httpStatus: 400
+      businessCode: 1002
+
+order:
+  - name: "查询存在的订单"
+    method: GET
+    path: /api/v1/orders/SO202612180001
+    headers:
+      Authorization: "Bearer {{token}}"
+    expected:
+      httpStatus: 200
+      businessCode: 0
+      fields:
+        - data.orderNo
+        - data.amount
+  - name: "查询不存在的订单"
+    method: GET
+    path: /api/v1/orders/SO_DOES_NOT_EXIST
+    headers:
+      Authorization: "Bearer {{token}}"
+    expected:
+      httpStatus: 200
+      businessCode: 40401
+  - name: "未登录查询订单"
+    method: GET
+    path: /api/v1/orders/SO202612180001
+    expected:
+      httpStatus: 401
+  - name: "创建订单（正常参数）"
+    method: POST
+    path: /api/v1/orders
+    headers:
+      Content-Type: application/json
+      Authorization: "Bearer {{token}}"
+    body:
+      sku: "SKU-1001"
+      quantity: 2
+      couponId: "CPN-20261218"
+    idempotencyKey: "req-7f3c2a10-0001"
+    expected:
+      httpStatus: 200
+      businessCode: 0
+  - name: "创建订单（数量为边界值 0，应拒绝）"
+    method: POST
+    path: /api/v1/orders
+    headers:
+      Content-Type: application/json
+      Authorization: "Bearer {{token}}"
+    body:
+      sku: "SKU-1001"
+      quantity: 0
+    expected:
+      httpStatus: 400
+      businessCode: 2001
+  - name: "创建订单（数量超出库存，应拒绝）"
+    method: POST
+    path: /api/v1/orders
+    headers:
+      Content-Type: application/json
+      Authorization: "Bearer {{token}}"
+    body:
+      sku: "SKU-1001"
+      quantity: 9999
+    expected:
+      httpStatus: 400
+      businessCode: 2002
+
+refund:
+  - name: "对已支付订单发起全额退款"
+    method: POST
+    path: /api/v1/orders/SO202612180001/refund
+    headers:
+      Content-Type: application/json
+      Authorization: "Bearer {{token}}"
+    body:
+      reason: "用户取消"
+      amount: 100
+    expected:
+      httpStatus: 200
+      businessCode: 0
+  - name: "重复退款应被拒绝"
+    method: POST
+    path: /api/v1/orders/SO202612180001/refund
+    headers:
+      Content-Type: application/json
+      Authorization: "Bearer {{token}}"
+    body:
+      reason: "用户取消"
+      amount: 100
+    expected:
+      httpStatus: 200
+      businessCode: 3002

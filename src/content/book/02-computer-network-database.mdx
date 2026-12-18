@@ -1,0 +1,350 @@
+---
+title: 计算机、网络与数据库常识
+---
+import Callout from '../../components/Callout.astro';
+import Problem from '../../components/Problem.astro';
+import Answer from '../../components/Answer.astro';
+
+<Callout type="conclusion">
+测试中遇到的很多现象——页面打不开、接口报 500、数据对不上——背后都是计算机、网络和数据库的基本机制。本章不要求你成为开发工程师，只讲测试最常用的三块常识：**一次网页请求经过了什么、HTTP 状态码怎么读、数据存在哪里以及怎么用 SQL 查它。**
+</Callout>
+
+## 2.1 一台电脑里有什么
+
+你每天用的电脑、手机，以及机房里运行的服务器，基本组成都差不多：
+
+| 部件 | 作用 | 和测试的关系 |
+| --- | --- | --- |
+| CPU | 执行计算和控制指令 | 性能测试里关注它的占用率；高负载可能导致响应变慢 |
+| 内存 | 临时存放正在运行的程序和数据 | 内存泄漏、缓存问题常常表现为越来越慢或服务重启 |
+| 硬盘（存储） | 长期保存文件与数据库数据 | 日志、上传文件、数据库落盘都在这里 |
+| 操作系统 | 管理硬件、进程与文件 | 测试环境常见 Linux；客户端常见 Windows、macOS、Android、iOS |
+| 浏览器 / App | 把页面和数据呈现给用户 | 兼容性测试的对象；开发者工具是测试定位问题的入口 |
+
+**客户端（Client）** 是用户手里的浏览器或 App，负责展示和交互；**服务端（Server）** 是提供数据和业务的程序，运行在远处的服务器上。用户点击登录按钮时，客户端把请求发给服务端，服务端处理后再把结果返回。
+
+## 2.2 一次网页请求发生了什么
+
+### 2.2.1 从输入网址到页面显示
+
+当你在浏览器地址栏输入一个网址并回车，大致发生以下步骤：
+
+1. **DNS 解析**：把域名（如 `example.com`）翻译成服务器的 IP 地址，类似查电话簿。
+2. **建立连接**：浏览器与服务器通过 TCP 建立连接；如果是 HTTPS，还要进行 TLS 握手以加密通信。
+3. **发送 HTTP 请求**：浏览器按 HTTP 协议发出请求，说明要访问的路径、方法、请求头与可能携带的数据。
+4. **服务器处理**：服务端的路由、业务代码、数据库或缓存协同工作，生成响应。
+5. **返回 HTTP 响应**：响应包含状态码、响应头和响应体（通常是 HTML、JSON 或文件）。
+6. **浏览器渲染**：浏览器解析 HTML、加载 CSS 与 JavaScript，并再次发起图片、样式、接口等请求，最终呈现页面。
+
+<figure>
+  <div class="figure-scroll">
+  <svg viewBox="0 0 720 118" role="img" aria-label="浏览器请求服务器的流程示意图" style="width:100%;font-family:var(--font-sans);font-size:13px">
+    <defs>
+      <marker id="ch2-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+        <path d="M0,0 L8,4 L0,8 z" fill="currentColor" />
+      </marker>
+    </defs>
+    <g fill="none" stroke="currentColor" stroke-width="1.2">
+      <rect x="4" y="22" width="128" height="46" rx="2" />
+      <rect x="196" y="22" width="128" height="46" rx="2" />
+      <rect x="388" y="22" width="128" height="46" rx="2" />
+      <rect x="588" y="22" width="128" height="46" rx="2" />
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="68" y="43">浏览器 / App</text>
+      <text x="68" y="59" font-size="11" opacity="0.7">客户端</text>
+      <text x="260" y="43">DNS + 网络连接</text>
+      <text x="260" y="59" font-size="11" opacity="0.7">域名解析 · TCP/TLS</text>
+      <text x="452" y="43">服务端</text>
+      <text x="452" y="59" font-size="11" opacity="0.7">接口 · 业务逻辑</text>
+      <text x="652" y="43">数据库 / 缓存</text>
+      <text x="652" y="59" font-size="11" opacity="0.7">存取数据</text>
+    </g>
+    <g stroke="currentColor" stroke-width="1.2" marker-end="url(#ch2-arrow)">
+      <line x1="132" y1="45" x2="192" y2="45" />
+      <line x1="324" y1="45" x2="384" y2="45" />
+      <line x1="516" y1="45" x2="584" y2="45" />
+    </g>
+    <text x="360" y="100" fill="currentColor" text-anchor="middle" font-size="12" opacity="0.75">响应原路返回：状态码 + 响应头 + 响应体（HTML / JSON / 文件）</text>
+  </svg>
+  </div>
+  <figcaption>图 2-1　一次网页请求的主要环节：任何一环出问题，用户看到的现象都可能是「页面没反应」</figcaption>
+</figure>
+
+知道这条链路的意义在于定位问题：页面打不开，可能是本地网络、DNS、服务端故障，也可能是前端代码报错。只看到「打不开」就提缺陷，开发很难处理；能说清「请求有没有发出去、返回了什么状态码」，才是有用的测试信息。
+
+### 2.2.2 HTTP 请求与响应
+
+HTTP 报文由三部分组成：**起始行、头部（Headers）、正文（Body）**。一个请求大概是：
+
+```http
+POST /api/login HTTP/1.1
+Host: example.com
+Content-Type: application/json
+
+{"phone":"13800000000","code":"123456"}
+```
+
+对应的响应大概是：
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"code":0,"message":"success","data":{"token":"..."}}
+```
+
+常见请求方法：
+
+| 方法 | 典型用途 | 是否常带请求体 |
+| --- | --- | --- |
+| GET | 查询数据，如获取商品列表 | 通常不带 |
+| POST | 新建资源或提交动作，如登录、下单 | 通常带 |
+| PUT / PATCH | 更新资源（整体替换 / 局部修改） | 通常带 |
+| DELETE | 删除资源 | 通常不带 |
+
+### 2.2.3 HTTP 状态码怎么读
+
+状态码是服务端对请求处理结果的第一层说明，按首位数字分五类：
+
+| 类别 | 含义 | 常见状态码 |
+| --- | --- | --- |
+| 1xx | 信息，请求已收到继续处理 | 101 协议切换 |
+| 2xx | 成功 | 200 OK、201 Created、204 No Content |
+| 3xx | 重定向 | 301 永久重定向、302 临时重定向、304 未修改（缓存） |
+| 4xx | 客户端错误 | 400 参数错误、401 未登录、403 无权限、404 不存在、409 冲突、429 请求过多 |
+| 5xx | 服务端错误 | 500 服务器内部错误、502 网关错误、503 服务不可用、504 网关超时 |
+
+<Callout type="note">
+
+**HTTP 状态码是 200 不代表业务成功。** 很多系统的接口无论业务成功还是失败都返回 HTTP 200，再在 JSON 里用 `code` 字段区分，例如 `{"code":1001,"message":"验证码错误"}`。测试接口时要同时看 HTTP 状态码和业务码。
+
+</Callout>
+
+## 2.3 前端、后端与接口
+
+现代系统通常采用**前后端分离**：前端（网页或 App）负责展示与交互，后端通过**接口（API）**提供数据与业务能力，两者用 JSON 等格式交换数据。
+
+一个典型的接口返回长这样：
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "orderNo": "SO202612180001",
+    "status": "PAID",
+    "amount": 100
+  }
+}
+```
+
+对测试来说，这意味着两件事：
+
+- **界面显示正确，不代表接口和数据正确**：前端可能做了缓存、兜底或格式转换。
+- **接口测试比界面测试更早、更稳定**：开发完成接口就可以测，不必等页面做完；第 12 章会专门学习接口测试。
+
+<figure>
+  <div class="figure-scroll">
+    <svg viewBox="0 0 720 256" role="img" aria-label="手机号加验证码登录的时序图：用户、浏览器、登录服务与数据库之间的请求和响应" style="font-family: var(--font-sans); color: var(--ink)">
+      <defs>
+        <marker id="ch2-seq-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="currentColor" />
+        </marker>
+      </defs>
+      {/* 参与者与生命线 */}
+      {[
+        { x: 70, label: '用户' },
+        { x: 240, label: '浏览器 / App' },
+        { x: 420, label: '登录服务' },
+        { x: 600, label: '数据库 / 缓存' },
+      ].map((p) => (
+        <g key={p.label}>
+          <rect x={p.x - 66} y="12" width="132" height="34" rx="2" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1.3" />
+          <text x={p.x} y="34" text-anchor="middle" font-size="12.5" font-weight="700">{p.label}</text>
+          <line x1={p.x} y1="46" x2={p.x} y2="238" stroke="var(--line-strong)" stroke-width="1" stroke-dasharray="4 4" />
+        </g>
+      ))}
+
+      {/* 消息 */}
+      <line x1="76" y1="78" x2="232" y2="78" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#ch2-seq-arrow)" />
+      <text x="155" y="71" text-anchor="middle" font-size="11">① 输入手机号与验证码</text>
+
+      <line x1="246" y1="104" x2="412" y2="104" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#ch2-seq-arrow)" />
+      <text x="330" y="97" text-anchor="middle" font-size="11" fill="var(--accent)">② POST /api/login</text>
+
+      <line x1="426" y1="130" x2="592" y2="130" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#ch2-seq-arrow)" />
+      <text x="510" y="123" text-anchor="middle" font-size="11">③ 查询用户与验证码</text>
+
+      <line x1="592" y1="156" x2="428" y2="156" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ch2-seq-arrow)" />
+      <text x="510" y="149" text-anchor="middle" font-size="11">④ 返回校验结果</text>
+
+      <line x1="412" y1="182" x2="248" y2="182" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ch2-seq-arrow)" />
+      <text x="330" y="175" text-anchor="middle" font-size="11" fill="var(--accent)">⑤ 200 OK + token</text>
+
+      <line x1="232" y1="208" x2="78" y2="208" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ch2-seq-arrow)" />
+      <text x="155" y="201" text-anchor="middle" font-size="11">⑥ 跳转首页</text>
+
+      <text x="360" y="248" text-anchor="middle" font-size="10.5" fill="var(--muted)">实线为请求，虚线为响应；每一步都可能成为测试的观察点与出错点</text>
+    </svg>
+  </div>
+  <figcaption>图 2-2　手机号 + 验证码登录时序图：测试时任何一步没有按预期返回，都是需要定位的线索</figcaption>
+</figure>
+
+## 2.4 数据存在哪里：数据库与 SQL
+
+### 2.4.1 表、行、列与主键
+
+数据库把数据组织成一张张**表**。表里的每一行是一条记录，每一列是一个字段，**主键**用来唯一标识一行，例如订单表的订单号。
+
+以订单表 `orders` 为例：
+
+| id | order_no | status | amount | created_at |
+| --- | --- | --- | --- | --- |
+| 1 | SO202612180001 | PAID | 100 | 2026-12-18 10:00:00 |
+| 2 | SO202612180002 | UNPAID | 59 | 2026-12-18 10:02:10 |
+
+### 2.4.2 测试最常用的四条 SQL
+
+SQL 是与数据库对话的语言。入门先掌握四条：
+
+```sql
+-- 查询：验证订单是否真的写入数据库
+SELECT order_no, status, amount
+FROM orders
+WHERE order_no = 'SO202612180001';
+
+-- 新增：准备测试数据
+INSERT INTO orders (order_no, status, amount) VALUES ('SO202612180003', 'UNPAID', 59);
+
+-- 修改：构造特定的测试场景
+UPDATE orders SET status = 'PAID' WHERE order_no = 'SO202612180003';
+
+-- 删除：清理测试数据（生产环境不要随意执行）
+DELETE FROM orders WHERE order_no = 'SO202612180003';
+```
+
+查询时还可以做统计与核对，例如检查重复订单：
+
+```sql
+SELECT order_no, COUNT(*) AS cnt
+FROM orders
+GROUP BY order_no
+HAVING COUNT(*) > 1;
+```
+
+### 2.4.3 测试为什么要会查数据库
+
+- **确认数据真正落库**：页面提示「提交成功」，但数据库里没有记录或字段写错；
+- **检查数据一致性**：订单金额应等于订单明细金额之和；
+- **构造难以通过界面准备的场景**：例如把订单改成「已支付」再测退款；
+- **定位问题在哪一层**：接口返回错误时，看数据库能判断是数据本身有问题还是查询逻辑有问题。
+
+第 11 章会系统讲 SQL 与数据验证，本章只需要理解：**界面 → 接口 → 数据库，是三种互相印证的观察角度。**
+
+<figure>
+  <div class="figure-scroll">
+    <svg viewBox="0 0 720 152" role="img" aria-label="界面、接口与数据库三个观察角度示意图" style="font-family: var(--font-sans); color: var(--ink)">
+      <defs>
+        <marker id="ch2-observer-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="currentColor" />
+        </marker>
+      </defs>
+      {[
+        { x: 20, t: '界面（页面）', s1: '显示是否正确', s2: '交互是否符合预期' },
+        { x: 270, t: '接口（API）', s1: '状态码 · 业务码', s2: '请求与响应数据' },
+        { x: 520, t: '数据库（表）', s1: '字段是否写入', s2: '数据是否一致' },
+      ].map((b) => (
+        <g key={b.t}>
+          <rect x={b.x} y="22" width="180" height="76" rx="2" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1.3" />
+          <line x1={b.x} y1="22" x2={b.x + 180} y2="22" stroke="var(--accent)" stroke-width="3" />
+          <text x={b.x + 90} y="50" text-anchor="middle" font-size="14.5" font-weight="700" style="font-family: var(--font-serif)">{b.t}</text>
+          <text x={b.x + 90} y="69" text-anchor="middle" font-size="10.5" fill="var(--muted)">{b.s1}</text>
+          <text x={b.x + 90} y="84" text-anchor="middle" font-size="10.5" fill="var(--muted)">{b.s2}</text>
+        </g>
+      ))}
+      <line x1="203" y1="60" x2="262" y2="60" stroke="var(--seal)" stroke-width="1.4" marker-end="url(#ch2-observer-arrow)" />
+      <line x1="453" y1="60" x2="512" y2="60" stroke="var(--seal)" stroke-width="1.4" marker-end="url(#ch2-observer-arrow)" />
+      <text x="360" y="130" text-anchor="middle" font-size="11.5" fill="var(--ink-2)">页面成功 ≠ 数据正确：从界面到接口再到数据库逐层确认</text>
+    </svg>
+  </div>
+  <figcaption>图 2-3　测试的三个观察角度：界面、接口与数据库互相印证</figcaption>
+</figure>
+
+## 2.5 本章实操：用开发者工具看一次网页请求
+
+1. 用 Chrome 或 Edge 打开任意一个网站（比如你常用的搜索或购物网站）。
+2. 按 `F12` 打开开发者工具，切换到 **Network（网络）** 面板。
+3. 刷新页面，点击列表里的第一个文档请求，记录：请求 URL、请求方法、状态码、响应类型。
+4. 再点击一个以 `fetch` 或 `xhr` 标记的请求，记录：请求头里的 `Content-Type`、请求体、响应体的大致结构。
+5. 勾选 **Disable cache（停用缓存）** 后再刷新，观察请求数量有没有变化。
+
+<Answer summary="查看记录表格模板">
+<table>
+  <thead><tr><th>观察项</th><th>记录示例</th></tr></thead>
+  <tbody>
+    <tr><td>请求 URL</td><td>https://example.com/api/list?page=1</td></tr>
+    <tr><td>请求方法</td><td>GET</td></tr>
+    <tr><td>状态码</td><td>200</td></tr>
+    <tr><td>响应 Content-Type</td><td>application/json</td></tr>
+    <tr><td>响应体结构</td><td>code: 0，data.items 为数组</td></tr>
+    <tr><td>请求是否带参数</td><td>query 参数 page=1</td></tr>
+  </tbody>
+</table>
+</Answer>
+
+## 2.6 本章小结
+
+- 客户端发送 HTTP 请求，经过网络到达服务端，服务端访问数据库后返回响应；任何一环都可能出问题。
+- HTTP 状态码按 2xx/3xx/4xx/5xx 分类；状态码 200 不等于业务成功。
+- 前后端通过接口交换 JSON 数据，界面正确不等于数据正确。
+- 数据库用表存储数据，测试至少要会 `SELECT` 查询并用 SQL 核对落库结果。
+
+**关键词**：客户端与服务端 · HTTP · 状态码 · 接口与 JSON · 数据库 · SQL
+
+## 练习题
+
+<Problem n="2.1">页面提示「保存成功」，但刷新后数据消失。仅根据本章知识，你会按什么顺序排查？</Problem>
+<Answer>
+先看浏览器 Network 面板里保存请求是否发出、状态码与响应体是什么；再通过接口或数据库确认数据是否真的写入；如果请求成功但数据库没有记录，问题在后端保存逻辑；如果数据库有记录但页面刷新后不显示，问题在查询接口或前端渲染。排查顺序是：界面 → 请求 → 接口响应 → 数据库。
+</Answer>
+
+<Problem n="2.2">
+
+下面这些状态码分别可能是什么原因？
+
+<ol>
+  <li>401</li>
+  <li>403</li>
+  <li>404</li>
+  <li>500</li>
+  <li>504</li>
+</ol>
+
+</Problem>
+<Answer>
+401：未认证或登录凭证无效，需要重新登录；403：已登录但没有访问权限；404：请求的资源或接口路径不存在；500：服务端内部错误，通常是代码异常；504：网关等待上游服务响应超时，常见于后端处理过慢或服务不可用。实际排查仍要结合响应体和日志。
+</Answer>
+
+<Problem n="2.3">判断正误并说明理由：「接口返回 HTTP 200，说明这次操作一定成功了。」</Problem>
+<Answer>
+错误。HTTP 200 只表示服务器成功处理了该 HTTP 请求，业务是否成功要看响应体中的业务码或数据。例如参数校验失败、验证码错误等常见场景也可能返回 HTTP 200 和 <code>code=1001</code> 的业务错误。接口测试必须同时断言状态码和业务结果。
+</Answer>
+
+<Problem n="2.4">写一条 SQL，查询状态为 <code>UNPAID</code> 且金额大于 100 的订单号与金额。</Problem>
+<Answer>
+<pre><code>SELECT order_no, amount
+FROM orders
+WHERE status = 'UNPAID' AND amount &gt; 100;</code></pre>
+</Answer>
+
+<Problem n="2.5">打开开发者工具后，页面上的某个按钮点击没有任何反应。你会查看 Network 面板里的哪些信息来判断是前端问题还是后端问题？</Problem>
+<Answer>
+先看点击后有没有发出对应请求：如果没有请求，可能是前端事件或校验拦截；如果请求已发出，看状态码（4xx/5xx）、响应体是否有错误信息、请求参数是否正确；也可以切到 Console 面板查看是否有 JavaScript 报错。请求正常返回而页面不更新，则更可能是前端处理响应的问题。
+</Answer>
+
+## 参考来源
+
+- RFC 9110: HTTP Semantics — [rfc-editor.org/rfc/rfc9110.html](https://www.rfc-editor.org/rfc/rfc9110.html)
+- MDN Web 文档：HTTP 与开发者工具 — [developer.mozilla.org/zh-CN/docs/Web/HTTP](https://developer.mozilla.org/zh-CN/docs/Web/HTTP)
+- 本章为通用知识整理，示例代码与数据均为虚构；最近修订：2026-12-18

@@ -1,0 +1,149 @@
+<div class="tool-panel">
+  <h2>边界值用例</h2>
+  <div class="tool-grid cols-3">
+    <label class="tool-field">
+      <span>变量名称</span>
+      <input type="text" id="bd-name" value="用户名长度" />
+    </label>
+    <label class="tool-field">
+      <span>范围类型</span>
+      <select id="bd-type">
+        <option value="length">长度范围（字符数）</option>
+        <option value="value">数值范围</option>
+      </select>
+    </label>
+    <label class="tool-field">
+      <span>单位（显示用）</span>
+      <input type="text" id="bd-unit" value="个字符" />
+    </label>
+    <label class="tool-field">
+      <span>最小值 min</span>
+      <input type="number" id="bd-min" value="6" step="any" />
+    </label>
+    <label class="tool-field">
+      <span>最大值 max</span>
+      <input type="number" id="bd-max" value="15" step="any" />
+    </label>
+  </div>
+  <div class="tool-actions">
+    <button class="btn" type="button" id="bd-generate">生成用例</button>
+    <button class="btn btn-ghost" type="button" id="bd-copy">复制 Markdown 表格</button>
+  </div>
+  <p class="tool-error" id="bd-error" role="alert"></p>
+  <div class="tool-output">
+    <div class="tool-output-head"><span id="bd-status">尚未生成</span></div>
+    <div class="tool-table-wrap" id="bd-wrap" hidden>
+      <table class="tool-table">
+        <thead>
+          <tr><th>编号</th><th>输入（变量）</th><th>边界位置</th><th>预期结果</th></tr>
+        </thead>
+        <tbody id="bd-body"></tbody>
+      </table>
+    </div>
+    <p class="tool-hint">
+      以闭区间 [min, max] 有效为例：min−1 与 max+1 是离点（无效），min 与 max 是上点（有效），中间值是内点（有效）。实际业务若有小数、精度或字符类型限制，请按规则调整。
+    </p>
+  </div>
+</div>
+
+<script>
+  import { copyText, flashButton, escapeHtml } from '../../scripts/tool-utils';
+
+  interface Case {
+    v: number;
+    position: string;
+    expected: string;
+  }
+
+  let markdown = '';
+
+  function fmt(n: number): string {
+    return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+  }
+
+  function buildCases(min: number, max: number): Case[] {
+    const values: Case[] = [];
+    const push = (v: number, position: string, expected: string) => {
+      if (!values.some((x) => x.v === v)) values.push({ v, position, expected });
+    };
+    push(min - 1, '离点', '无效');
+    push(min, '上点', '有效');
+    if (min + 1 <= max) push(min + 1, '内点', '有效');
+    const mid = (min + max) / 2;
+    if (min < mid && mid < max) push(mid, '内点', '有效');
+    if (max - 1 >= min) push(max - 1, '内点', '有效');
+    push(max, '上点', '有效');
+    push(max + 1, '离点', '无效');
+    values.sort((a, b) => a.v - b.v);
+    return values;
+  }
+
+  function generate() {
+    const nameEl = document.getElementById('bd-name') as HTMLInputElement | null;
+    const typeEl = document.getElementById('bd-type') as HTMLSelectElement | null;
+    const unitEl = document.getElementById('bd-unit') as HTMLInputElement | null;
+    const minEl = document.getElementById('bd-min') as HTMLInputElement | null;
+    const maxEl = document.getElementById('bd-max') as HTMLInputElement | null;
+    const errorEl = document.getElementById('bd-error');
+    const statusEl = document.getElementById('bd-status');
+    const wrap = document.getElementById('bd-wrap');
+    const body = document.getElementById('bd-body');
+    if (!nameEl || !typeEl || !unitEl || !minEl || !maxEl || !errorEl || !statusEl || !wrap || !body) return;
+
+    errorEl.textContent = '';
+    const min = Number(minEl.value);
+    const max = Number(maxEl.value);
+    const type = typeEl.value;
+    const name = nameEl.value.trim() || '输入值';
+    const unit = type === 'length' ? (unitEl.value.trim() || '个字符') : '';
+
+    if (!Number.isFinite(min) || !Number.isFinite(max)) {
+      errorEl.textContent = '请输入有效的最小值和最大值。';
+      return;
+    }
+    if (min > max) {
+      errorEl.textContent = '最小值不能大于最大值。';
+      return;
+    }
+    if (type === 'length' && (!Number.isInteger(min) || !Number.isInteger(max) || min < 0)) {
+      errorEl.textContent = '长度范围的最小值、最大值必须是非负整数。';
+      return;
+    }
+
+    const cases = buildCases(min, max);
+    const display = (v: number) => (type === 'length' ? `${fmt(v)} ${unit}` : fmt(v));
+
+    const rows = cases.map((c, i) => ({
+      id: `TC-${String(i + 1).padStart(2, '0')}`,
+      input: display(c.v),
+      position: c.position,
+      expected: c.expected,
+      note: c.position === '离点' ? `${name}低于最小值` : c.position === '上点' ? `边界值 ${fmt(c.v)}` : '正常范围内',
+    }));
+
+    body.innerHTML = rows
+      .map(
+        (r) =>
+          `<tr><td class="mono">${r.id}</td><td class="mono">${escapeHtml(r.input)}</td><td>${r.position}</td><td>${r.expected}</td></tr>`,
+      )
+      .join('');
+    wrap.hidden = false;
+    statusEl.textContent = `已生成 ${rows.length} 条用例 · 有效区间 [${fmt(min)}, ${fmt(max)}]`;
+
+    const md = [
+      `| 编号 | ${name} | 边界位置 | 预期结果 |`,
+      '| --- | --- | --- | --- |',
+      ...rows.map((r) => `| ${r.id} | ${r.input} | ${r.position} | ${r.expected} |`),
+    ].join('\n');
+    markdown = md;
+  }
+
+  document.getElementById('bd-generate')?.addEventListener('click', generate);
+  document.getElementById('bd-type')?.addEventListener('change', generate);
+  document.getElementById('bd-copy')?.addEventListener('click', async (e) => {
+    if (!markdown) return;
+    const ok = await copyText(markdown);
+    if (ok) flashButton(e.currentTarget as HTMLButtonElement);
+  });
+  generate();
+</script>

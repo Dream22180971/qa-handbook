@@ -1,0 +1,108 @@
+<div class="tool-panel">
+  <h2>粘贴 JWT</h2>
+  <label class="tool-field">
+    <span>Token（Header.Payload.Signature）</span>
+    <textarea id="jwt-input" spellcheck="false" placeholder="例如：eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMDAxIiwibmFtZSI6Iua1i+ivleS6uiIsImV4cCI6MTgwMDAwMDAwMH0.signature"></textarea>
+  </label>
+  <div class="tool-actions">
+    <button class="btn" type="button" id="jwt-run">解析</button>
+  </div>
+  <p class="tool-error" id="jwt-error" role="alert"></p>
+  <div class="tool-output" id="jwt-output" hidden>
+    <div class="jwt-status" id="jwt-status"></div>
+    <div class="jwt-part">
+      <h3>Header</h3>
+      <pre class="tool-result" id="jwt-header"></pre>
+    </div>
+    <div class="jwt-part">
+      <h3>Payload</h3>
+      <pre class="tool-result" id="jwt-payload"></pre>
+    </div>
+  </div>
+  <p class="tool-hint">
+    仅对 Header 与 Payload 做 Base64URL 解码，不验证签名，因此不能据此判断 Token 真伪。解析结果只显示在当前页面，不会上传。
+  </p>
+</div>
+
+<script>
+  import { escapeHtml } from '../../scripts/tool-utils';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
+
+  function b64urlDecode(segment: string): string {
+    let s = segment.replace(/-/g, '+').replace(/_/g, '/');
+    s += '='.repeat((4 - (s.length % 4)) % 4);
+    const bin = atob(s);
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  }
+
+  function fmtTime(seconds: number): string {
+    const d = new Date(seconds * 1000);
+    if (Number.isNaN(d.getTime())) return String(seconds);
+    return d.toLocaleString('zh-CN', { hour12: false });
+  }
+
+  function parse() {
+    const input = $<HTMLTextAreaElement>('jwt-input');
+    const errorEl = $('jwt-error');
+    const output = $('jwt-output');
+    const statusEl = $('jwt-status');
+    const headerEl = $('jwt-header');
+    const payloadEl = $('jwt-payload');
+    if (!input || !errorEl || !output || !statusEl || !headerEl || !payloadEl) return;
+
+    errorEl.textContent = '';
+    output.hidden = true;
+    const token = input.value.trim();
+    if (!token) {
+      errorEl.textContent = '请先粘贴 JWT 字符串。';
+      return;
+    }
+    const parts = token.split('.');
+    if (parts.length < 2) {
+      errorEl.textContent = '格式不正确：JWT 应由点分隔的 Header、Payload、Signature 组成。';
+      return;
+    }
+    let header: Record<string, unknown>;
+    let payload: Record<string, unknown>;
+    try {
+      header = JSON.parse(b64urlDecode(parts[0]!));
+      payload = JSON.parse(b64urlDecode(parts[1]!));
+    } catch (err) {
+      errorEl.textContent = `解析失败：${err instanceof Error ? err.message : String(err)}`;
+      return;
+    }
+
+    headerEl.textContent = JSON.stringify(header, null, 2);
+    payloadEl.textContent = JSON.stringify(payload, null, 2);
+
+    const badges: string[] = [];
+    badges.push(`<span>算法：${escapeHtml(String(header.alg ?? '未知'))}</span>`);
+    const now = Math.floor(Date.now() / 1000);
+    if (typeof payload.exp === 'number') {
+      const expired = payload.exp <= now;
+      badges.push(
+        `<span class="${expired ? 'bad' : 'ok'}">exp ${expired ? '已过期' : '有效'}：${escapeHtml(fmtTime(payload.exp))}</span>`,
+      );
+    } else {
+      badges.push('<span>payload 中没有 exp 字段</span>');
+    }
+    if (typeof payload.iat === 'number') {
+      badges.push(`<span>iat 签发：${escapeHtml(fmtTime(payload.iat))}</span>`);
+    }
+    if (typeof payload.nbf === 'number') {
+      const notBefore = payload.nbf > now;
+      badges.push(`<span class="${notBefore ? 'bad' : 'ok'}">nbf ${notBefore ? '尚未生效' : '已生效'}：${escapeHtml(fmtTime(payload.nbf))}</span>`);
+    }
+    if (parts.length !== 3 || !parts[2]) {
+      badges.push('<span class="bad">缺少 Signature 段</span>');
+    } else {
+      badges.push('<span>签名未验证</span>');
+    }
+    statusEl.innerHTML = badges.join('');
+    output.hidden = false;
+  }
+
+  $<HTMLButtonElement>('jwt-run')?.addEventListener('click', parse);
+</script>

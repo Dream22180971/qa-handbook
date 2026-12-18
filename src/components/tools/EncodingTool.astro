@@ -1,0 +1,86 @@
+<div class="tool-panel">
+  <h2>输入文本</h2>
+  <label class="tool-field">
+    <span>待编码 / 解码的文本</span>
+    <textarea id="enc-input" spellcheck="false" placeholder="输入中文、URL 或 Base64 字符串，例如：测试 tester&a=1"></textarea>
+  </label>
+  <div class="tool-actions">
+    <button class="btn" type="button" data-enc-action="b64-enc">Base64 编码</button>
+    <button class="btn btn-ghost" type="button" data-enc-action="b64-dec">Base64 解码</button>
+    <button class="btn btn-ghost" type="button" data-enc-action="url-enc">URL 编码</button>
+    <button class="btn btn-ghost" type="button" data-enc-action="url-dec">URL 解码</button>
+    <span class="spacer"></span>
+    <button class="btn btn-ghost" type="button" id="enc-copy">复制结果</button>
+  </div>
+  <p class="tool-error" id="enc-error" role="alert"></p>
+  <div class="tool-output">
+    <div class="tool-output-head"><span id="enc-status">等待输入</span></div>
+    <pre class="tool-result" id="enc-output">结果会显示在这里</pre>
+  </div>
+  <p class="tool-hint">
+    Base64 使用 UTF-8 编码，可正确处理中文与 emoji；URL 编码对应 JavaScript 的 encodeURIComponent / decodeURIComponent。Base64 只是编码不是加密，不要用来保护敏感信息。
+  </p>
+</div>
+
+<script>
+  import { copyText, flashButton } from '../../scripts/tool-utils';
+
+  function b64encode(str: string): string {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (const b of bytes) bin += String.fromCharCode(b);
+    return btoa(bin);
+  }
+
+  function b64decode(b64: string): string {
+    const normalized = b64.trim().replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+    const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
+    const bin = atob(padded);
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  }
+
+  const input = document.getElementById('enc-input') as HTMLTextAreaElement | null;
+  const output = document.getElementById('enc-output');
+  const errorEl = document.getElementById('enc-error');
+  const status = document.getElementById('enc-status');
+
+  function run(action: string) {
+    if (!input || !output || !errorEl || !status) return;
+    errorEl.textContent = '';
+    const raw = input.value;
+    if (!raw) {
+      errorEl.textContent = '请先输入文本。';
+      return;
+    }
+    try {
+      let result = '';
+      let label = '';
+      if (action === 'b64-enc') { result = b64encode(raw); label = 'Base64 编码完成'; }
+      else if (action === 'b64-dec') { result = b64decode(raw); label = 'Base64 解码完成'; }
+      else if (action === 'url-enc') { result = encodeURIComponent(raw); label = 'URL 编码完成'; }
+      else { result = decodeURIComponent(raw); label = 'URL 解码完成'; }
+      output.textContent = result;
+      status.textContent = `${label} · ${result.length} 字符`;
+    } catch {
+      if (action === 'b64-dec') {
+        errorEl.textContent = '解码失败：输入不是有效的 Base64（UTF-8）字符串。';
+      } else if (action === 'url-dec') {
+        errorEl.textContent = '解码失败：输入包含不完整的 URL 转义序列（如 %ZZ）。';
+      } else {
+        errorEl.textContent = '处理失败：请检查输入内容。';
+      }
+      status.textContent = '输入不是有效的编码内容';
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-enc-action]').forEach((btn) => {
+    btn.addEventListener('click', () => run(btn.dataset.encAction || ''));
+  });
+
+  document.getElementById('enc-copy')?.addEventListener('click', async (e) => {
+    if (!output || !output.textContent) return;
+    const ok = await copyText(output.textContent);
+    if (ok) flashButton(e.currentTarget as HTMLButtonElement);
+  });
+</script>

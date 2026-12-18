@@ -1,0 +1,10 @@
+---
+interface Props {
+  summary?: string;
+}
+const { summary = '查看参考答案' } = Astro.props;
+---
+<details class="answer">
+  <summary>{summary}</summary>
+  <div class="answer-body"><slot /></div>
+</details>

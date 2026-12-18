@@ -1,0 +1,261 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MastheadArt from '../components/MastheadArt.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, LEVELS } from '../config';
+import {
+  VOLUMES,
+  chaptersOfVolume,
+  chapterHref,
+  SITE_COUNTS,
+} from '../data/chapters';
+import { GLOSSARY } from '../data/glossary';
+import { TOOLS } from '../data/tools';
+import { RESOURCES } from '../data/resources';
+import { CHANGELOG } from '../data/changelog';
+
+const latest = CHANGELOG[0];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    alternateName: SITE.latin,
+    url: SITE.url,
+    description: SITE.description,
+    inLanguage: 'zh-CN',
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: `${SITE.url}/search/?q={search_term_string}`,
+      },
+      'query-input': 'required name=search_term_string',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'EducationalOrganization',
+    name: SITE.name,
+    alternateName: SITE.latin,
+    url: SITE.url,
+    logo: new URL('/favicon.svg', SITE.url).href,
+    description: SITE.description,
+    sameAs: [SITE.blogUrl],
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      url: new URL('/support/', SITE.url).href,
+    },
+  },
+];
+
+const modules = [
+  {
+    meta: `${SITE_COUNTS.volumes} 卷 ${SITE_COUNTS.chaptersTotal} 章 · 已发布 ${SITE_COUNTS.chaptersPublished} 章`,
+    title: '教材与学习地图',
+    desc: '按「先看懂 / 学会做 / 再深入」三档组织的测试教材，按先修顺序从零学起。',
+    href: '/learn/',
+    icon: 'book',
+  },
+  {
+    meta: '给圈外人与转岗者',
+    title: '岗位与转岗指南',
+    desc: '测试工程师每天在做什么、有哪些方向、怎么进阶，以及不同背景的人如何转岗。',
+    href: '/career/',
+    icon: 'team',
+  },
+  {
+    meta: `${GLOSSARY.length} 条术语 · 中英对照`,
+    title: '术语表',
+    desc: '中文名、英文名、一句话定义与关联章节，支持实时筛选。',
+    href: '/glossary/',
+    icon: 'book',
+  },
+  {
+    meta: `${TOOLS.length} 个工具 · 浏览器本地运行`,
+    title: '工具箱',
+    desc: '测试数据生成、边界值用例、JSON、时间戳、正则、Diff、JWT 解析、缺陷报告。',
+    href: '/tools/',
+    icon: 'gear',
+  },
+  {
+    meta: `${RESOURCES.length} 份资料 · 可下载`,
+    title: '资料库',
+    desc: '测试计划/用例/缺陷报告/测试报告模板（Markdown + Excel）、测试数据与 CI 配置。',
+    href: '/resources/',
+    icon: 'folder',
+  },
+  {
+    meta: '4 级 × 6 维 · 3 条路径',
+    title: '能力矩阵',
+    desc: '不同级别测试工程师应具备的能力，并对照教材章节逐项补齐。',
+    href: '/skills/',
+    icon: 'ladder',
+  },
+];
+
+const volumeIcons: Record<number, string> = { 1: 'blocks', 2: 'doc', 3: 'code', 4: 'ladder' };
+---
+<BaseLayout title={SITE.title} description={SITE.description} fullTitle jsonLd={jsonLd}>
+  <section class="home-masthead">
+    <div class="wrap masthead-grid">
+      <div class="masthead-copy">
+        <p class="masthead-kicker">软件测试 · 零基础教材 · 第 0.1 版 · 最近修订 {SITE.updated}</p>
+        <h1 class="masthead-title">测试新人手册</h1>
+        <p class="masthead-latin">QA HANDBOOK · FROM ZERO TO QA ENGINEER</p>
+        <p class="masthead-lead">
+          写给第一次接触软件测试的人：<strong>四卷十九章</strong>，从「软件是怎么做出来的」讲到接口测试、自动化与 AI 辅助测试；每章有学习目标、练习和一件拿得出手的产出，配套<strong>工具箱</strong>、<strong>模板</strong>、<strong>术语表</strong>与<strong>能力矩阵</strong>。
+        </p>
+        <form class="home-search" action="/search/" method="get" role="search">
+          <input
+            id="home-q"
+            name="q"
+            type="search"
+            placeholder="搜索章节、术语、工具，如「边界值」「幂等性」"
+            aria-label="搜索站内内容"
+          />
+          <button type="submit">检索 →</button>
+        </form>
+        <ul class="masthead-links">
+          <li><a href="/career/">第一次了解这个岗位，先看《岗位与转岗指南》</a></li>
+          <li><a href="/learn/">教材地图</a></li>
+          <li><a href="/learn/01-software-and-testing/">直接从第 1 章开始</a></li>
+        </ul>
+      </div>
+      <div class="masthead-art-wrap">
+        <MastheadArt />
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2><span class="section-kicker">Contents</span>四卷 · 十九章</h2>
+        <a href="/learn/">按层级查看教材地图 →</a>
+      </div>
+      <div class="volume-toc">
+        {VOLUMES.map((volume) => {
+          const chapters = chaptersOfVolume(volume.id);
+          const publishedCount = chapters.filter((c) => c.published).length;
+          return (
+            <div class="volume-block">
+              <div class="volume-label">
+                <span class="volume-glyph"><Icon name={volumeIcons[volume.id]} /></span>
+                <span class="volume-numeral">{volume.numeral}</span>
+                <span class="volume-name">{volume.name}</span>
+                <span class="volume-count">{publishedCount} / {chapters.length} 章已发布</span>
+                <p>{volume.lead}</p>
+              </div>
+              <ol class="chapter-list">
+                {chapters.map((c) => (
+                  <li class:list={['chapter-row', { pending: !c.published }]}>
+                    <span class="chapter-no">{String(c.number).padStart(2, '0')}</span>
+                    <div>
+                      {c.published ? (
+                        <a class="chapter-title" href={chapterHref(c)}>{c.title}</a>
+                      ) : (
+                        <span class="chapter-title">{c.title}</span>
+                      )}
+                      <span class="badges">
+                        <span class={`badge badge-${c.level}`}>{LEVELS[c.level].label}</span>
+                        {!c.published && <span class="badge badge-pending">编写中</span>}
+                      </span>
+                      <p class="chapter-desc">{c.description}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2><span class="section-kicker">For Newcomers</span>不是测试人？先搞懂这个岗位</h2>
+        <a href="/career/">岗位与转岗指南 →</a>
+      </div>
+      <div class="principles">
+        <div class="principle">
+          <h3><span>01</span>不是「点点点」</h3>
+          <p>测试工程师在需求、设计、执行、回归和上线每个环节判断质量风险，靠的是系统方法，而不是顺手点几下页面。</p>
+        </div>
+        <div class="principle">
+          <h3><span>02</span>进阶有路线</h3>
+          <p>功能测试、自动化、测试开发、专项测试与管理，每条路线要会什么，都在<a href="/skills/">能力矩阵</a>里逐项列出。</p>
+        </div>
+        <div class="principle">
+          <h3><span>03</span>转岗有入口</h3>
+          <p>开发、运维、产品与完全零基础转岗各有优势，也有要补的课。<a href="/career/#switch">转岗路线</a>给出了对应的章节清单。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2><span class="section-kicker">Sections</span>栏目索引</h2>
+      </div>
+      <div class="module-list">
+        {modules.map((m) => (
+          <a class="module-item" href={m.href}>
+            <span class="module-icon"><Icon name={m.icon} /></span>
+            <span class="module-meta">{m.meta}</span>
+            <h3>{m.title}</h3>
+            <p>{m.desc}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2><span class="section-kicker">Editorial Policy</span>编写原则</h2>
+        <a href="/about/">编写说明 →</a>
+      </div>
+      <div class="principles">
+        <div class="principle">
+          <h3><span>A</span>面向零基础</h3>
+          <p>每章先给结论，再用例子和练习讲清楚；术语首次出现给英文和解释，不默认读者有研发背景。</p>
+        </div>
+        <div class="principle">
+          <h3><span>B</span>可核验</h3>
+          <p>概念表述参照公开标准与官方文档，标注修订日期；区分资料整理与亲历实践，不编造数据和案例。</p>
+        </div>
+        <div class="principle">
+          <h3><span>C</span>中立克制</h3>
+          <p>不承诺收录、排名或就业结果，不导向任何厂商与课程；工具在浏览器本地运行，输入不上传。</p>
+        </div>
+      </div>
+      <p class="notice-line">
+        最近更新：{latest.date} · {latest.version} · {latest.title}
+        <a href="/changelog/">查看全部更新记录 →</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="wrap">
+      <div class="support-band">
+        <div>
+          <span class="section-kicker">About &amp; Support</span>
+          <h2>想交流、反馈错漏，或者觉得内容有帮助？</h2>
+          <p>作者的技术博客记录测试开发与 AI 测试实践；也欢迎加微信交流、反馈建议，或自愿赞助支持。本站内容始终免费公开。</p>
+        </div>
+        <div class="support-actions">
+          <a class="btn" href="/support/">联系与支持 →</a>
+          <a class="btn btn-ghost" href={SITE.blogUrl} rel="noopener">技术博客 seanwalter.top ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

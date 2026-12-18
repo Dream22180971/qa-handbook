@@ -1,0 +1,116 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import Icon from '../components/Icon.astro';
+import {
+  SKILL_LEVELS,
+  SKILL_DIMENSIONS,
+  CAREER_PATHS,
+  type SkillLevelKey,
+} from '../data/skills';
+import { chapterByNumber, chapterHref } from '../data/chapters';
+
+const levelIcons: Record<string, string> = { junior: 'sprout', mid: 'gear', senior: 'chart', expert: 'shield' };
+const dimIcons: Record<string, string> = { basics: 'book', functional: 'doc', automation: 'code', specialized: 'flask', ai: 'spark', career: 'team' };
+const pathIcons: Record<string, string> = { 基础路径: 'ladder', 技术路径: 'gear', 管理路径: 'team' };
+---
+<PageLayout
+  title="能力矩阵"
+  eyebrow="Skill Matrix · 4 级 × 6 维"
+  lead="不同级别的测试工程师应该会什么？下面把能力拆成六个维度、四个等级，并对应到教材章节；右侧还有三条常见发展路径。"
+  description="软件测试工程师能力矩阵：初级、中级、高级、专家四个等级在测试基础、功能测试、自动化与工具、专项测试、AI 辅助测试、求职协作六个维度上的能力要求，以及基础、技术、管理三条发展路径。"
+>
+  <h2 class="section-title"><span class="kicker">Levels</span>等级说明</h2>
+  <div class="level-grid">
+    {SKILL_LEVELS.map((level) => (
+      <div class="level-cell">
+        <span class="level-icon"><Icon name={levelIcons[level.key] || 'sprout'} /></span>
+        <span class="level-years">{level.years}</span>
+        <h3>{level.name}</h3>
+        <p>{level.summary}</p>
+      </div>
+    ))}
+  </div>
+
+  <h2 class="section-title"><span class="kicker">Matrix</span>六个能力维度 × 四个等级</h2>
+  <div class="matrix-wrap">
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th scope="col">能力维度</th>
+          {SKILL_LEVELS.map((l) => (
+            <th scope="col">{l.name}<br /><span style="font-weight:400;color:var(--muted)">{l.years}</span></th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {SKILL_DIMENSIONS.map((dim) => (
+          <tr>
+            <th scope="row">
+              <span class="dim-name"><span class="dim-icon"><Icon name={dimIcons[dim.key] || 'book'} /></span>{dim.name}</span>
+              <small>{dim.desc}</small>
+              <p class="dim-desc">
+                对应章节：
+                {dim.chapters.map((n, i) => {
+                  const ch = chapterByNumber(n);
+                  return (
+                    <span>
+                      {i > 0 ? '、' : ''}
+                      {ch.published ? <a href={chapterHref(ch)}>第{n}章</a> : <span>第{n}章</span>}
+                    </span>
+                  );
+                })}
+              </p>
+            </th>
+            {SKILL_LEVELS.map((level) => (
+              <td>
+                <ul>
+                  {dim.expectations[level.key as SkillLevelKey].map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="tool-hint">
+    说明：年限只是常见区间，不是硬性门槛；能力和项目经验比年限更重要。能力维度与章节的对应关系会随教材发布逐步补全。
+  </p>
+
+  <h2 class="section-title"><span class="kicker">Paths</span>三条发展路径</h2>
+  <div class="path-grid">
+    {CAREER_PATHS.map((path) => (
+      <div class="path-col">
+        <div class="path-col-head">
+          <h3>{path.name}</h3>
+          <span class="path-col-icon"><Icon name={pathIcons[path.name] || 'ladder'} /></span>
+        </div>
+        <p>{path.desc}</p>
+        <ol class="path-steps">
+          {path.steps.map((step) => (
+            <li>
+              <h4>{step.title}</h4>
+              <p>{step.desc}</p>
+              <span class="chapter-chips">
+                {step.chapters.map((n) => {
+                  const ch = chapterByNumber(n);
+                  return ch.published ? (
+                    <a class="chapter-chip" href={chapterHref(ch)}>第{n}章</a>
+                  ) : (
+                    <span class="chapter-chip planned">第{n}章</span>
+                  );
+                })}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))}
+  </div>
+
+  <p class="notice-line">
+    想了解每个岗位具体做什么、不同背景如何转岗？见<a href="/career/">岗位与转岗指南 →</a>
+  </p>
+</PageLayout>

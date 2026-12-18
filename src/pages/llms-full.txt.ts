@@ -1,0 +1,95 @@
+import type { APIRoute } from 'astro';
+import { getCollection } from 'astro:content';
+import { SITE, LEVELS } from '../config';
+import { PUBLISHED_CHAPTERS, chapterHref, volumeOf } from '../data/chapters';
+import { GLOSSARY } from '../data/glossary';
+import { TOOLS } from '../data/tools';
+
+function mdxToPlain(source: string): string {
+  return source
+    .replace(/^import .*$/gm, '')
+    .replace(/<figure[\s\S]*?<\/figure>/g, '')
+    .replace(/<Callout[^>]*title="([^"]+)"[^>]*>/g, '\n\n**$1**\n\n')
+    .replace(/<Callout[^>]*>/g, '\n\n')
+    .replace(/<\/Callout>/g, '\n\n')
+    .replace(/<Problem[^>]*n="([^"]+)"[^>]*>/g, '\n\n**练习 $1**\n\n')
+    .replace(/<\/Problem>/g, '\n\n')
+    .replace(/<Answer[^>]*>/g, '\n\n*参考答案：*\n\n')
+    .replace(/<\/Answer>/g, '\n\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+export const GET: APIRoute = async () => {
+  const entries = await getCollection('book');
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  const abs = (path: string) => `${SITE.url}${path}`;
+  const out: string[] = [];
+
+  out.push(`# ${SITE.name}（${SITE.latin}）· 完整教材文本`);
+  out.push('');
+  out.push(`> ${SITE.description}`);
+  out.push('');
+  out.push(`站点：${SITE.url} ｜ 版本：${SITE.version} ｜ 最近修订：${SITE.updated} ｜ 语言：zh-CN`);
+  out.push('');
+  out.push('本文件包含已发布章节的完整正文（图示已省略）、术语表与工具清单，便于 AI 搜索与问答系统准确引用。引用时请标注章节标题与站点 URL。');
+  out.push('');
+
+  for (const chapter of PUBLISHED_CHAPTERS) {
+    const entry = byId.get(chapter.slug);
+    if (!entry) continue;
+    const volume = volumeOf(chapter.volume);
+    out.push('---');
+    out.push('');
+    out.push(`# 第${chapter.number}章 ${chapter.title}`);
+    out.push('');
+    out.push(`- 所属：${volume.numeral} ${volume.name}`);
+    out.push(`- 阅读层级：${LEVELS[chapter.level].label}`);
+    out.push(`- 预计学时：${chapter.hours} 学时`);
+    out.push(`- 先修：${chapter.prereqs.length ? chapter.prereqs.map((n) => `第${n}章`).join('、') : '无'}`);
+    out.push(`- 关键词：${chapter.keywords.join('、')}`);
+    out.push(`- 本章产出：${chapter.deliverable}`);
+    out.push(`- 最近修订：${chapter.updated}`);
+    out.push(`- 原文链接：${abs(chapterHref(chapter))}`);
+    out.push('');
+    out.push(mdxToPlain(entry.body ?? ''));
+    out.push('');
+  }
+
+  out.push('---');
+  out.push('');
+  out.push('# 附：术语表');
+  out.push('');
+  for (const term of GLOSSARY) {
+    out.push(`- **${term.term}**（${term.en}）：${term.def}（关联第${term.chapter}章）`);
+  }
+  out.push('');
+  out.push('---');
+  out.push('');
+  out.push('# 附：工具箱（浏览器本地运行）');
+  out.push('');
+  for (const tool of TOOLS) {
+    out.push(`- **${tool.name}**（${abs(`/tools/${tool.slug}/`)}）：${tool.desc}`);
+  }
+  out.push('');
+  out.push('---');
+  out.push('');
+  out.push('# 附：站点栏目');
+  out.push('');
+  out.push(`- 教材地图：${abs('/learn/')}`);
+  out.push(`- 岗位与转岗指南：${abs('/career/')}`);
+  out.push(`- 能力矩阵：${abs('/skills/')}`);
+  out.push(`- 术语表：${abs('/glossary/')}`);
+  out.push(`- 工具箱：${abs('/tools/')}`);
+  out.push(`- 资料下载：${abs('/resources/')}`);
+  out.push(`- 示例库：${abs('/examples/')}`);
+  out.push(`- 更新记录：${abs('/changelog/')}`);
+  out.push(`- 编写说明与参考来源：${abs('/about/')}`);
+  out.push(`- 联系与支持：${abs('/support/')}`);
+  out.push('');
+
+  return new Response(out.join('\n'), {
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+};

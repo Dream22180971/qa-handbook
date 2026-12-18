@@ -1,0 +1,21 @@
+---
+interface Props {
+  type?: 'conclusion' | 'definition' | 'example' | 'note' | 'warning' | 'question';
+  label?: string;
+  title?: string;
+}
+const { type = 'note', label, title } = Astro.props;
+const defaultLabels: Record<string, string> = {
+  conclusion: '结论先行',
+  definition: '定义',
+  example: '例',
+  note: '说明',
+  warning: '注意',
+  question: '问题',
+};
+const text = label ?? defaultLabels[type];
+---
+<aside class={`callout callout-${type}`}>
+  <p class="callout-label">{text}{title && <span class="callout-title">{title}</span>}</p>
+  <div class="callout-body"><slot /></div>
+</aside>

@@ -1,0 +1,38 @@
+---
+import { SITE } from '../config';
+---
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-about">
+      <p class="footer-brand">{SITE.name} <span>{SITE.latin}</span></p>
+      <p>
+        面向零基础的软件测试教材与资料站。按章节持续修订，区分亲历实践与资料整理，关键内容标注来源与核验日期。
+      </p>
+    </div>
+    <div class="footer-col">
+      <p class="footer-h">栏目</p>
+      <ul>
+        <li><a href="/learn/">教材地图</a></li>
+        <li><a href="/career/">岗位与转岗指南</a></li>
+        <li><a href="/skills/">能力矩阵</a></li>
+        <li><a href="/tools/">工具箱</a></li>
+        <li><a href="/resources/">资料下载</a></li>
+        <li><a href="/glossary/">术语表</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <p class="footer-h">关于</p>
+      <ul>
+        <li><a href="/about/">编写说明</a></li>
+        <li><a href="/changelog/">更新记录</a></li>
+        <li><a href="/support/">联系与支持</a></li>
+        <li><a href="/search/">站内搜索</a></li>
+        <li><a href={SITE.blogUrl} rel="noopener">技术博客 seanwalter.top ↗</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-meta">
+    <span>© 2026 {SITE.name}</span>
+    <span>第 0.1 版 · 最近修订 {SITE.updated}</span>
+  </div>
+</footer>

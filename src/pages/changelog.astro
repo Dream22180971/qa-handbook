@@ -1,0 +1,34 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { CHANGELOG, ROADMAP } from '../data/changelog';
+---
+<PageLayout
+  title="更新记录"
+  eyebrow="Changelog · 教材修订日志"
+  lead="教材按版本修订：新章节发布、内容更正与工具调整都记录在这里。每章页脚同时标注该章最近修订日期。"
+  description="测试新人手册更新记录：教材章节发布、修订与工具更新日志。"
+  narrow
+>
+  {CHANGELOG.map((entry) => (
+    <section class="entry" id={entry.version}>
+      <div class="entry-head">
+        <span class="entry-version">{entry.version}</span>
+        <h2>{entry.title}</h2>
+        <time datetime={entry.date}>{entry.date}</time>
+      </div>
+      <ul>
+        {entry.items.map((item) => <li>{item}</li>)}
+      </ul>
+    </section>
+  ))}
+
+  <h2 class="section-title" style="margin-top:2.6rem"><span class="kicker">Roadmap</span>后续计划</h2>
+  <ul class="roadmap">
+    {ROADMAP.map((item) => (
+      <li><span>{item.period}</span><span>{item.label}</span></li>
+    ))}
+  </ul>
+  <p class="tool-hint">
+    修订原则：章节涉及的标准、工具版本或功能发生变化时复核；发现事实性错误会在更新记录中说明修订内容；未发布的章节不提供占位页面。
+  </p>
+</PageLayout>

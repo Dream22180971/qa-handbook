@@ -1,0 +1,46 @@
+---
+import { TOOLS } from '../../data/tools';
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import TestDataTool from '../../components/tools/TestDataTool.astro';
+import BoundaryTool from '../../components/tools/BoundaryTool.astro';
+import JsonFormatTool from '../../components/tools/JsonFormatTool.astro';
+import TimestampTool from '../../components/tools/TimestampTool.astro';
+import EncodingTool from '../../components/tools/EncodingTool.astro';
+import UuidTool from '../../components/tools/UuidTool.astro';
+import RegexTool from '../../components/tools/RegexTool.astro';
+import DiffTool from '../../components/tools/DiffTool.astro';
+import JwtTool from '../../components/tools/JwtTool.astro';
+import BugReportTool from '../../components/tools/BugReportTool.astro';
+import type { Tool } from '../../data/tools';
+
+export function getStaticPaths() {
+  return TOOLS.map((tool) => ({
+    params: { slug: tool.slug },
+    props: { tool },
+  }));
+}
+
+interface Props {
+  tool: Tool;
+}
+
+const components: Record<string, any> = {
+  'test-data': TestDataTool,
+  boundary: BoundaryTool,
+  'json-format': JsonFormatTool,
+  timestamp: TimestampTool,
+  encoding: EncodingTool,
+  uuid: UuidTool,
+  regex: RegexTool,
+  diff: DiffTool,
+  jwt: JwtTool,
+  'bug-report': BugReportTool,
+};
+
+const { tool } = Astro.props;
+const ToolComponent = components[tool.slug];
+if (!ToolComponent) throw new Error(`未注册工具组件：${tool.slug}`);
+---
+<ToolLayout tool={tool}>
+  <ToolComponent />
+</ToolLayout>

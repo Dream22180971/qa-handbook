@@ -1,0 +1,77 @@
+<div class="tool-panel">
+  <h2>JSON 输入</h2>
+  <label class="tool-field">
+    <span>粘贴 JSON 文本</span>
+    <textarea id="jf-input" spellcheck="false" placeholder='{"code":0,"message":"ok","data":{"id":1001,"items":[{"name":"测试商品","price":19.9}]}}'></textarea>
+  </label>
+  <div class="tool-actions">
+    <button class="btn" type="button" id="jf-format">格式化</button>
+    <button class="btn btn-ghost" type="button" id="jf-minify">压缩</button>
+    <button class="btn btn-ghost" type="button" id="jf-sample">填入示例</button>
+    <span class="spacer"></span>
+    <button class="btn btn-ghost" type="button" id="jf-copy">复制结果</button>
+  </div>
+  <p class="tool-error" id="jf-error" role="alert"></p>
+  <div class="tool-output">
+    <div class="tool-output-head"><span id="jf-status">等待输入</span></div>
+    <pre class="tool-result" id="jf-output">结果会显示在这里</pre>
+  </div>
+</div>
+
+<script>
+  import { copyText, flashButton } from '../../scripts/tool-utils';
+
+  const input = document.getElementById('jf-input') as HTMLTextAreaElement | null;
+  const output = document.getElementById('jf-output');
+  const errorEl = document.getElementById('jf-error');
+  const status = document.getElementById('jf-status');
+
+  const SAMPLE = JSON.stringify(
+    {
+      code: 0,
+      message: 'ok',
+      data: {
+        id: 1001,
+        name: '测试商品',
+        tags: ['测试数据', '边界值'],
+        items: [{ sku: 'A-001', price: 19.9, stock: 3 }],
+      },
+    },
+    null,
+    2,
+  );
+
+  function run(minify: boolean) {
+    if (!input || !output || !errorEl || !status) return;
+    const raw = input.value.trim();
+    errorEl.textContent = '';
+    if (!raw) {
+      errorEl.textContent = '请先粘贴 JSON 文本。';
+      status.textContent = '等待输入';
+      return;
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      const result = minify ? JSON.stringify(parsed) : JSON.stringify(parsed, null, 2);
+      output.textContent = result;
+      const size = new Blob([result]).size;
+      status.textContent = `JSON 语法正确 · ${minify ? '已压缩' : '已格式化'} · ${result.length} 字符 · ${size} 字节`;
+    } catch (err) {
+      errorEl.textContent = `解析失败：${err instanceof Error ? err.message : String(err)}`;
+      status.textContent = 'JSON 语法有误';
+    }
+  }
+
+  document.getElementById('jf-format')?.addEventListener('click', () => run(false));
+  document.getElementById('jf-minify')?.addEventListener('click', () => run(true));
+  document.getElementById('jf-sample')?.addEventListener('click', () => {
+    if (!input) return;
+    input.value = SAMPLE;
+    run(false);
+  });
+  document.getElementById('jf-copy')?.addEventListener('click', async (e) => {
+    if (!output || !output.textContent || status?.textContent === '等待输入') return;
+    const ok = await copyText(output.textContent);
+    if (ok) flashButton(e.currentTarget as HTMLButtonElement);
+  });
+</script>

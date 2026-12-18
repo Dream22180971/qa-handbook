@@ -1,0 +1,140 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+---
+<PageLayout
+  title="站内搜索"
+  eyebrow="Search"
+  lead="搜索章节正文、术语、工具与资料。输入多个关键词用空格分隔，会同时匹配。"
+  description="搜索测试新人手册的章节、术语、工具与资料。"
+  noindex
+>
+  <form class="search-form" id="search-form" action="/search/" method="get" role="search">
+    <input
+      type="search"
+      id="search-input"
+      name="q"
+      placeholder="例如：边界值、幂等性、JWT、缺陷报告"
+      aria-label="搜索关键词"
+      autocomplete="off"
+    />
+    <button class="btn" type="submit">搜索</button>
+  </form>
+  <p class="search-status" id="search-status" aria-live="polite">请输入关键词开始搜索。</p>
+  <ol class="search-results" id="search-results"></ol>
+  <p class="tool-hint" id="search-hint" hidden>
+    没有找到匹配内容。可以尝试更短的关键词，或直接查看 <a href="/learn/">教材地图</a>、<a href="/glossary/">术语表</a> 与 <a href="/tools/">工具箱</a>。
+  </p>
+
+  <script>
+    const input = document.getElementById('search-input') as HTMLInputElement | null;
+    const form = document.getElementById('search-form') as HTMLFormElement | null;
+    const status = document.getElementById('search-status');
+    const list = document.getElementById('search-results');
+    const hint = document.getElementById('search-hint');
+
+    interface SearchItem {
+      type: string;
+      title: string;
+      url: string;
+      text: string;
+    }
+
+    let index: SearchItem[] | null = null;
+
+    function escapeHtml(str: string): string {
+      return str.replace(/[&<>"']/g, (ch) => {
+        const map: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+        return map[ch] || ch;
+      });
+    }
+
+    function highlight(text: string, tokens: string[]): string {
+      let safe = escapeHtml(text);
+      for (const token of tokens) {
+        if (!token) continue;
+        const re = new RegExp(`(${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+        safe = safe.replace(re, '<mark>$1</mark>');
+      }
+      return safe;
+    }
+
+    function snippet(text: string, tokens: string[]): string {
+      const lower = text.toLowerCase();
+      let pos = -1;
+      for (const token of tokens) {
+        const p = lower.indexOf(token);
+        if (p >= 0 && (pos === -1 || p < pos)) pos = p;
+      }
+      if (pos === -1) pos = 0;
+      const start = Math.max(0, pos - 45);
+      const piece = (start > 0 ? '…' : '') + text.slice(start, start + 130) + (start + 130 < text.length ? '…' : '');
+      return highlight(piece, tokens);
+    }
+
+    function render(query: string) {
+      if (!list || !status || !hint) return;
+      const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
+      list.innerHTML = '';
+      hint.hidden = true;
+      if (tokens.length === 0) {
+        status.textContent = '请输入关键词开始搜索。';
+        return;
+      }
+      if (!index) return;
+      const scored = index
+        .map((item) => {
+          const haystack = `${item.title} ${item.text}`.toLowerCase();
+          if (!tokens.every((t) => haystack.includes(t))) return null;
+          const titleHit = tokens.filter((t) => item.title.toLowerCase().includes(t)).length;
+          return { item, score: titleHit * 10 + (item.type === '章节' ? 2 : 1) };
+        })
+        .filter((x): x is { item: SearchItem; score: number } => x !== null)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 30);
+
+      if (scored.length === 0) {
+        status.textContent = `没有找到包含「${query}」的内容。`;
+        hint.hidden = false;
+        return;
+      }
+      status.textContent = `找到 ${scored.length} 条结果${scored.length === 30 ? '（仅显示前 30 条）' : ''}`;
+      list.innerHTML = scored
+        .map(
+          ({ item }) =>
+            `<li><span class="result-type">${escapeHtml(item.type)}</span><h2><a href="${item.url}">${highlight(item.title, tokens)}</a></h2><p class="result-snippet">${snippet(item.text, tokens)}</p></li>`,
+        )
+        .join('');
+    }
+
+    async function loadIndex() {
+      try {
+        const res = await fetch('/search-index.json');
+        const data = (await res.json()) as { items?: SearchItem[] } | SearchItem[];
+        index = Array.isArray(data) ? data : data.items || [];
+      } catch {
+        if (status) status.textContent = '搜索索引加载失败，请刷新页面重试。';
+      }
+      const initial = new URLSearchParams(window.location.search).get('q') || '';
+      if (input && initial) input.value = initial;
+      render(initial);
+    }
+
+    let timer: number | undefined;
+    input?.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        render(input.value);
+        const q = input.value.trim();
+        const url = q ? `/search/?q=${encodeURIComponent(q)}` : '/search/';
+        window.history.replaceState(null, '', url);
+      }, 150);
+    });
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      render(input?.value || '');
+    });
+
+    loadIndex();
+  </script>
+</PageLayout>

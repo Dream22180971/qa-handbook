@@ -1,0 +1,37 @@
+---
+import { SITE } from '../config';
+
+const path = Astro.url.pathname;
+const links = [
+  { href: '/learn/', label: '教材', match: '/learn' },
+  { href: '/career/', label: '岗位与转岗', match: '/career' },
+  { href: '/skills/', label: '能力矩阵', match: '/skills' },
+  { href: '/tools/', label: '工具箱', match: '/tools' },
+  { href: '/resources/', label: '资料', match: '/resources' },
+  { href: '/glossary/', label: '术语表', match: '/glossary' },
+  { href: '/search/', label: '搜索', match: '/search' },
+];
+const isActive = (match: string) => path === match || path.startsWith(`${match}/`);
+---
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="/" aria-label={`${SITE.name} 首页`}>
+      <span class="brand-seal" aria-hidden="true">测</span>
+      <span class="brand-text">
+        <strong>{SITE.name}</strong>
+        <small>{SITE.latin} · 零基础软件测试教材</small>
+      </span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      {links.map((link) => (
+        <a
+          href={link.href}
+          class={isActive(link.match) ? 'active' : undefined}
+          aria-current={isActive(link.match) ? 'page' : undefined}
+        >
+          {link.label}
+        </a>
+      ))}
+    </nav>
+  </div>
+</header>

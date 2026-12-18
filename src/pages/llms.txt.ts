@@ -1,0 +1,80 @@
+import type { APIRoute } from 'astro';
+import { SITE, LEVELS } from '../config';
+import { VOLUMES, PUBLISHED_CHAPTERS, chapterHref, chaptersOfVolume } from '../data/chapters';
+import { TOOLS } from '../data/tools';
+import { RESOURCES } from '../data/resources';
+import { GLOSSARY } from '../data/glossary';
+
+export const GET: APIRoute = () => {
+  const lines: string[] = [];
+  const abs = (path: string) => `${SITE.url}${path}`;
+
+  lines.push(`# ${SITE.name}（${SITE.latin}）`);
+  lines.push('');
+  lines.push(`> ${SITE.description}`);
+  lines.push('');
+  lines.push(`版本：${SITE.version} ｜ 最近修订：${SITE.updated} ｜ 语言：zh-CN`);
+  lines.push('');
+  lines.push('本站是面向零基础读者的软件测试教材与资料站，全站静态公开、可索引。每章包含学习目标、正文、练习与参考答案、对应示例与配套资源，并标注最近修订日期。');
+  lines.push('');
+  lines.push('## 已发布章节');
+  lines.push('');
+  for (const chapter of PUBLISHED_CHAPTERS) {
+    lines.push(`- [第${chapter.number}章 ${chapter.title}](${abs(chapterHref(chapter))})：${chapter.description}（${LEVELS[chapter.level].label}，约 ${chapter.hours} 学时，先修：${chapter.prereqs.length ? chapter.prereqs.map((n) => `第${n}章`).join('、') : '无'}）`);
+  }
+  lines.push('');
+  lines.push('## 教材编写计划');
+  lines.push('');
+  for (const volume of VOLUMES) {
+    const all = chaptersOfVolume(volume.id);
+    const planned = all.filter((c) => !c.published);
+    if (planned.length === 0) continue;
+    lines.push(`### ${volume.numeral} ${volume.name}`);
+    lines.push('');
+    lines.push(volume.lead);
+    lines.push('');
+    for (const c of planned) {
+      lines.push(`- 第${c.number}章 ${c.title}：${c.description}`);
+    }
+    lines.push('');
+  }
+  lines.push('## 岗位与转岗');
+  lines.push('');
+  lines.push(`- [岗位与转岗指南](${abs('/career/')})：给圈外人的岗位说明，日常工作、岗位方向、三条进阶路径、开发/运维/产品/零基础转岗路线、招聘信息阅读方法与常见问题。`);
+  lines.push(`- [能力矩阵](${abs('/skills/')})：4 个等级 × 6 个能力维度，以及基础、技术、管理三条发展路径。`);
+  lines.push('');
+  lines.push('## 工具箱（浏览器本地运行）');
+  lines.push('');
+  for (const tool of TOOLS) {
+    lines.push(`- [${tool.name}](${abs(`/tools/${tool.slug}/`)})：${tool.desc}`);
+  }
+  lines.push('');
+  lines.push('## 资料下载');
+  lines.push('');
+  for (const resource of RESOURCES) {
+    lines.push(`- [${resource.name}](${abs('/resources/')})：${resource.description}`);
+  }
+  lines.push('');
+  lines.push('## 术语表');
+  lines.push('');
+  lines.push(`- [术语表](${abs('/glossary/')})：共 ${GLOSSARY.length} 条，含中文名、英文名、一句话定义、阅读层级与关联章节。`);
+  lines.push('');
+  lines.push('## 其他页面');
+  lines.push('');
+  lines.push(`- [完整教材文本 llms-full.txt](${abs('/llms-full.txt')})：已发布章节全文（图示省略）、术语表与工具清单，便于模型直接引用`);
+  lines.push(`- [教材地图](${abs('/learn/')})`);
+  lines.push(`- [示例库](${abs('/examples/')})`);
+  lines.push(`- [更新记录](${abs('/changelog/')})`);
+  lines.push(`- [编写说明与参考来源](${abs('/about/')})`);
+  lines.push(`- [联系与支持](${abs('/support/')})`);
+  lines.push(`- [站内搜索](${abs('/search/')})`);
+  lines.push('');
+  lines.push('## 相关');
+  lines.push('');
+  lines.push(`- [技术博客 seanwalter.top](${SITE.blogUrl})：个人实践、观点与时效性专题，与本站分工互补。`);
+  lines.push('');
+
+  return new Response(lines.join('\n'), {
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+};

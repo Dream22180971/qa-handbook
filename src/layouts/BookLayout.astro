@@ -1,0 +1,208 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { SITE, LEVELS } from '../config';
+import { organizationRef } from '../utils/seo';
+import {
+  chapterHref,
+  chaptersOfVolume,
+  neighbors,
+  volumeOf,
+  type Chapter,
+} from '../data/chapters';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  chapter: Chapter;
+  headings: Heading[];
+}
+
+const { chapter, headings } = Astro.props;
+const volume = volumeOf(chapter.volume);
+const volumeChapters = chaptersOfVolume(chapter.volume);
+const { prev, next } = neighbors(chapter.number);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const level = LEVELS[chapter.level];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LearningResource',
+  name: `第${chapter.number}章 ${chapter.title}`,
+  description: chapter.description,
+  inLanguage: 'zh-CN',
+  learningResourceType: '教材章节',
+  educationalLevel: level.label,
+  timeRequired: `PT${chapter.hours}H`,
+  position: chapter.number,
+  dateModified: chapter.updated,
+  url: new URL(chapterHref(chapter), SITE.url).href,
+  isPartOf: {
+    '@type': 'Book',
+    name: `${SITE.name}：软件测试零基础教材`,
+    url: new URL('/learn/', SITE.url).href,
+  },
+  author: { '@type': 'Person', name: SITE.author, url: SITE.blogUrl },
+  publisher: organizationRef(),
+  keywords: chapter.keywords.join('、'),
+  teaches: chapter.keywords,
+  about: chapter.keywords.map((k) => ({ '@type': 'Thing', name: k })),
+  license: new URL('/about/', SITE.url).href,
+};
+
+const pageTitle = `第${chapter.number}章 ${chapter.title}`;
+---
+<BaseLayout title={pageTitle} description={chapter.description} jsonLd={[jsonLd]} type="article" updated={chapter.updated}>
+  <div class="progress-bar" aria-hidden="true"><span id="read-progress"></span></div>
+  <div class="wrap book-shell">
+    <aside class="book-side" aria-label="本卷目录">
+      <p class="side-eyebrow">{volume.numeral} · {volume.name}</p>
+      <ol class="side-chapters">
+        {volumeChapters.map((c) => (
+          <li>
+            {c.published ? (
+              <a
+                href={chapterHref(c)}
+                class={c.number === chapter.number ? 'current' : undefined}
+                aria-current={c.number === chapter.number ? 'page' : undefined}
+              >
+                <span class="n">{String(c.number).padStart(2, '0')}</span>
+                <span>{c.title}</span>
+              </a>
+            ) : (
+              <span class="pending">
+                <span class="n">{String(c.number).padStart(2, '0')}</span>
+                <span>{c.title}<em>编写中</em></span>
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+      <a class="side-map-link" href="/learn/">← 返回教材地图</a>
+    </aside>
+
+    <article class="book-main">
+      <header class="chapter-head">
+        <nav class="crumbs" aria-label="面包屑">
+          <a href="/">首页</a><span aria-hidden="true">/</span>
+          <a href="/learn/">教材地图</a><span aria-hidden="true">/</span>
+          <span aria-current="page">{volume.numeral} · 第 {chapter.number} 章</span>
+        </nav>
+        <p class="eyebrow">{volume.numeral} · {volume.name} · 第 {chapter.number} 章</p>
+        <h1>{chapter.title}</h1>
+        <p class="chapter-desc">{chapter.description}</p>
+        <dl class="chapter-meta">
+          <div><dt>难度</dt><dd>{level.label}</dd></div>
+          <div><dt>预计学时</dt><dd>{chapter.hours} 学时</dd></div>
+          <div>
+            <dt>先修</dt>
+            <dd>{chapter.prereqs.length ? chapter.prereqs.map((n) => `第${n}章`).join('、') : '无'}</dd>
+          </div>
+          <div><dt>最近修订</dt><dd><time datetime={chapter.updated}>{chapter.updated}</time></dd></div>
+        </dl>
+        <details class="mobile-toc">
+          <summary>本卷章节与本页目录</summary>
+          <div class="mobile-toc-body">
+            <p class="side-eyebrow">{volume.numeral} · {volume.name}</p>
+            <ol class="side-chapters">
+              {volumeChapters.map((c) => (
+                <li>
+                  {c.published ? (
+                    <a href={chapterHref(c)} class={c.number === chapter.number ? 'current' : undefined}>
+                      <span class="n">{String(c.number).padStart(2, '0')}</span><span>{c.title}</span>
+                    </a>
+                  ) : (
+                    <span class="pending"><span class="n">{String(c.number).padStart(2, '0')}</span><span>{c.title}</span></span>
+                  )}
+                </li>
+              ))}
+            </ol>
+            {toc.length > 0 && (
+              <>
+                <p class="side-eyebrow">本页目录</p>
+                <ul class="mobile-toc-headings">
+                  {toc.map((h) => (
+                    <li class={`toc-d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        </details>
+      </header>
+
+      <div class="prose">
+        <slot />
+      </div>
+
+      <footer class="chapter-foot">
+        <p class="chapter-keywords"><span>关键词</span>{chapter.keywords.join(' · ')}</p>
+        <p class="chapter-deliverable"><span>本章产出</span>{chapter.deliverable}</p>
+        <nav class="pager" aria-label="章节导航">
+          {prev && prev.published ? (
+            <a class="pager-prev" href={chapterHref(prev)}>
+              <small>上一章</small>
+              <span>第{prev.number}章 {prev.title}</span>
+            </a>
+          ) : <span />}
+          {next ? (
+            next.published ? (
+              <a class="pager-next" href={chapterHref(next)}>
+                <small>下一章</small>
+                <span>第{next.number}章 {next.title}</span>
+              </a>
+            ) : (
+              <a class="pager-next pager-pending" href="/learn/">
+                <small>下一章 · 编写中</small>
+                <span>第{next.number}章 {next.title}</span>
+              </a>
+            )
+          ) : <span />}
+        </nav>
+      </footer>
+    </article>
+
+    <aside class="book-toc" aria-label="本页目录">
+      <p class="side-eyebrow">本页目录</p>
+      <ul>
+        {toc.map((h) => (
+          <li class={`toc-d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>
+        ))}
+      </ul>
+    </aside>
+  </div>
+
+  <script>
+    const bar = document.getElementById('read-progress');
+    const article = document.querySelector('.prose');
+    const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.book-toc a'));
+    const targets = tocLinks
+      .map((a) => {
+        const id = decodeURIComponent(a.hash.slice(1));
+        return { link: a, el: document.getElementById(id) };
+      })
+      .filter((item): item is { link: HTMLAnchorElement; el: HTMLElement } => item.el !== null);
+
+    function onScroll() {
+      if (bar && article) {
+        const rect = article.getBoundingClientRect();
+        const total = rect.height - window.innerHeight;
+        const scrolled = Math.min(Math.max(-rect.top + 120, 0), Math.max(total, 1));
+        const pct = total > 0 ? Math.min(scrolled / total, 1) : 1;
+        bar.style.width = `${(pct * 100).toFixed(1)}%`;
+      }
+      let active: HTMLAnchorElement | null = null;
+      for (const t of targets) {
+        if (t.el.getBoundingClientRect().top <= 140) active = t.link;
+      }
+      for (const t of targets) {
+        t.link.classList.toggle('active', t.link === active);
+      }
+    }
+    document.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  </script>
+</BaseLayout>

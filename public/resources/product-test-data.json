@@ -1,0 +1,42 @@
+[
+  {
+    "sku": "SKU-1001",
+    "name": "测试商品 A（正常在售）",
+    "price": 59.0,
+    "stock": 100,
+    "status": "ON_SALE",
+    "category": "数码"
+  },
+  {
+    "sku": "SKU-1002",
+    "name": "测试商品 B（价格边界 100 元）",
+    "price": 100.0,
+    "stock": 5,
+    "status": "ON_SALE",
+    "category": "家居"
+  },
+  {
+    "sku": "SKU-1003",
+    "name": "测试商品 C（库存为 0）",
+    "price": 19.9,
+    "stock": 0,
+    "status": "ON_SALE",
+    "category": "食品"
+  },
+  {
+    "sku": "SKU-1004",
+    "name": "测试商品 D（已下架）",
+    "price": 88.0,
+    "stock": 50,
+    "status": "OFF_SHELF",
+    "category": "服饰"
+  },
+  {
+    "sku": "SKU-1005",
+    "name": "测试商品 E（超长名称用：这是一个用于验证页面超长文本截断与换行表现的商品名称示例）",
+    "price": 129.99,
+    "stock": 8,
+    "status": "ON_SALE",
+    "category": "图书"
+  }
+]

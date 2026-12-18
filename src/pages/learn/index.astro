@@ -1,0 +1,186 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import RoadmapPlate from '../../components/RoadmapPlate.astro';
+import { SITE, LEVELS } from '../../config';
+import {
+  VOLUMES,
+  chaptersOfVolume,
+  chapterHref,
+  PUBLISHED_CHAPTERS,
+  CHAPTERS,
+} from '../../data/chapters';
+import { ROADMAP } from '../../data/changelog';
+
+const faqs = [
+  {
+    q: '零基础从哪里开始？',
+    a: '从第 1 章开始，按第一至第四卷的顺序学。当前默认只显示「先看懂」层级的章节；如果已有计算机基础，可以切到「全部」查看完整十九章路线。每章末尾都有练习题和一件小产出，做完再进入下一章。',
+  },
+  {
+    q: '学完能做什么？',
+    a: '前两卷对应功能测试的核心工作：读懂需求、设计用例、执行测试、写缺陷报告；第三卷能让你完成接口测试、Python 与 Playwright 自动化入门；第四卷覆盖性能、安全、AI 辅助测试与求职。对照能力矩阵可以看到每一级需要掌握的内容。',
+  },
+  {
+    q: '这个站和技术博客 seanwalter.top 是什么关系？',
+    a: '技术博客记录个人实践、观点和时效性专题；本站只做体系化教材与学习配套，不写时事和个人经历。两边会互相链接，但正文不重复。',
+  },
+  {
+    q: '为什么有些章节显示「编写中」？',
+    a: '教材按四卷计划逐章编写，未发布的章节只在目录中标出计划，不提供占位内容。已发布的章节会标注最近修订日期，标准或工具变化时进行复核。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Book',
+    name: `${SITE.name}：软件测试零基础教材`,
+    url: `${SITE.url}/learn/`,
+    inLanguage: 'zh-CN',
+    numberOfPages: CHAPTERS.length,
+    author: { '@type': 'Person', name: SITE.author },
+    publisher: { '@type': 'Organization', name: SITE.name },
+    description: SITE.description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<PageLayout
+  title="教材地图"
+  eyebrow="Curriculum · 四卷十九章"
+  lead={`面向零基础的软件测试学习路线：${CHAPTERS.length} 章分四卷，从「先看懂」到「学会做」再到「再深入」。当前已发布 ${PUBLISHED_CHAPTERS.length} 章，其余章节按计划编写。`}
+  description="测试新人手册教材地图：按先看懂、学会做、再深入三层组织的四卷十九章软件测试学习路线，含章节简介、学时、交付物与新手常见问题。"
+  jsonLd={jsonLd}
+>
+  <figure class="learn-roadmap">
+    <RoadmapPlate />
+    <figcaption>图：四卷十九章学习路线——按先修顺序递进，每卷标出阅读层级、已发布进度与代表章节</figcaption>
+  </figure>
+
+  <div class="tier-bar" role="group" aria-label="按阅读层级筛选章节">
+    <span class="tier-label">阅读层级</span>
+    {(['basic', 'practice', 'advanced'] as const).map((level) => (
+      <button
+        type="button"
+        class="tier-btn"
+        data-tier={level}
+        aria-pressed={level === 'basic' ? 'true' : 'false'}
+        title={LEVELS[level].desc}
+      >
+        {LEVELS[level].label}
+      </button>
+    ))}
+    <button type="button" class="tier-btn" data-tier="all" aria-pressed="false">全部</button>
+  </div>
+  <p class="tier-note" id="tier-note" aria-live="polite">
+    当前显示「先看懂」层级：认识软件测试的基本概念与常识，不要求基础。
+  </p>
+
+  {VOLUMES.map((volume) => {
+    const chapters = chaptersOfVolume(volume.id);
+    const publishedCount = chapters.filter((c) => c.published).length;
+    return (
+      <section class="map-volume" data-volume={volume.id}>
+        <div class="map-volume-head">
+          <div>
+            <h2>{volume.numeral} · {volume.name}</h2>
+            <p class="map-volume-meta">{publishedCount} / {chapters.length} 章已发布</p>
+          </div>
+          <p class="map-volume-lead">{volume.lead}</p>
+        </div>
+        <ol class="map-chapters">
+          {chapters.map((c) => (
+            <li class:list={['map-chapter', { 'is-pending': !c.published }]} data-level={c.level}>
+              <span class="map-no">{String(c.number).padStart(2, '0')}</span>
+              <div>
+                <h3>
+                  {c.published ? <a href={chapterHref(c)}>{c.title}</a> : c.title}
+                </h3>
+                <p>{c.description}</p>
+                <div class="map-meta">
+                  <span>预计 {c.hours} 学时</span>
+                  <span>先修：{c.prereqs.length ? c.prereqs.map((n) => `第${n}章`).join('、') : '无'}</span>
+                  <span>产出：{c.deliverable}</span>
+                </div>
+              </div>
+              <div class="map-badges">
+                <span class={`badge badge-${c.level}`}>{LEVELS[c.level].label}</span>
+                {c.published ? (
+                  <span class="badge badge-basic">可阅读</span>
+                ) : (
+                  <span class="badge badge-pending">编写中</span>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    );
+  })}
+
+  <div class="faq-block">
+    <p class="side-eyebrow" style="display:inline-block">路线图</p>
+    <ul class="roadmap">
+      {ROADMAP.map((item) => (
+        <li><span>{item.period}</span><span>{item.label}</span></li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="faq-block">
+    <h2>新手常见问题</h2>
+    {faqs.map((f) => (
+      <details class="faq-item">
+        <summary>{f.q}</summary>
+        <p class="faq-a">{f.a}</p>
+      </details>
+    ))}
+  </div>
+
+  <script>
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.tier-btn'));
+    const chapters = Array.from(document.querySelectorAll<HTMLElement>('.map-chapter'));
+    const volumes = Array.from(document.querySelectorAll<HTMLElement>('.map-volume'));
+    const note = document.getElementById('tier-note');
+    const labels: Record<string, string> = {
+      basic: '「先看懂」层级：认识软件测试的基本概念与常识，不要求基础',
+      practice: '「学会做」层级：动手完成用例设计、接口测试与自动化练习',
+      advanced: '「再深入」层级：性能、安全与 AI 辅助测试等专项能力',
+    };
+
+    function applyTier(tier: string) {
+      let visible = 0;
+      for (const ch of chapters) {
+        const show = tier === 'all' || ch.dataset.level === tier;
+        ch.hidden = !show;
+        if (show) visible += 1;
+      }
+      for (const vol of volumes) {
+        vol.hidden = !vol.querySelector('.map-chapter:not([hidden])');
+      }
+      for (const btn of buttons) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.tier === tier));
+      }
+      if (note) {
+        if (tier === 'all') {
+          note.textContent = `当前显示全部 ${visible} 章：按先修顺序从第 1 章读起，不必跳跃。`;
+        } else {
+          note.textContent = `当前显示${labels[tier]}，共 ${visible} 章。切换上方层级可查看其余章节；零基础建议先学完「先看懂」。`;
+        }
+      }
+    }
+
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => applyTier(btn.dataset.tier || 'all'));
+    }
+    applyTier('basic');
+  </script>
+</PageLayout>

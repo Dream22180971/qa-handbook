@@ -1,0 +1,11 @@
+---
+interface Props {
+  n: string | number;
+  title?: string;
+}
+const { n, title } = Astro.props;
+---
+<div class="problem">
+  <p class="problem-head">练习 {n}{title && <span>{title}</span>}</p>
+  <div class="problem-body"><slot /></div>
+</div>

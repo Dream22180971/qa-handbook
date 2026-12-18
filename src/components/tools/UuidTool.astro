@@ -1,0 +1,64 @@
+<div class="tool-panel">
+  <h2>生成 UUID v4</h2>
+  <div class="tool-grid">
+    <label class="tool-field">
+      <span>生成数量（1–50）</span>
+      <input type="number" id="uuid-count" min="1" max="50" value="5" />
+    </label>
+  </div>
+  <fieldset class="tool-checks">
+    <legend>选项</legend>
+    <label class="tool-check"><input type="checkbox" id="uuid-upper" /> 大写字母</label>
+  </fieldset>
+  <div class="tool-actions">
+    <button class="btn" type="button" id="uuid-generate">生成</button>
+    <button class="btn btn-ghost" type="button" id="uuid-copy">复制全部</button>
+  </div>
+  <div class="tool-output">
+    <div class="tool-output-head"><span id="uuid-status">尚未生成</span></div>
+    <pre class="tool-result" id="uuid-output">点击「生成」创建 UUID</pre>
+  </div>
+  <p class="tool-hint">使用浏览器加密安全随机数生成 UUID v4（第 13 位为 4，第 17 位为 8/9/a/b），适合作为测试数据主键、请求 ID 与幂等键。</p>
+</div>
+
+<script>
+  import { copyText, flashButton } from '../../scripts/tool-utils';
+
+  const output = document.getElementById('uuid-output');
+  const status = document.getElementById('uuid-status');
+  const countInput = document.getElementById('uuid-count') as HTMLInputElement | null;
+  const upperInput = document.getElementById('uuid-upper') as HTMLInputElement | null;
+
+  function uuidv4(): string {
+    if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6]! & 0x0f) | 0x40;
+    bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  }
+
+  function generate() {
+    if (!output || !status || !countInput) return;
+    const count = Math.min(50, Math.max(1, Math.floor(Number(countInput.value) || 1)));
+    countInput.value = String(count);
+    const upper = Boolean(upperInput?.checked);
+    const list = Array.from({ length: count }, () => {
+      const id = uuidv4();
+      return upper ? id.toUpperCase() : id;
+    });
+    output.textContent = list.join('\n');
+    status.textContent = `已生成 ${count} 个 UUID v4`;
+  }
+
+  document.getElementById('uuid-generate')?.addEventListener('click', generate);
+  countInput?.addEventListener('change', generate);
+  upperInput?.addEventListener('change', generate);
+  document.getElementById('uuid-copy')?.addEventListener('click', async (e) => {
+    if (!output) return;
+    const ok = await copyText(output.textContent || '');
+    if (ok) flashButton(e.currentTarget as HTMLButtonElement);
+  });
+  generate();
+</script>

@@ -1,0 +1,115 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import GlossaryMap from '../../components/GlossaryMap.astro';
+import { SITE } from '../../config';
+import { GLOSSARY, type GlossaryTerm } from '../../data/glossary';
+import { chapterByNumber, chapterHref } from '../../data/chapters';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'DefinedTermSet',
+  name: `${SITE.name} · 软件测试术语表`,
+  url: `${SITE.url}/glossary/`,
+  inLanguage: 'zh-CN',
+  description: `共 ${GLOSSARY.length} 条软件测试术语，含中文名、英文名、一句话定义与关联章节。`,
+  hasDefinedTerm: GLOSSARY.map((t: GlossaryTerm) => ({
+    '@type': 'DefinedTerm',
+    name: t.term,
+    alternateName: t.en,
+    description: t.def,
+    termCode: t.id,
+    url: `${SITE.url}/glossary/#t-${t.id}`,
+  })),
+};
+
+const levelLabels: Record<string, string> = {
+  basic: '先看懂',
+  practice: '学会做',
+  advanced: '再深入',
+};
+---
+<PageLayout
+  title="术语表"
+  eyebrow="Glossary · 中英对照"
+  lead={`收录 ${GLOSSARY.length} 条软件测试常用术语：中文名、英文名、一句话定义、阅读层级与首次出现的章节。输入关键词即可实时筛选。`}
+  description="软件测试术语表：缺陷、测试用例、等价类、边界值、幂等性、回归测试等术语的中英文名称、一句话定义与对应教材章节。"
+  jsonLd={[jsonLd]}
+>
+  <figure class="plate">
+    <GlossaryMap />
+    <figcaption>图：软件测试核心术语关系速览——先建立整体地图，再用下方术语表查细节</figcaption>
+  </figure>
+
+  <div class="glossary-controls">
+    <input
+      type="search"
+      id="glossary-search"
+      placeholder="输入中文或英文关键词，如「缺陷」「boundary」"
+      aria-label="筛选术语"
+      autocomplete="off"
+    />
+    <select id="glossary-level" aria-label="按阅读层级筛选">
+      <option value="all">全部层级</option>
+      <option value="basic">先看懂</option>
+      <option value="practice">学会做</option>
+      <option value="advanced">再深入</option>
+    </select>
+    <span class="glossary-count" id="glossary-count" aria-live="polite">共 {GLOSSARY.length} 条</span>
+  </div>
+
+  <ol class="glossary-list" id="glossary-list">
+    {GLOSSARY.map((t) => {
+      const chapter = chapterByNumber(t.chapter);
+      return (
+        <li
+          class="glossary-item"
+          id={`t-${t.id}`}
+          data-level={t.level}
+          data-search={`${t.term} ${t.en} ${t.def}`.toLowerCase()}
+        >
+          <div class="glossary-term">
+            {t.term}
+            <span class="en">{t.en}</span>
+          </div>
+          <p class="def">{t.def}</p>
+          <div class="meta">
+            <span class={`badge badge-${t.level}`}>{levelLabels[t.level]}</span>
+            {chapter.published ? (
+              <a href={`${chapterHref(chapter)}`}>第{t.chapter}章</a>
+            ) : (
+              <span>第{t.chapter}章 · 待发布</span>
+            )}
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+  <p class="glossary-empty" id="glossary-empty" hidden>没有匹配的术语，换个关键词或切换层级试试。</p>
+
+  <script>
+    const input = document.getElementById('glossary-search') as HTMLInputElement | null;
+    const levelSelect = document.getElementById('glossary-level') as HTMLSelectElement | null;
+    const count = document.getElementById('glossary-count');
+    const empty = document.getElementById('glossary-empty');
+    const items = Array.from(document.querySelectorAll<HTMLElement>('.glossary-item'));
+
+    function filter() {
+      const query = (input?.value || '').trim().toLowerCase();
+      const level = levelSelect?.value || 'all';
+      let visible = 0;
+      for (const item of items) {
+        const matchQuery = !query || (item.dataset.search || '').includes(query);
+        const matchLevel = level === 'all' || item.dataset.level === level;
+        const show = matchQuery && matchLevel;
+        item.hidden = !show;
+        if (show) visible += 1;
+      }
+      if (count) count.textContent = `显示 ${visible} / ${items.length} 条`;
+      if (empty) empty.hidden = visible > 0;
+    }
+
+    input?.addEventListener('input', filter);
+    levelSelect?.addEventListener('change', filter);
+    filter();
+  </script>
+</PageLayout>

@@ -1,0 +1,142 @@
+<div class="tool-panel">
+  <h2>时间戳 → 日期时间</h2>
+  <div class="tool-grid cols-3">
+    <label class="tool-field">
+      <span>Unix 时间戳</span>
+      <input type="text" id="ts-input" inputmode="numeric" placeholder="例如 1766000000 或 1766000000000" />
+    </label>
+    <label class="tool-field">
+      <span>单位</span>
+      <select id="ts-unit">
+        <option value="auto">自动识别（10 位秒 / 13 位毫秒）</option>
+        <option value="s">秒（10 位）</option>
+        <option value="ms">毫秒（13 位）</option>
+      </select>
+    </label>
+  </div>
+  <div class="tool-actions">
+    <button class="btn" type="button" id="ts-convert">转换</button>
+    <button class="btn btn-ghost" type="button" id="ts-now">填入当前时间戳</button>
+  </div>
+  <p class="tool-error" id="ts-error" role="alert"></p>
+  <div class="tool-output">
+    <div class="tool-output-head"><span id="ts-status">等待输入</span></div>
+    <div class="result-grid" id="ts-result" hidden>
+      <div class="result-cell"><small>本地时间（Asia/Shanghai）</small><strong id="ts-local">—</strong></div>
+      <div class="result-cell"><small>UTC 时间</small><strong id="ts-utc">—</strong></div>
+      <div class="result-cell"><small>ISO 8601</small><strong id="ts-iso">—</strong></div>
+    </div>
+  </div>
+
+  <h2>日期时间 → 时间戳</h2>
+  <div class="tool-grid">
+    <label class="tool-field">
+      <span>本地日期时间</span>
+      <input type="datetime-local" id="dt-input" step="1" />
+    </label>
+  </div>
+  <div class="tool-actions">
+    <button class="btn" type="button" id="dt-convert">转换为时间戳</button>
+  </div>
+  <p class="tool-error" id="dt-error" role="alert"></p>
+  <div class="tool-output">
+    <div class="tool-output-head"><span id="dt-status">选择日期时间后点击转换</span></div>
+    <div class="result-grid" id="dt-result" hidden>
+      <div class="result-cell"><small>秒（10 位）</small><strong id="dt-sec">—</strong></div>
+      <div class="result-cell"><small>毫秒（13 位）</small><strong id="dt-ms">—</strong></div>
+      <div class="result-cell"><small>ISO 8601（UTC）</small><strong id="dt-iso">—</strong></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
+
+  function formatLocal(d: Date): string {
+    const p = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  }
+
+  function formatUtc(d: Date): string {
+    const p = (n: number) => String(n).padStart(2, '0');
+    return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())} UTC`;
+  }
+
+  function convertTimestamp() {
+    const input = $<HTMLInputElement>('ts-input');
+    const unit = $<HTMLSelectElement>('ts-unit');
+    const errorEl = $('ts-error');
+    const status = $('ts-status');
+    const result = $('ts-result');
+    if (!input || !unit || !errorEl || !status || !result) return;
+
+    errorEl.textContent = '';
+    const raw = input.value.trim();
+    if (!/^-?\d+$/.test(raw)) {
+      errorEl.textContent = '请输入纯数字时间戳。';
+      result.hidden = true;
+      status.textContent = '等待输入';
+      return;
+    }
+    const num = Number(raw);
+    let ms: number;
+    if (unit.value === 's') ms = num * 1000;
+    else if (unit.value === 'ms') ms = num;
+    else ms = raw.replace('-', '').length >= 13 ? num : num * 1000;
+
+    const date = new Date(ms);
+    if (Number.isNaN(date.getTime()) || date.getFullYear() < 1970 || date.getFullYear() > 2200) {
+      errorEl.textContent = '时间戳超出可解析范围（约 1970–2200 年）。';
+      result.hidden = true;
+      status.textContent = '无法转换';
+      return;
+    }
+    const local = $('ts-local');
+    const utc = $('ts-utc');
+    const iso = $('ts-iso');
+    if (local) local.textContent = formatLocal(date);
+    if (utc) utc.textContent = formatUtc(date);
+    if (iso) iso.textContent = date.toISOString();
+    result.hidden = false;
+    status.textContent = `已按 ${ms === num && raw.replace('-', '').length >= 13 && unit.value !== 's' ? '毫秒' : unit.value === 'ms' ? '毫秒' : '秒'} 解析`;
+  }
+
+  function convertDate() {
+    const input = $<HTMLInputElement>('dt-input');
+    const errorEl = $('dt-error');
+    const status = $('dt-status');
+    const result = $('dt-result');
+    if (!input || !errorEl || !status || !result) return;
+
+    errorEl.textContent = '';
+    if (!input.value) {
+      errorEl.textContent = '请选择日期和时间。';
+      result.hidden = true;
+      return;
+    }
+    const date = new Date(input.value);
+    if (Number.isNaN(date.getTime())) {
+      errorEl.textContent = '日期格式无效。';
+      result.hidden = true;
+      return;
+    }
+    const sec = Math.floor(date.getTime() / 1000);
+    const ms = date.getTime();
+    const secEl = $('dt-sec');
+    const msEl = $('dt-ms');
+    const isoEl = $('dt-iso');
+    if (secEl) secEl.textContent = String(sec);
+    if (msEl) msEl.textContent = String(ms);
+    if (isoEl) isoEl.textContent = date.toISOString();
+    result.hidden = false;
+    status.textContent = '转换完成';
+  }
+
+  $<HTMLButtonElement>('ts-convert')?.addEventListener('click', convertTimestamp);
+  $<HTMLButtonElement>('dt-convert')?.addEventListener('click', convertDate);
+  $<HTMLButtonElement>('ts-now')?.addEventListener('click', () => {
+    const tsInput = $<HTMLInputElement>('ts-input');
+    if (tsInput) tsInput.value = String(Math.floor(Date.now() / 1000));
+    convertTimestamp();
+  });
+</script>

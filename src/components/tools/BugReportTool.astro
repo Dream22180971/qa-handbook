@@ -1,0 +1,178 @@
+<div class="tool-panel">
+  <h2>填写缺陷信息</h2>
+  <div class="tool-form-grid">
+    <label class="tool-field full">
+      <span>缺陷标题 *</span>
+      <input type="text" id="br-title" placeholder="简明描述：在什么场景下，什么功能出现了什么问题" />
+    </label>
+    <label class="tool-field">
+      <span>所属模块</span>
+      <input type="text" id="br-module" placeholder="例如：登录 / 订单结算" />
+    </label>
+    <label class="tool-field">
+      <span>测试环境</span>
+      <input type="text" id="br-env" placeholder="例如：Chrome 130 / Windows 11 / 测试环境 v2.3" />
+    </label>
+    <label class="tool-field">
+      <span>严重程度</span>
+      <select id="br-severity">
+        <option value="致命">致命（系统崩溃、数据丢失或核心业务中断）</option>
+        <option value="严重" selected>严重（主要功能不可用或结果错误）</option>
+        <option value="一般">一般（次要功能异常或体验问题）</option>
+        <option value="轻微">轻微（文案、样式等细节问题）</option>
+      </select>
+    </label>
+    <label class="tool-field">
+      <span>优先级</span>
+      <select id="br-priority">
+        <option value="高" selected>高</option>
+        <option value="中">中</option>
+        <option value="低">低</option>
+      </select>
+    </label>
+    <label class="tool-field full">
+      <span>前置条件</span>
+      <input type="text" id="br-precondition" placeholder="例如：账号已注册并存在 1 张可用优惠券" />
+    </label>
+    <label class="tool-field full">
+      <span>复现步骤 *（每行一步）</span>
+      <textarea id="br-steps" placeholder="1. 打开登录页&#10;2. 输入正确账号密码&#10;3. 点击登录"></textarea>
+    </label>
+    <label class="tool-field">
+      <span>预期结果 *</span>
+      <textarea id="br-expected" placeholder="按需求描述应该出现的结果"></textarea>
+    </label>
+    <label class="tool-field">
+      <span>实际结果 *</span>
+      <textarea id="br-actual" placeholder="实际发生了什么，包括报错文案或截图说明"></textarea>
+    </label>
+    <label class="tool-field full">
+      <span>附件与补充说明</span>
+      <input type="text" id="br-attachment" placeholder="例如：截图、录屏、请求 ID、日志片段" />
+    </label>
+  </div>
+  <div class="tool-actions">
+    <button class="btn" type="button" id="br-generate">生成 Markdown 报告</button>
+    <button class="btn btn-ghost" type="button" id="br-sample">填入示例</button>
+    <button class="btn btn-ghost" type="button" id="br-clear">清空</button>
+    <span class="spacer"></span>
+    <button class="btn btn-ghost" type="button" id="br-copy">复制报告</button>
+  </div>
+  <p class="tool-error" id="br-error" role="alert"></p>
+  <div class="tool-output">
+    <div class="tool-output-head"><span id="br-status">填写后点击生成</span></div>
+    <pre class="tool-result" id="br-output" hidden></pre>
+  </div>
+</div>
+
+<script>
+  import { copyText, flashButton } from '../../scripts/tool-utils';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
+  let report = '';
+
+  function val(id: string): string {
+    return ($<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(id)?.value || '').trim();
+  }
+
+  function generate() {
+    const errorEl = $('br-error');
+    const output = $('br-output');
+    const status = $('br-status');
+    if (!errorEl || !output || !status) return;
+    errorEl.textContent = '';
+
+    const title = val('br-title');
+    const steps = val('br-steps');
+    const expected = val('br-expected');
+    const actual = val('br-actual');
+    const missing: string[] = [];
+    if (!title) missing.push('缺陷标题');
+    if (!steps) missing.push('复现步骤');
+    if (!expected) missing.push('预期结果');
+    if (!actual) missing.push('实际结果');
+    if (missing.length > 0) {
+      errorEl.textContent = `请先填写：${missing.join('、')}`;
+      return;
+    }
+
+    const stepLines = steps
+      .split(/\r?\n/)
+      .map((s) => s.trim().replace(/^(\d+)[.、)]\s*/, ''))
+      .filter(Boolean);
+
+    const lines: string[] = [];
+    lines.push(`## [缺陷] ${title}`);
+    lines.push('');
+    lines.push('| 字段 | 内容 |');
+    lines.push('| --- | --- |');
+    lines.push(`| 所属模块 | ${val('br-module') || '未填写'} |`);
+    lines.push(`| 严重程度 | ${val('br-severity')} |`);
+    lines.push(`| 优先级 | ${val('br-priority')} |`);
+    lines.push(`| 测试环境 | ${val('br-env') || '未填写'} |`);
+    lines.push(`| 前置条件 | ${val('br-precondition') || '无'} |`);
+    lines.push('');
+    lines.push('### 复现步骤');
+    lines.push('');
+    stepLines.forEach((s, i) => lines.push(`${i + 1}. ${s}`));
+    lines.push('');
+    lines.push('### 预期结果');
+    lines.push('');
+    lines.push(expected);
+    lines.push('');
+    lines.push('### 实际结果');
+    lines.push('');
+    lines.push(actual);
+    lines.push('');
+    lines.push('### 附件与补充');
+    lines.push('');
+    lines.push(val('br-attachment') || '无');
+    lines.push('');
+
+    report = lines.join('\n');
+    output.textContent = report;
+    output.hidden = false;
+    status.textContent = `已生成 Markdown 缺陷报告 · ${report.length} 字符`;
+  }
+
+  document.getElementById('br-generate')?.addEventListener('click', generate);
+  document.getElementById('br-copy')?.addEventListener('click', async (e) => {
+    if (!report) {
+      const errorEl = $('br-error');
+      if (errorEl) errorEl.textContent = '还没有报告可复制，请先生成。';
+      return;
+    }
+    const ok = await copyText(report);
+    if (ok) flashButton(e.currentTarget as HTMLButtonElement);
+  });
+  document.getElementById('br-sample')?.addEventListener('click', () => {
+    const set = (id: string, v: string) => {
+      const el = $<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(id);
+      if (el) el.value = v;
+    };
+    set('br-title', '使用已领取的优惠券下单，结算金额未抵扣');
+    set('br-module', '订单结算');
+    set('br-env', 'Chrome 130 / Windows 11 / 测试环境 v2.3');
+    set('br-severity', '严重');
+    set('br-priority', '高');
+    set('br-precondition', '账号已领取一张满 100 减 20 的新人券，购物车金额为 120 元');
+    set('br-steps', '进入购物车并勾选商品\n点击去结算\n选择已领取的新人券\n提交订单');
+    set('br-expected', '订单应付金额为 100 元，优惠券状态变为已使用');
+    set('br-actual', '订单应付金额仍为 120 元，优惠券未核销，接口返回 success');
+    set('br-attachment', '截图 1 张；请求 ID：req_demo_20261218');
+    generate();
+  });
+  document.getElementById('br-clear')?.addEventListener('click', () => {
+    ['br-title', 'br-module', 'br-env', 'br-precondition', 'br-steps', 'br-expected', 'br-actual', 'br-attachment'].forEach((id) => {
+      const el = $<HTMLInputElement | HTMLTextAreaElement>(id);
+      if (el) el.value = '';
+    });
+    const errorEl = $('br-error');
+    const output = $('br-output');
+    const status = $('br-status');
+    if (errorEl) errorEl.textContent = '';
+    if (output) { output.hidden = true; output.textContent = ''; }
+    if (status) status.textContent = '填写后点击生成';
+    report = '';
+  });
+</script>

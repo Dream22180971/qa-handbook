@@ -1,0 +1,53 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { TOOLS, TOOL_GROUPS } from '../../data/tools';
+import { SITE } from '../../config';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: `${SITE.name} · 测试工具箱`,
+  itemListElement: TOOLS.map((t, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: t.name,
+    description: t.desc,
+    url: `${SITE.url}/tools/${t.slug}/`,
+  })),
+};
+---
+<PageLayout
+  title="工具箱"
+  eyebrow={`Toolbox · ${TOOLS.length} 个本地工具`}
+  lead="为测试日常准备的小工具：全部在你的浏览器里运行，不调用外部接口、不上传数据。生成的数据与内容仅用于测试环境。"
+  description="软件测试本地工具箱：测试数据生成器、边界值用例生成器、JSON 格式化、时间戳转换、编码转换、UUID、正则测试、文本 Diff、JWT 解析、缺陷报告生成器。"
+  jsonLd={[jsonLd]}
+>
+  {TOOL_GROUPS.map((group) => {
+    const tools = TOOLS.filter((t) => t.group === group);
+    if (tools.length === 0) return null;
+    return (
+      <section class="tool-group">
+        <div class="tool-group-head">
+          <span class="group-icon"><Icon name="gear" /></span>
+          <h2>{group}</h2>
+          <span>{tools.length} 个工具</span>
+        </div>
+        <ul class="tool-list">
+          {tools.map((t) => (
+            <li class="tool-row">
+              <span class="tool-row-icon"><Icon name={t.icon} /></span>
+              <a class="tool-name" href={`/tools/${t.slug}/`}>{t.name}</a>
+              <p>{t.desc}</p>
+              <a class="tool-arrow" href={`/tools/${t.slug}/`} aria-label={`打开${t.name}`}>打开 →</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  })}
+  <p class="tool-hint">
+    使用说明：所有计算都在本地浏览器完成，刷新页面后结果会清空。生成测试数据时请勿填入或传播真实个人身份信息。
+  </p>
+</PageLayout>

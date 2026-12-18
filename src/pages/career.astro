@@ -1,0 +1,260 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import Icon from '../components/Icon.astro';
+import CareerMap from '../components/CareerMap.astro';
+import { SITE } from '../config';
+import { chapterByNumber, chapterHref } from '../data/chapters';
+import {
+  ROLE_TIMELINE,
+  ROLE_TYPES,
+  SWITCH_PATHS,
+  CAREER_FAQ,
+  JD_CHECKLIST,
+} from '../data/career';
+import { CAREER_PATHS } from '../data/skills';
+
+const stageIcons: Record<string, string> = {
+  需求阶段: 'doc',
+  设计阶段: 'design',
+  提测前: 'gear',
+  测试执行: 'search',
+  修复与回归: 'bug',
+  上线前后: 'rocket',
+};
+const roleIcons: Record<string, string> = {
+  功能测试工程师: 'doc',
+  自动化测试工程师: 'code',
+  测试开发工程师: 'server',
+  '专项测试工程师（性能 / 安全）': 'flask',
+  '测试管理 / 质量负责人': 'team',
+  '质量效能 / AI 测试方向': 'spark',
+};
+const switchIcons: Record<string, string> = {
+  '完全零基础（非计算机背景）': 'sprout',
+  '开发转测试': 'code',
+  '运维 / 实施 / 技术支持转测试': 'server',
+  '产品 / 业务 / 运营转测试': 'chart',
+  '应届生 / 在校生': 'cap',
+};
+const pathIcons: Record<string, string> = {
+  基础路径: 'ladder',
+  技术路径: 'gear',
+  管理路径: 'team',
+};
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: CAREER_FAQ.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: '测试岗位与转岗指南',
+    url: `${SITE.url}/career/`,
+    inLanguage: 'zh-CN',
+    description: '给圈外人的软件测试岗位说明：日常工作、岗位方向、进阶路线与转岗路径。',
+  },
+];
+---
+<PageLayout
+  title="测试岗位与转岗指南"
+  eyebrow="Career · 给圈外人的岗位说明"
+  lead="这一页写给第一次了解软件测试的人：这个岗位每天在做什么、有哪些方向、往上怎么走，以及开发、运维、产品、零基础等不同背景的人想转岗时该从哪里开始。"
+  description="软件测试岗位是做什么的？有哪些岗位方向与进阶路线？开发、运维、产品、零基础如何转岗做测试？测试新人手册的岗位与转岗指南给出完整说明和对应学习章节。"
+  jsonLd={jsonLd}
+>
+  <section id="what">
+    <h2 class="section-title"><span class="kicker">What QA Does</span>一、测试工程师到底在做什么</h2>
+    <div class="career-intro">
+      <p>
+        很多人以为软件测试就是「打开页面点一点，看有没有报错」。真正的工作远不止于此：<strong>测试工程师负责在软件交付前，用系统化的方法找出缺陷、评估质量风险，并告诉团队这个版本能不能上线、上线后要留意什么。</strong>
+      </p>
+      <p>
+        测试不是开发完成之后的最后一道工序，而是贯穿需求、设计、编码、发布与线上跟踪的全过程。质量由产品、开发、测试、运维共同决定，测试提供的是专业的验证与风险信息。下面是一个版本里测试工程师通常会做的事。
+      </p>
+    </div>
+    <figure class="plate">
+      <div class="figure-scroll">
+        <svg viewBox="0 0 900 130" role="img" aria-label="产品、开发、测试、运维共同支撑交付质量" style="font-family: var(--font-sans); color: var(--ink); min-width: 640px">
+          {[
+            { title: '产品', sub: '需求清楚 · 验收标准', x: 10 },
+            { title: '开发', sub: '代码可靠 · 自测', x: 216 },
+            { title: '测试', sub: '验证风险 · 质量信息', x: 422 },
+            { title: '运维', sub: '环境稳定 · 发布监控', x: 628 },
+          ].map((box) => (
+            <g>
+              <rect x={box.x} y="24" width="178" height="74" rx="2" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.4" />
+              <line x1={box.x} y1="24" x2={box.x + 178} y2="24" stroke="var(--accent)" stroke-width="3" />
+              <text x={box.x + 89} y="58" text-anchor="middle" font-size="16" font-weight="700" style="font-family: var(--font-serif)">{box.title}</text>
+              <text x={box.x + 89} y="79" text-anchor="middle" font-size="10.5" fill="var(--muted)">{box.sub}</text>
+            </g>
+          ))}
+          <text x="202" y="68" text-anchor="middle" font-size="18" fill="var(--seal)" font-weight="700">+</text>
+          <text x="408" y="68" text-anchor="middle" font-size="18" fill="var(--seal)" font-weight="700">+</text>
+          <text x="614" y="68" text-anchor="middle" font-size="18" fill="var(--seal)" font-weight="700">+</text>
+          <path d="M812 61h38" stroke="var(--seal)" stroke-width="1.6" />
+          <path d="M844 55l8 6-8 6" fill="none" stroke="var(--seal)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          <text x="874" y="68" text-anchor="middle" font-size="15" font-weight="700" fill="var(--accent)" style="font-family: var(--font-serif)">质量</text>
+        </svg>
+      </div>
+      <figcaption>图：软件质量不是测试一个岗位的事——产品、开发、测试、运维协作，最终由团队对交付质量负责</figcaption>
+    </figure>
+    <ol class="timeline">
+      {ROLE_TIMELINE.map((step) => (
+        <li>
+          <span class="tl-icon"><Icon name={stageIcons[step.stage] || 'doc'} /></span>
+          <div class="tl-main">
+            <div class="tl-head">
+              <span class="stage">{step.stage}</span>
+              <span class="tl-title">{step.title}</span>
+            </div>
+            <span class="tl-text">{step.text}</span>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section id="types">
+    <h2 class="section-title"><span class="kicker">Role Types</span>二、岗位有哪些方向</h2>
+    <div class="role-grid">
+      {ROLE_TYPES.map((role) => (
+        <div class="role-card">
+          <div class="role-head">
+            <span class="role-icon"><Icon name={roleIcons[role.name] || 'doc'} /></span>
+            <div>
+              <h3>{role.name}</h3>
+              <p class="role-focus">{role.focus}</p>
+            </div>
+          </div>
+          <p><span>日常工作</span>{role.daily}</p>
+          <p><span>适合谁</span>{role.suitable}</p>
+          <p><span>对应教材</span>{role.volume}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="paths">
+    <h2 class="section-title"><span class="kicker">Career Paths</span>三、进阶路线有哪些</h2>
+    <p>
+      不同公司的职级名称不一样，但能力递进大致相通：先把功能测试做扎实，再根据兴趣选择自动化、测试开发、专项测试或管理方向。
+      每条路线下面的章节编号都对应当前教材；更细的能力要求见<a href="/skills/">能力矩阵</a>。
+    </p>
+    <div class="path-grid">
+      {CAREER_PATHS.map((path) => (
+        <div class="path-col">
+          <div class="path-col-head">
+            <h3>{path.name}</h3>
+            <span class="path-col-icon"><Icon name={pathIcons[path.name] || 'ladder'} /></span>
+          </div>
+          <p>{path.desc}</p>
+          <ol class="path-steps">
+            {path.steps.map((step) => (
+              <li>
+                <h4>{step.title}</h4>
+                <p>{step.desc}</p>
+                <span class="chapter-chips">
+                  {step.chapters.map((n) => {
+                    const ch = chapterByNumber(n);
+                    return ch.published ? (
+                      <a class="chapter-chip" href={chapterHref(ch)}>第{n}章</a>
+                    ) : (
+                      <span class="chapter-chip planned">第{n}章</span>
+                    );
+                  })}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="switch">
+    <h2 class="section-title"><span class="kicker">Switching In</span>四、想转岗？先看这一节</h2>
+    <p>
+      测试岗位的入行背景很杂：开发、运维、实施、产品、运营，也有完全非计算机专业的人。不同背景的优势和要补的课不一样，下面按起点给出路线与对应章节。
+      如果完全没有接触过软件研发，建议先读第 1、2 章或者从<a href="/learn/">教材地图</a>的「先看懂」层开始。
+    </p>
+    <figure class="plate" style="margin-top:1.2rem">
+      <CareerMap />
+      <figcaption>图：五类转岗起点进入「测试工程师 · 入门」，之后可走基础、技术、管理三条发展路径</figcaption>
+    </figure>
+    <div class="switch-list">
+      {SWITCH_PATHS.map((path) => (
+        <article class="switch-card">
+          <div class="switch-head">
+            <span class="switch-icon"><Icon name={switchIcons[path.from] || 'sprout'} /></span>
+            <h3>{path.from}</h3>
+          </div>
+          <dl>
+            <div><dt>适合谁</dt><dd>{path.who}</dd></div>
+            <div><dt>你的优势</dt><dd>{path.advantage}</dd></div>
+            <div><dt>要补的课</dt><dd>{path.need}</dd></div>
+            <div>
+              <dt>对应章节</dt>
+              <dd>
+                <span class="chapter-chips">
+                  {path.chapters.map((n) => {
+                    const ch = chapterByNumber(n);
+                    return ch.published ? (
+                      <a class="chapter-chip" href={chapterHref(ch)}>第{n}章</a>
+                    ) : (
+                      <span class="chapter-chip planned">第{n}章</span>
+                    );
+                  })}
+                </span>
+              </dd>
+            </div>
+            <div><dt>提醒</dt><dd>{path.caution}</dd></div>
+          </dl>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="jd">
+    <h2 class="section-title"><span class="kicker">Reading Job Posts</span>五、招聘信息怎么看</h2>
+    <p>
+      搜索「软件测试工程师」会看到大量写法不同的岗位。与其看标题，不如学会读岗位职责和任职要求，判断它真正要什么能力、是不是适合自己的阶段。
+    </p>
+    <ol class="jd-list">
+      {JD_CHECKLIST.map((item) => (
+        <li>
+          <div>
+            <strong>{item.title}</strong>
+            <span>{item.text}</span>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section id="faq">
+    <h2 class="section-title"><span class="kicker">FAQ</span>六、常见问题</h2>
+    {CAREER_FAQ.map((f) => (
+      <details class="faq-item">
+        <summary>{f.q}</summary>
+        <p class="faq-a">{f.a}</p>
+      </details>
+    ))}
+  </section>
+
+  <div class="career-cta">
+    <p>了解完岗位，下一步就是动手学。你可以直接从下面几个入口开始：</p>
+    <ul>
+      <li><a href="/learn/01-software-and-testing/">从第 1 章开始读 →</a></li>
+      <li><a href="/learn/">查看教材地图 →</a></li>
+      <li><a href="/skills/">对照能力矩阵 →</a></li>
+      <li><a href="/tools/">试试测试工具 →</a></li>
+    </ul>
+  </div>
+</PageLayout>

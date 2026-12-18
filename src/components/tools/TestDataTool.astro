@@ -1,0 +1,189 @@
+<div class="tool-panel">
+  <h2>生成测试数据</h2>
+  <div class="tool-grid">
+    <label class="tool-field">
+      <span>生成数量（1–30）</span>
+      <input type="number" id="td-count" min="1" max="30" value="5" />
+    </label>
+  </div>
+  <fieldset class="tool-checks">
+    <legend>包含字段</legend>
+    <label class="tool-check"><input type="checkbox" id="td-name" checked /> 姓名</label>
+    <label class="tool-check"><input type="checkbox" id="td-phone" checked /> 手机号</label>
+    <label class="tool-check"><input type="checkbox" id="td-idcard" checked /> 身份证号</label>
+    <label class="tool-check"><input type="checkbox" id="td-bankcard" checked /> 银行卡号</label>
+    <label class="tool-check"><input type="checkbox" id="td-uscc" checked /> 统一社会信用代码</label>
+  </fieldset>
+  <div class="tool-actions">
+    <button class="btn" type="button" id="td-generate">生成</button>
+    <button class="btn btn-ghost" type="button" id="td-copy">复制 CSV</button>
+  </div>
+  <p class="tool-error" id="td-error" role="alert"></p>
+  <div class="tool-output">
+    <div class="tool-output-head"><span id="td-status">尚未生成</span></div>
+    <div class="tool-table-wrap" id="td-table-wrap" hidden>
+      <table class="tool-table">
+        <thead id="td-head"></thead>
+        <tbody id="td-body"></tbody>
+      </table>
+    </div>
+    <p class="tool-hint">
+      生成的数据全部为随机虚构：手机号取自常见号段，身份证号、银行卡号、统一社会信用代码均带合法校验位，但不对应任何真实个人、账户或企业。仅用于测试环境。
+    </p>
+  </div>
+</div>
+
+<script>
+  import { copyText, flashButton, randomInt, pick, pad2 } from '../../scripts/tool-utils';
+
+  const SURNAMES = ['王', '李', '张', '刘', '陈', '杨', '赵', '黄', '周', '吴', '徐', '孙', '胡', '朱', '高', '林', '何', '郭', '马', '罗'];
+  const GIVEN = ['伟', '芳', '娜', '敏', '静', '磊', '军', '洋', '勇', '艳', '杰', '涛', '明', '超', '秀英', '霞', '平', '刚', '桂英', '文', '浩', '宇', '欣', '晨', '雨', '佳', '凯', '婷', '雪', '博'];
+  const PHONE_PREFIXES = ['138', '139', '137', '136', '150', '151', '158', '159', '186', '187', '188', '133', '153', '177', '180', '181', '189', '199'];
+  const AREA_CODES = ['110101', '310101', '440106', '320102', '330106', '510104', '420106', '610113'];
+  const USCC_CHARS = '0123456789ABCDEFGHJKLMNPQRTUWXY';
+  const USCC_WEIGHTS = [1, 3, 9, 27, 19, 26, 16, 17, 20, 29, 25, 13, 8, 24, 10, 30, 28];
+  const ID_WEIGHTS = [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2];
+  const ID_MAP = '10X98765432';
+
+  const FIELDS = [
+    { key: 'name', id: 'td-name', label: '姓名' },
+    { key: 'phone', id: 'td-phone', label: '手机号' },
+    { key: 'idcard', id: 'td-idcard', label: '身份证号' },
+    { key: 'bankcard', id: 'td-bankcard', label: '银行卡号' },
+    { key: 'uscc', id: 'td-uscc', label: '统一社会信用代码' },
+  ] as const;
+
+  let lastRows: string[][] = [];
+  let lastCols: string[] = [];
+
+  function randomBirthDate(): string {
+    const year = 1960 + randomInt(45);
+    const month = 1 + randomInt(12);
+    const day = 1 + randomInt(new Date(year, month, 0).getDate());
+    return `${year}${pad2(month)}${pad2(day)}`;
+  }
+
+  function genName(): string {
+    const surname = pick(SURNAMES);
+    const len = 1 + randomInt(2);
+    let given = '';
+    for (let i = 0; i < len; i += 1) given += pick(GIVEN);
+    return surname + given;
+  }
+
+  function genPhone(): string {
+    let tail = '';
+    for (let i = 0; i < 8; i += 1) tail += randomInt(10);
+    return pick(PHONE_PREFIXES) + tail;
+  }
+
+  function idChecksum(first17: string): string {
+    let sum = 0;
+    for (let i = 0; i < 17; i += 1) sum += Number(first17[i]) * ID_WEIGHTS[i]!;
+    return ID_MAP[sum % 11]!;
+  }
+
+  function genIdCard(): string {
+    const first17 = pick(AREA_CODES) + randomBirthDate() + String(randomInt(1000)).padStart(3, '0');
+    return first17 + idChecksum(first17);
+  }
+
+  function luhnCheckDigit(payload: string): string {
+    let sum = 0;
+    let dbl = true;
+    for (let i = payload.length - 1; i >= 0; i -= 1) {
+      let d = Number(payload[i]);
+      if (dbl) {
+        d *= 2;
+        if (d > 9) d -= 9;
+      }
+      sum += d;
+      dbl = !dbl;
+    }
+    return String((10 - (sum % 10)) % 10);
+  }
+
+  function genBankCard(): string {
+    let body = '622202';
+    for (let i = 0; i < 9; i += 1) body += randomInt(10);
+    return body + luhnCheckDigit(body);
+  }
+
+  function usccChecksum(first17: string): string {
+    let sum = 0;
+    for (let i = 0; i < 17; i += 1) sum += USCC_CHARS.indexOf(first17[i]!) * USCC_WEIGHTS[i]!;
+    return USCC_CHARS[(31 - (sum % 31)) % 31]!;
+  }
+
+  function genUscc(): string {
+    let body = '';
+    for (let i = 0; i < 9; i += 1) body += USCC_CHARS[randomInt(31)];
+    const first17 = '91' + pick(AREA_CODES) + body;
+    return first17 + usccChecksum(first17);
+  }
+
+  function generators(): Record<string, () => string> {
+    return {
+      name: genName,
+      phone: genPhone,
+      idcard: genIdCard,
+      bankcard: genBankCard,
+      uscc: genUscc,
+    };
+  }
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
+
+  function generate() {
+    const errorEl = $<HTMLParagraphElement>('td-error');
+    const statusEl = $<HTMLSpanElement>('td-status');
+    const wrap = $<HTMLDivElement>('td-table-wrap');
+    const head = $<HTMLTableSectionElement>('td-head');
+    const body = $<HTMLTableSectionElement>('td-body');
+    const countInput = $<HTMLInputElement>('td-count');
+    if (!errorEl || !statusEl || !wrap || !head || !body || !countInput) return;
+
+    errorEl.textContent = '';
+    const count = Math.min(30, Math.max(1, Math.floor(Number(countInput.value) || 1)));
+    countInput.value = String(count);
+    const active = FIELDS.filter((f) => $<HTMLInputElement>(f.id)?.checked);
+
+    if (active.length === 0) {
+      errorEl.textContent = '请至少勾选一个字段。';
+      return;
+    }
+
+    const gens = generators();
+    const cols = active.map((f) => f.label);
+    const rows: string[][] = [];
+    for (let i = 0; i < count; i += 1) {
+      rows.push(active.map((f) => gens[f.key]!()));
+    }
+
+    lastRows = rows;
+    lastCols = cols;
+
+    head.innerHTML = `<tr>${cols.map((c) => `<th scope="col">${c}</th>`).join('')}</tr>`;
+    body.innerHTML = rows
+      .map((row) => `<tr>${row.map((cell) => `<td class="mono">${cell}</td>`).join('')}</tr>`)
+      .join('');
+    wrap.hidden = false;
+    statusEl.textContent = `已生成 ${count} 条 · 字段：${cols.join('、')}`;
+  }
+
+  async function copyCsv(btn: HTMLButtonElement) {
+    const errorEl = $<HTMLParagraphElement>('td-error');
+    if (lastRows.length === 0) {
+      if (errorEl) errorEl.textContent = '还没有可复制的数据，请先点击「生成」。';
+      return;
+    }
+    const csv = [lastCols.join(','), ...lastRows.map((r) => r.join(','))].join('\n');
+    const ok = await copyText(csv);
+    if (ok) flashButton(btn);
+    else if (errorEl) errorEl.textContent = '复制失败，请手动选中表格复制。';
+  }
+
+  $<HTMLButtonElement>('td-generate')?.addEventListener('click', generate);
+  $<HTMLButtonElement>('td-copy')?.addEventListener('click', (e) => copyCsv(e.currentTarget as HTMLButtonElement));
+  generate();
+</script>

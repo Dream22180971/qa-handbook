@@ -1,0 +1,31 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BookLayout from '../../layouts/BookLayout.astro';
+import { CHAPTERS, type Chapter } from '../../data/chapters';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('book');
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  return CHAPTERS.filter((c) => c.published).map((chapter) => {
+    const entry = byId.get(chapter.slug);
+    if (!entry) {
+      throw new Error(`缺少章节正文文件：src/content/book/${chapter.slug}.mdx`);
+    }
+    return {
+      params: { slug: chapter.slug },
+      props: { chapter, entry },
+    };
+  });
+}
+
+interface Props {
+  chapter: Chapter;
+  entry: CollectionEntry<'book'>;
+}
+
+const { chapter, entry } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+<BookLayout chapter={chapter} headings={headings}>
+  <Content />
+</BookLayout>
