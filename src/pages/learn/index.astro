@@ -1,6 +1,8 @@
 ---
 import PageLayout from '../../layouts/PageLayout.astro';
 import RoadmapPlate from '../../components/RoadmapPlate.astro';
+import VolumeArt from '../../components/VolumeArt.astro';
+import ChapterCover from '../../components/ChapterCover.astro';
 import { SITE, LEVELS } from '../../config';
 import {
   VOLUMES,
@@ -14,19 +16,19 @@ import { ROADMAP } from '../../data/changelog';
 const faqs = [
   {
     q: '零基础从哪里开始？',
-    a: '从第 1 章开始，按第一至第四卷的顺序学。当前默认只显示「先看懂」层级的章节；如果已有计算机基础，可以切到「全部」查看完整十九章路线。每章末尾都有练习题和一件小产出，做完再进入下一章。',
+    a: `从第 1 章开始，按 ${VOLUMES.map((volume) => volume.numeral).join('、')} 的顺序学。当前默认只显示「先看懂」层级的章节；如果已有计算机基础，可以切到「全部」查看完整 ${CHAPTERS.length} 章路线。每章末尾都有练习题和一件小产出，做完再进入下一章。`,
   },
   {
     q: '学完能做什么？',
     a: '前两卷对应功能测试的核心工作：读懂需求、设计用例、执行测试、写缺陷报告；第三卷能让你完成接口测试、Python 与 Playwright 自动化入门；第四卷覆盖性能、安全、AI 辅助测试与求职。对照能力矩阵可以看到每一级需要掌握的内容。',
   },
   {
-    q: '这个站和技术博客 seanwalter.top 是什么关系？',
-    a: '技术博客记录个人实践、观点和时效性专题；本站只做体系化教材与学习配套，不写时事和个人经历。两边会互相链接，但正文不重复。',
+    q: '这里和技术博客 seanwalter.cn 有什么区别？',
+    a: '技术博客记录个人实践、观点和时效性专题；这里专注体系化教材与学习配套，按先修顺序从零讲起，方便你系统学一遍。两边会互相链接，但正文不重复。',
   },
   {
     q: '为什么有些章节显示「编写中」？',
-    a: '教材按四卷计划逐章编写，未发布的章节只在目录中标出计划，不提供占位内容。已发布的章节会标注最近修订日期，标准或工具变化时进行复核。',
+    a: `教材按 ${VOLUMES.length} 卷 ${CHAPTERS.length} 章计划逐章更新，尚未发布的章节只在目录中标出计划，不提供占位内容。已发布的章节会标注最近修订日期，标准或工具变化时进行复核。`,
   },
 ];
 
@@ -55,14 +57,14 @@ const jsonLd = [
 ---
 <PageLayout
   title="教材地图"
-  eyebrow="Curriculum · 四卷十九章"
-  lead={`面向零基础的软件测试学习路线：${CHAPTERS.length} 章分四卷，从「先看懂」到「学会做」再到「再深入」。当前已发布 ${PUBLISHED_CHAPTERS.length} 章，其余章节按计划编写。`}
-  description="测试新人手册教材地图：按先看懂、学会做、再深入三层组织的四卷十九章软件测试学习路线，含章节简介、学时、交付物与新手常见问题。"
+  eyebrow={`Curriculum · ${VOLUMES.length} 卷 ${CHAPTERS.length} 章`}
+  lead={`面向零基础与转岗读者的软件测试知识库学习路线：${CHAPTERS.length} 章分 ${VOLUMES.length} 卷，从「先看懂」到「学会做」再到「再深入」。当前已发布 ${PUBLISHED_CHAPTERS.length} 章，其余章节按计划更新。`}
+  description={`软件测试入门手册教材地图：软件测试知识库的${VOLUMES.length} 卷 ${CHAPTERS.length} 章学习路线，按先看懂、学会做、再深入三层组织，含章节简介、学时、交付物与新手常见问题。`}
   jsonLd={jsonLd}
 >
   <figure class="learn-roadmap">
     <RoadmapPlate />
-    <figcaption>图：四卷十九章学习路线——按先修顺序递进，每卷标出阅读层级、已发布进度与代表章节</figcaption>
+    <figcaption>{VOLUMES.length} 卷 {CHAPTERS.length} 章学习路线：按先修顺序递进，每卷标出阅读层级、已发布章节与代表章节。</figcaption>
   </figure>
 
   <div class="tier-bar" role="group" aria-label="按阅读层级筛选章节">
@@ -87,20 +89,23 @@ const jsonLd = [
   {VOLUMES.map((volume) => {
     const chapters = chaptersOfVolume(volume.id);
     const publishedCount = chapters.filter((c) => c.published).length;
+    const percent = Math.round((publishedCount / chapters.length) * 100);
     return (
       <section class="map-volume" data-volume={volume.id}>
         <div class="map-volume-head">
           <div>
             <h2>{volume.numeral} · {volume.name}</h2>
             <p class="map-volume-meta">{publishedCount} / {chapters.length} 章已发布</p>
+            <span class="map-volume-progress" aria-hidden="true"><i style={`width:${percent}%`}></i></span>
           </div>
           <p class="map-volume-lead">{volume.lead}</p>
+          <div class="map-volume-art"><VolumeArt volume={volume.id} /></div>
         </div>
         <ol class="map-chapters">
           {chapters.map((c) => (
             <li class:list={['map-chapter', { 'is-pending': !c.published }]} data-level={c.level}>
-              <span class="map-no">{String(c.number).padStart(2, '0')}</span>
-              <div>
+              <ChapterCover chapter={c} volume={volume} />
+              <div class="map-chapter-body">
                 <h3>
                   {c.published ? <a href={chapterHref(c)}>{c.title}</a> : c.title}
                 </h3>
@@ -110,14 +115,14 @@ const jsonLd = [
                   <span>先修：{c.prereqs.length ? c.prereqs.map((n) => `第${n}章`).join('、') : '无'}</span>
                   <span>产出：{c.deliverable}</span>
                 </div>
-              </div>
-              <div class="map-badges">
-                <span class={`badge badge-${c.level}`}>{LEVELS[c.level].label}</span>
-                {c.published ? (
-                  <span class="badge badge-basic">可阅读</span>
-                ) : (
-                  <span class="badge badge-pending">编写中</span>
-                )}
+                <div class="map-badges">
+                  <span class={`badge badge-${c.level}`}>{LEVELS[c.level].label}</span>
+                  {c.published ? (
+                    <span class="badge badge-published">可阅读</span>
+                  ) : (
+                    <span class="badge badge-pending">编写中</span>
+                  )}
+                </div>
               </div>
             </li>
           ))}
@@ -127,7 +132,7 @@ const jsonLd = [
   })}
 
   <div class="faq-block">
-    <p class="side-eyebrow" style="display:inline-block">路线图</p>
+    <p class="side-eyebrow" style="display:inline-block">更新计划</p>
     <ul class="roadmap">
       {ROADMAP.map((item) => (
         <li><span>{item.period}</span><span>{item.label}</span></li>

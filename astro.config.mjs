@@ -3,7 +3,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
 const LAST_UPDATED = '2026-12-18T00:00:00.000Z';
-const SITE = 'https://qa.seanwalter.top';
+const SITE = 'https://qa.seanwalter.cn';
 
 export default defineConfig({
   site: SITE,

@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MastheadArt from '../components/MastheadArt.astro';
+import VolumeArt from '../components/VolumeArt.astro';
+import QuizArt from '../components/QuizArt.astro';
 import Icon from '../components/Icon.astro';
 import { SITE, LEVELS } from '../config';
 import {
@@ -55,7 +57,7 @@ const modules = [
   {
     meta: `${SITE_COUNTS.volumes} 卷 ${SITE_COUNTS.chaptersTotal} 章 · 已发布 ${SITE_COUNTS.chaptersPublished} 章`,
     title: '教材与学习地图',
-    desc: '按「先看懂 / 学会做 / 再深入」三档组织的测试教材，按先修顺序从零学起。',
+    desc: '按「先看懂 / 学会做 / 再深入」三档组织的软件测试知识库，按先修顺序从零学起。',
     href: '/learn/',
     icon: 'book',
   },
@@ -96,17 +98,50 @@ const modules = [
   },
 ];
 
-const volumeIcons: Record<number, string> = { 1: 'blocks', 2: 'doc', 3: 'code', 4: 'ladder' };
+const quiz = [
+  {
+    q: '开发说「我已经自测过了，没有发现问题」，测试还有必要吗？',
+    hint: '第 4 章 · 测试原则',
+    a: '有必要。自测能减少明显错误，但开发者容易沿着自己的实现思路验证，忽略需求歧义、异常输入和跨模块影响；测试用独立视角与系统方法提供质量信息。「没有发现问题」也不等于「没有缺陷」——测试只能证明缺陷存在，不能证明缺陷不存在。',
+    href: '/learn/04-testing-concepts-principles/',
+    link: '回第 4 章复习',
+  },
+  {
+    q: '页面提示「系统异常」，但浏览器 Network 里接口状态码是 200。问题可能出在哪？',
+    hint: '第 2 章 · 网络与接口常识',
+    a: '200 只说明这次 HTTP 请求被服务器正常处理并返回，并不代表业务成功。还要看响应体里的业务码和提示信息、前端解析与渲染逻辑，以及服务端日志——可能是业务校验失败、前端处理分支有误，或者依赖服务异常被后端包装成了 200。',
+    href: '/learn/02-computer-network-database/',
+    link: '回第 2 章复习',
+  },
+  {
+    q: '需求写「同一手机号 60 秒内只能获取一次验证码」，只测「60 秒内再次点击被拦截」够吗？',
+    hint: '第 3 章 · 看懂需求',
+    a: '不够。还要测首次获取是否成功、60 秒边界前后（59 / 60 / 61 秒）的行为、倒计时与服务端校验是否一致、刷新页面或换设备能否绕过限制、首次请求失败是否也占用次数等。需求没写清的地方，正是测试要在评审时问出来的。',
+    href: '/learn/03-requirements-and-business/',
+    link: '回第 3 章复习',
+  },
+  {
+    q: '错误（Error）、缺陷（Defect）和失效（Failure）有什么区别？',
+    hint: '第 4 章 · 基本概念',
+    a: '人犯的错误（Error）会导致软件中留下缺陷（Defect / Bug）；当缺陷在特定条件下被触发，软件实际表现与预期不符，就表现为失效（Failure）。测试通常先观察到失效，再通过复现与日志定位背后的缺陷和原因。',
+    href: '/learn/04-testing-concepts-principles/',
+    link: '回第 4 章复习',
+  },
+];
 ---
 <BaseLayout title={SITE.title} description={SITE.description} fullTitle jsonLd={jsonLd}>
   <section class="home-masthead">
     <div class="wrap masthead-grid">
       <div class="masthead-copy">
-        <p class="masthead-kicker">软件测试 · 零基础教材 · 第 0.1 版 · 最近修订 {SITE.updated}</p>
-        <h1 class="masthead-title">测试新人手册</h1>
+        <p class="masthead-kicker">
+          <span class="kicker-dot" aria-hidden="true"></span>
+          软件测试 · 零基础教材与测试知识库 · 第 0.1 版
+          <span class="kicker-ver">最近修订 {SITE.updated}</span>
+        </p>
+        <h1 class="masthead-title">软件测试<span class="title-mark">入门</span>手册</h1>
         <p class="masthead-latin">QA HANDBOOK · FROM ZERO TO QA ENGINEER</p>
         <p class="masthead-lead">
-          写给第一次接触软件测试的人：<strong>四卷十九章</strong>，从「软件是怎么做出来的」讲到接口测试、自动化与 AI 辅助测试；每章有学习目标、练习和一件拿得出手的产出，配套<strong>工具箱</strong>、<strong>模板</strong>、<strong>术语表</strong>与<strong>能力矩阵</strong>。
+          写给第一次接触软件测试的人：<strong>{SITE_COUNTS.volumes} 卷 {SITE_COUNTS.chaptersTotal} 章</strong>，从「软件是怎么做出来的」讲到接口测试、自动化与 AI 辅助测试；每章有学习目标、练习和一件拿得出手的产出，配套<strong>工具箱</strong>、<strong>模板</strong>、<strong>术语表</strong>与<strong>能力矩阵</strong>。
         </p>
         <form class="home-search" action="/search/" method="get" role="search">
           <input
@@ -116,16 +151,28 @@ const volumeIcons: Record<number, string> = { 1: 'blocks', 2: 'doc', 3: 'code', 
             placeholder="搜索章节、术语、工具，如「边界值」「幂等性」"
             aria-label="搜索站内内容"
           />
-          <button type="submit">检索 →</button>
+          <button type="submit">搜索</button>
         </form>
-        <ul class="masthead-links">
-          <li><a href="/career/">第一次了解这个岗位，先看《岗位与转岗指南》</a></li>
-          <li><a href="/learn/">教材地图</a></li>
-          <li><a href="/learn/01-software-and-testing/">直接从第 1 章开始</a></li>
-        </ul>
+        <div class="masthead-cta">
+          <a class="btn" href="/learn/01-software-and-testing/">从第 1 章开始 →</a>
+          <a class="btn btn-ghost" href="/learn/">查看教材地图</a>
+        </div>
       </div>
       <div class="masthead-art-wrap">
         <MastheadArt />
+      </div>
+    </div>
+
+    <div class="home-stats-band" aria-label="站点内容概览">
+      <div class="wrap">
+        <div class="hero-stats">
+          <div class="hero-stat"><b>{SITE_COUNTS.volumes}</b><span>卷学习路线</span></div>
+          <div class="hero-stat"><b>{SITE_COUNTS.chaptersTotal}</b><span>章课程目录</span></div>
+          <div class="hero-stat"><b>{SITE_COUNTS.chaptersPublished}</b><span>章已上线正文</span></div>
+          <div class="hero-stat"><b>{TOOLS.length}</b><span>个本地工具</span></div>
+          <div class="hero-stat"><b>{GLOSSARY.length}</b><span>条中英术语</span></div>
+          <div class="hero-stat"><b>{RESOURCES.length}</b><span>份可下载资料</span></div>
+        </div>
       </div>
     </div>
   </section>
@@ -133,66 +180,144 @@ const volumeIcons: Record<number, string> = { 1: 'blocks', 2: 'doc', 3: 'code', 
   <section class="home-section">
     <div class="wrap">
       <div class="section-head">
-        <h2><span class="section-kicker">Contents</span>四卷 · 十九章</h2>
+        <div class="section-heading"><span class="section-kicker">Curriculum · 教材目录</span><h2>{SITE_COUNTS.volumes} 卷 · {SITE_COUNTS.chaptersTotal} 章</h2></div>
         <a href="/learn/">按层级查看教材地图 →</a>
       </div>
       <div class="volume-toc">
         {VOLUMES.map((volume) => {
           const chapters = chaptersOfVolume(volume.id);
           const publishedCount = chapters.filter((c) => c.published).length;
+          const percent = Math.round((publishedCount / chapters.length) * 100);
           return (
-            <div class="volume-block">
-              <div class="volume-label">
-                <span class="volume-glyph"><Icon name={volumeIcons[volume.id]} /></span>
-                <span class="volume-numeral">{volume.numeral}</span>
-                <span class="volume-name">{volume.name}</span>
-                <span class="volume-count">{publishedCount} / {chapters.length} 章已发布</span>
-                <p>{volume.lead}</p>
-              </div>
-              <ol class="chapter-list">
-                {chapters.map((c) => (
-                  <li class:list={['chapter-row', { pending: !c.published }]}>
-                    <span class="chapter-no">{String(c.number).padStart(2, '0')}</span>
-                    <div>
-                      {c.published ? (
-                        <a class="chapter-title" href={chapterHref(c)}>{c.title}</a>
-                      ) : (
-                        <span class="chapter-title">{c.title}</span>
-                      )}
-                      <span class="badges">
-                        <span class={`badge badge-${c.level}`}>{LEVELS[c.level].label}</span>
-                        {!c.published && <span class="badge badge-pending">编写中</span>}
-                      </span>
-                      <p class="chapter-desc">{c.description}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
+            <article class="volume-block" data-volume={volume.id} style={`--progress:${percent}%`}>
+              <details class="volume-fold">
+                <summary class="volume-summary">
+                  <span class="volume-cover">
+                    <span class="volume-badge" aria-hidden="true">{String(volume.id).padStart(2, '0')}</span>
+                    <span class="volume-heading">
+                      <span class="volume-numeral">{volume.numeral} / VOL. {String(volume.id).padStart(2, '0')}</span>
+                      <span class="volume-name">{volume.name}</span>
+                    </span>
+                    <span class="volume-count">{publishedCount} / {chapters.length} 已发布</span>
+                    <span class="volume-art"><VolumeArt volume={volume.id} /></span>
+                    <span class="volume-progress" aria-hidden="true"><i></i></span>
+                  </span>
+                  <span class="volume-lead">{volume.lead}</span>
+                  <span class="volume-toggle" aria-hidden="true">
+                    <span class="volume-toggle-closed">展开 {chapters.length} 章目录</span>
+                    <span class="volume-toggle-open">收起目录</span>
+                    <span class="volume-toggle-icon"></span>
+                  </span>
+                </summary>
+                <ol class="chapter-list">
+                  {chapters.map((c) => (
+                    <li class:list={['chapter-row', { pending: !c.published }]}>
+                      <span class="chapter-no">{String(c.number).padStart(2, '0')}</span>
+                      <div>
+                        {c.published ? (
+                          <a class="chapter-title" href={chapterHref(c)}>{c.title}</a>
+                        ) : (
+                          <span class="chapter-title">{c.title}</span>
+                        )}
+                        <span class="badges">
+                          <span class={`badge badge-${c.level}`}>{LEVELS[c.level].label}</span>
+                          {!c.published && <span class="badge badge-pending">编写中</span>}
+                        </span>
+                        <p class="chapter-desc">{c.description}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+              <a class="volume-more" href="/learn/">在教材地图查看本卷 →</a>
+            </article>
           );
         })}
       </div>
     </div>
   </section>
 
-  <section class="home-section">
+  <section class="home-band">
     <div class="wrap">
       <div class="section-head">
-        <h2><span class="section-kicker">For Newcomers</span>不是测试人？先搞懂这个岗位</h2>
+        <div class="section-heading"><span class="section-kicker">For Newcomers · 给第一次了解的人</span><h2>不是测试人？先搞懂这个岗位</h2></div>
         <a href="/career/">岗位与转岗指南 →</a>
       </div>
-      <div class="principles">
-        <div class="principle">
-          <h3><span>01</span>不是「点点点」</h3>
+      <div class="newcomer-grid">
+        <article class="newcomer-card feature">
+          <div class="newcomer-feature-top">
+            <div>
+              <span class="newcomer-tag">01 / QA 不只是点点点</span>
+              <h3>不是「点点点」</h3>
+            </div>
+            <span class="newcomer-art" aria-hidden="true"><VolumeArt volume={2} /></span>
+          </div>
           <p>测试工程师在需求、设计、执行、回归和上线每个环节判断质量风险，靠的是系统方法，而不是顺手点几下页面。</p>
-        </div>
-        <div class="principle">
-          <h3><span>02</span>进阶有路线</h3>
+          <div class="flow-chips" aria-hidden="true">
+            <span>读需求</span><span>设计用例</span><span>找缺陷</span><span>回归验证</span><span>上线结论</span>
+          </div>
+        </article>
+
+        <article class="newcomer-card soft-blue">
+          <div class="newcomer-top">
+            <span class="newcomer-num">02 / SKILLS</span>
+            <span class="newcomer-icon" aria-hidden="true"><Icon name="ladder" /></span>
+          </div>
+          <h3>进阶有路线</h3>
           <p>功能测试、自动化、测试开发、专项测试与管理，每条路线要会什么，都在<a href="/skills/">能力矩阵</a>里逐项列出。</p>
-        </div>
-        <div class="principle">
-          <h3><span>03</span>转岗有入口</h3>
+          <div class="mini-steps" aria-hidden="true">
+            <span>L1</span><i></i><span>L2</span><i></i><span>L3</span><i></i><span>L4</span>
+          </div>
+        </article>
+
+        <article class="newcomer-card soft-lime">
+          <div class="newcomer-top">
+            <span class="newcomer-num">03 / SWITCH</span>
+            <span class="newcomer-icon" aria-hidden="true"><Icon name="swap" /></span>
+          </div>
+          <h3>转岗有入口</h3>
           <p>开发、运维、产品与完全零基础转岗各有优势，也有要补的课。<a href="/career/#switch">转岗路线</a>给出了对应的章节清单。</p>
+          <div class="mini-chips" aria-hidden="true">
+            <span>开发</span><span>运维</span><span>产品</span><span>零基础</span><em>→ 测试</em>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="wrap">
+      <div class="quiz-section" data-quiz>
+        <QuizArt class="quiz-deco" />
+        <div class="quiz-head">
+          <div>
+            <span class="section-kicker">Quick Check · 互动自测</span>
+            <h2>这 4 个问题，你能答上来吗？</h2>
+            <p>先自己想一想，再点击卡片右侧的「＋」展开参考答案，看看思路差在哪。</p>
+          </div>
+        </div>
+        <div class="quiz-tools">
+          <span class="quiz-progress">已揭晓 <b id="quiz-count">0</b> / {quiz.length} 题</span>
+          <button type="button" class="quiz-reset" id="quiz-reset" disabled>收起全部答案</button>
+        </div>
+        <div class="quiz-grid">
+          {quiz.map((item, i) => (
+            <details class="quiz-card">
+              <summary>
+                <span class="quiz-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span class="quiz-q">
+                  {item.q}
+                  <small>{item.hint}</small>
+                </span>
+                <span class="quiz-plus" aria-hidden="true"></span>
+              </summary>
+              <div class="quiz-answer">
+                <span class="quiz-answer-label">参考答案</span>
+                <p>{item.a}</p>
+                <a href={item.href}>{item.link} →</a>
+              </div>
+            </details>
+          ))}
         </div>
       </div>
     </div>
@@ -201,17 +326,28 @@ const volumeIcons: Record<number, string> = { 1: 'blocks', 2: 'doc', 3: 'code', 
   <section class="home-section">
     <div class="wrap">
       <div class="section-head">
-        <h2><span class="section-kicker">Sections</span>栏目索引</h2>
+        <div class="section-heading"><span class="section-kicker">Sections · 栏目索引</span><h2>围绕教材的学习工具</h2></div>
       </div>
       <div class="module-list">
         {modules.map((m) => (
           <a class="module-item" href={m.href}>
-            <span class="module-icon"><Icon name={m.icon} /></span>
-            <span class="module-meta">{m.meta}</span>
+            <div class="module-top">
+              <span class="module-icon"><Icon name={m.icon} /></span>
+              <span class="module-meta">{m.meta}</span>
+            </div>
             <h3>{m.title}</h3>
             <p>{m.desc}</p>
+            <span class="module-arrow">打开模块 →</span>
           </a>
         ))}
+      </div>
+      <div class="ai-pack-band">
+        <div class="ai-pack-copy">
+          <span class="section-kicker">Study Aid · AI 教学辅助</span>
+          <h3>把教材范围与教学规则整理成结构化提示词</h3>
+          <p>包含已发布章节正文、术语表、工具与资料清单；选择学习目标后可复制或下载教学包，配合常见 AI 对话工具做提问、练习与复盘。先自己读、自己做，再让 AI 检查思路。</p>
+        </div>
+        <a class="btn" href="/ai-tutor/">查看 AI 教学提示词 →</a>
       </div>
     </div>
   </section>
@@ -219,22 +355,37 @@ const volumeIcons: Record<number, string> = { 1: 'blocks', 2: 'doc', 3: 'code', 
   <section class="home-section">
     <div class="wrap">
       <div class="section-head">
-        <h2><span class="section-kicker">Editorial Policy</span>编写原则</h2>
-        <a href="/about/">编写说明 →</a>
+        <div class="section-heading"><span class="section-kicker">How It Works · 学习方式</span><h2>这本手册，怎么帮你学</h2></div>
+        <a href="/about/">关于这本手册 →</a>
       </div>
-      <div class="principles">
-        <div class="principle">
-          <h3><span>A</span>面向零基础</h3>
-          <p>每章先给结论，再用例子和练习讲清楚；术语首次出现给英文和解释，不默认读者有研发背景。</p>
-        </div>
-        <div class="principle">
-          <h3><span>B</span>可核验</h3>
-          <p>概念表述参照公开标准与官方文档，标注修订日期；区分资料整理与亲历实践，不编造数据和案例。</p>
-        </div>
-        <div class="principle">
-          <h3><span>C</span>中立克制</h3>
-          <p>不承诺收录、排名或就业结果，不导向任何厂商与课程；工具在浏览器本地运行，输入不上传。</p>
-        </div>
+      <div class="learning-steps">
+        <article class="learning-step">
+          <div class="learning-head">
+            <span class="learning-num">STEP 01</span>
+            <span class="learning-icon" aria-hidden="true"><Icon name="book" /></span>
+          </div>
+          <h3>先看懂，再动手</h3>
+          <p>每章从你熟悉的场景讲起：先给结论，再用例子拆开概念，最后用练习检验。零基础也能顺着读下来，不需要预先补研发背景。</p>
+          <span class="learning-out">读完能：说清概念，独立完成基础练习</span>
+        </article>
+        <article class="learning-step">
+          <div class="learning-head">
+            <span class="learning-num">STEP 02</span>
+            <span class="learning-icon" aria-hidden="true"><Icon name="doc" /></span>
+          </div>
+          <h3>每章留下一件产出</h3>
+          <p>读完不是只记住名词：拆解一个登录功能、把用户需求拆成测试点、判断场景属于哪个测试级别……这些练习能直接整理进你的笔记、作品集或简历。</p>
+          <span class="learning-out">读完能：攒下可展示的练习作品</span>
+        </article>
+        <article class="learning-step">
+          <div class="learning-head">
+            <span class="learning-num">STEP 03</span>
+            <span class="learning-icon" aria-hidden="true"><Icon name="search" /></span>
+          </div>
+          <h3>遇到问题随时查</h3>
+          <p>概念拿不准查<a href="/glossary/">术语表</a>，设计用例用<a href="/tools/">本地工具箱</a>，转岗看<a href="/career/">岗位指南</a>、进阶对照<a href="/skills/">能力矩阵</a>；内容参考公开标准与官方文档，工具在浏览器本地运行，输入不上传。</p>
+          <span class="learning-out">读完能：把方法直接用到工作里</span>
+        </article>
       </div>
       <p class="notice-line">
         最近更新：{latest.date} · {latest.version} · {latest.title}
@@ -249,13 +400,35 @@ const volumeIcons: Record<number, string> = { 1: 'blocks', 2: 'doc', 3: 'code', 
         <div>
           <span class="section-kicker">About &amp; Support</span>
           <h2>想交流、反馈错漏，或者觉得内容有帮助？</h2>
-          <p>作者的技术博客记录测试开发与 AI 测试实践；也欢迎加微信交流、反馈建议，或自愿赞助支持。本站内容始终免费公开。</p>
+          <p>去技术博客可以看到测试开发与 AI 测试实践；学习中有疑问、发现错漏，或者觉得内容有帮助，欢迎加微信交流、反馈建议，或自愿赞助支持。这里的内容始终免费公开。</p>
         </div>
         <div class="support-actions">
           <a class="btn" href="/support/">联系与支持 →</a>
-          <a class="btn btn-ghost" href={SITE.blogUrl} rel="noopener">技术博客 seanwalter.top ↗</a>
+          <a class="btn btn-ghost" href={SITE.blogUrl} rel="noopener">技术博客 seanwalter.cn ↗</a>
         </div>
       </div>
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  const quizRoot = document.querySelector<HTMLElement>('[data-quiz]');
+  if (quizRoot) {
+    const cards = Array.from(quizRoot.querySelectorAll<HTMLDetailsElement>('.quiz-card'));
+    const count = quizRoot.querySelector<HTMLElement>('#quiz-count');
+    const reset = quizRoot.querySelector<HTMLButtonElement>('#quiz-reset');
+    const sync = () => {
+      const opened = cards.filter((card) => card.open).length;
+      if (count) count.textContent = String(opened);
+      if (reset) reset.disabled = opened === 0;
+    };
+    cards.forEach((card) => card.addEventListener('toggle', sync));
+    reset?.addEventListener('click', () => {
+      cards.forEach((card) => {
+        card.open = false;
+      });
+      sync();
+    });
+    sync();
+  }
+</script>

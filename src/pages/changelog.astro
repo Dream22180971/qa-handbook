@@ -5,8 +5,8 @@ import { CHANGELOG, ROADMAP } from '../data/changelog';
 <PageLayout
   title="更新记录"
   eyebrow="Changelog · 教材修订日志"
-  lead="教材按版本修订：新章节发布、内容更正与工具调整都记录在这里。每章页脚同时标注该章最近修订日期。"
-  description="测试新人手册更新记录：教材章节发布、修订与工具更新日志。"
+  lead="教材持续修订：新章节发布、内容更正与工具调整都记录在这里，方便你确认自己读到的是哪一版。每章页脚也标注最近修订日期。"
+  description="软件测试入门手册更新记录：教材章节发布、修订与工具更新日志。"
   narrow
 >
   {CHANGELOG.map((entry) => (
@@ -22,13 +22,13 @@ import { CHANGELOG, ROADMAP } from '../data/changelog';
     </section>
   ))}
 
-  <h2 class="section-title" style="margin-top:2.6rem"><span class="kicker">Roadmap</span>后续计划</h2>
+  <h2 class="section-title" style="margin-top:2.6rem"><span class="kicker">Roadmap</span>接下来会更新什么</h2>
   <ul class="roadmap">
     {ROADMAP.map((item) => (
       <li><span>{item.period}</span><span>{item.label}</span></li>
     ))}
   </ul>
   <p class="tool-hint">
-    修订原则：章节涉及的标准、工具版本或功能发生变化时复核；发现事实性错误会在更新记录中说明修订内容；未发布的章节不提供占位页面。
+    读过的章节可以对照这里查看更新内容：涉及标准、工具版本或功能变化时会复核并注明；未发布的章节不放占位页，发布后直接出现在教材目录里。
   </p>
 </PageLayout>

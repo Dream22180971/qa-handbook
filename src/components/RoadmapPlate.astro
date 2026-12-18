@@ -2,6 +2,9 @@
 import { LEVELS } from '../config';
 import { VOLUMES, chaptersOfVolume } from '../data/chapters';
 
+const totalChapters = VOLUMES.reduce((sum, volume) => sum + chaptersOfVolume(volume.id).length, 0);
+const routeLabel = `${VOLUMES.length} 卷 ${totalChapters} 章学习路线：${VOLUMES.map((volume) => `${volume.numeral}${volume.name}`).join('、')}`;
+
 const steps = VOLUMES.map((volume) => {
   const chapters = chaptersOfVolume(volume.id);
   return {
@@ -11,51 +14,26 @@ const steps = VOLUMES.map((volume) => {
     names: chapters.map((c) => c.title),
   };
 });
-
-const x = [16, 254, 492, 730];
-const w = 212;
-const heights = [150, 168, 186, 204];
-const baseY = 244;
 ---
-<div class="figure-scroll roadmap-plate" role="img" aria-label="四卷十九章学习路线示意图">
-  <svg viewBox="0 0 960 274" style="font-family: var(--font-sans); color: var(--ink)">
-    <line x1="8" y1={baseY} x2="952" y2={baseY} stroke="var(--line-strong)" stroke-width="1" />
-    <line x1="8" y1={baseY + 4} x2="952" y2={baseY + 4} stroke="var(--line)" stroke-width="0.7" />
-
-    {steps.map((step, i) => {
-      const h = heights[i]!;
-      const top = baseY - h;
-      return (
-        <g>
-          <text x={x[i]} y={top - 30} font-size="11.5" font-weight="700" fill="var(--seal)" letter-spacing="1.2">
-            {step.numeral}
-          </text>
-          <text x={x[i]} y={top - 9} font-size="18" font-weight="700" fill="currentColor" style="font-family: var(--font-serif)">
-            {step.name}
-          </text>
-          <rect x={x[i]} y={top} width={w} height={h} rx="1.5" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1.4" />
-          <line x1={x[i]} y1={top} x2={x[i]! + w} y2={top} stroke="var(--accent)" stroke-width="3" />
-          <text x={x[i]! + 14} y={top + 25} font-size="11" fill="var(--muted)">
-            {LEVELS[step.level].label} · {step.published}/{step.total} 章已发布
-          </text>
+<div class="roadmap-track" role="img" aria-label={routeLabel}>
+  {steps.map((step, i) => {
+    const percent = Math.round((step.published / step.total) * 100);
+    return (
+      <article class={`roadmap-node roadmap-node-${i + 1}`} data-volume={step.id}>
+        <div class="roadmap-node-top">
+          <span class="roadmap-step">{String(i + 1).padStart(2, '0')} / {step.numeral}</span>
+          <span class="roadmap-level">{LEVELS[step.level].label}</span>
+        </div>
+        <h3>{step.name}</h3>
+        <p class="roadmap-count">{step.published} / {step.total} 章已发布</p>
+        <div class="roadmap-bar" aria-hidden="true"><i style={`width:${percent}%`}></i></div>
+        <ul class="roadmap-names">
           {step.names.slice(0, 4).map((name, ni) => (
-            <text x={x[i]! + 14} y={top + 46 + ni * 17} font-size="11" fill="var(--ink-2)">
-              {String(ni + 1).padStart(2, '0')}　{name.length > 12 ? name.slice(0, 12) + '…' : name}
-            </text>
+            <li><span>{String(ni + 1).padStart(2, '0')}</span>{name}</li>
           ))}
-          {step.total > 4 && (
-            <text x={x[i]! + 14} y={top + 46 + 4 * 17 + 2} font-size="10" fill="var(--muted)">
-              … 共 {step.total} 章
-            </text>
-          )}
-          {i < 3 && (
-            <g stroke="var(--seal)" stroke-width="1.5" fill="none">
-              <line x1={x[i]! + w + 5} y1={top + 26} x2={x[i + 1]! - 5} y2={top + 26} />
-              <path d={`M${x[i + 1]! - 10} ${top + 22}l5 4-5 4`} stroke-linecap="round" stroke-linejoin="round" />
-            </g>
-          )}
-        </g>
-      );
-    })}
-  </svg>
+          {step.total > 4 && <li class="more">… 共 {step.total} 章</li>}
+        </ul>
+      </article>
+    );
+  })}
 </div>

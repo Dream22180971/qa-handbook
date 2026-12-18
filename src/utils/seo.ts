@@ -4,7 +4,7 @@ export const OG_IMAGE = {
   url: new URL('/og.png', SITE.url).href,
   width: 1200,
   height: 630,
-  alt: `${SITE.name} — 软件测试零基础教材与资料站`,
+  alt: `${SITE.name} — 软件测试知识库与零基础教材`,
 };
 
 const SECTION_MAP: Record<string, string> = {
@@ -16,8 +16,9 @@ const SECTION_MAP: Record<string, string> = {
   '/glossary/': '术语表',
   '/examples/': '示例库',
   '/changelog/': '更新记录',
-  '/about/': '编写说明',
+  '/about/': '关于这本手册',
   '/support/': '联系与支持',
+  '/ai-tutor/': 'AI 教学提示词',
 };
 
 export function breadcrumbJsonLd(pathname: string, pageName: string): Record<string, unknown> | null {

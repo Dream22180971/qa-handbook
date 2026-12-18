@@ -1,0 +1,77 @@
+---
+interface Props {
+  volume: number;
+  class?: string;
+}
+
+const { volume, class: className } = Astro.props;
+const motif = ((Math.max(1, volume) - 1) % 4) + 1;
+---
+{motif === 1 && (
+  <svg class:list={['volume-illustration', className]} viewBox="0 0 120 92" aria-hidden="true">
+    <path d="M18 62C30 54 44 54 58 60V30C44 24 30 24 18 32z" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" />
+    <path d="M58 60c14-6 28-6 42 2V32c-14-8-28-8-42-2z" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" />
+    <path d="M58 30v30" stroke="var(--ink)" stroke-width="2" />
+    <path d="M27 40c8-4 16-4 24 0M27 48c8-4 16-4 24 0M66 40c8-4 16-4 24 0M66 48c8-4 16-4 24 0" stroke="var(--vol1)" stroke-width="2" stroke-linecap="round" fill="none" />
+    <path d="M84 26v20l6-5 6 5V26" fill="var(--lime)" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" />
+    <g>
+      <path d="M14 7v5M14 31v-1M4 21h5M28 21h-4" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" />
+      <circle cx="14" cy="21" r="12" fill="var(--lime)" stroke="var(--ink)" stroke-width="2" />
+      <path d="M10 31h8M11 35h6" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" />
+    </g>
+    <path d="M106 8l2.7 7.8L116.5 18l-7.8 2.7L106 28.5l-2.7-7.8L95.5 18l7.8-2.2z" fill="var(--lime)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" />
+  </svg>
+)}
+
+{motif === 2 && (
+  <svg class:list={['volume-illustration', className]} viewBox="0 0 120 92" aria-hidden="true">
+    <rect x="18" y="14" width="56" height="67" rx="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2" />
+    <rect x="33" y="8" width="26" height="12" rx="5" fill="var(--vol2)" stroke="var(--ink)" stroke-width="2" />
+    <path d="M30 34l4 4 7-8" stroke="var(--vol2)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M48 34h14M48 52h14M48 68h10" stroke="var(--line-strong)" stroke-width="3" stroke-linecap="round" />
+    <circle cx="33" cy="52" r="3" fill="var(--vol2)" />
+    <circle cx="33" cy="68" r="3" fill="none" stroke="var(--ink)" stroke-width="1.8" />
+    <circle cx="83" cy="42" r="24" fill="var(--lime)" fill-opacity="0.85" stroke="var(--ink)" stroke-width="2.4" />
+    <circle cx="83" cy="42" r="17" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3" />
+    <path d="M100 61l14 14" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" />
+    <path d="M100 61l14 14" stroke="var(--vol2)" stroke-width="2.8" stroke-linecap="round" />
+    <ellipse cx="83" cy="44" rx="7" ry="9" fill="var(--vol2)" stroke="var(--ink)" stroke-width="1.8" />
+    <path d="M83 35v18M76 42h14M76 36l-5-4M90 36l5-4M76 50l-5 4M90 50l5 4" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" />
+    <circle cx="104" cy="76" r="10" fill="var(--vol3)" stroke="var(--ink)" stroke-width="2" />
+    <path d="M99.5 76l3 3.5 6-7" stroke="#ffffff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+)}
+
+{motif === 3 && (
+  <svg class:list={['volume-illustration', className]} viewBox="0 0 120 92" aria-hidden="true">
+    <rect x="12" y="17" width="90" height="61" rx="10" fill="var(--vol3)" stroke="var(--ink)" stroke-width="2.2" />
+    <path d="M12 27a10 10 0 0 1 10-10h70a10 10 0 0 1 10 10v8H12z" fill="var(--ink)" />
+    <circle cx="24" cy="26" r="2.6" fill="var(--lime)" />
+    <circle cx="33" cy="26" r="2.6" fill="var(--vol2)" />
+    <circle cx="42" cy="26" r="2.6" fill="var(--surface)" />
+    <path d="M24 46l8 7-8 7M39 60h18" stroke="var(--lime)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M64 46h24M64 54h17M64 62h20" stroke="var(--surface)" stroke-width="2.4" stroke-linecap="round" opacity=".85" />
+    <g>
+      <path d="M98 6v6M98 32v6M86 22h6M110 22h-6M89 13l4 4M107 31l-4-4M107 13l-4 4M89 31l4-4" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" />
+      <circle cx="98" cy="22" r="13" fill="var(--lime)" stroke="var(--ink)" stroke-width="2.2" />
+      <circle cx="98" cy="22" r="4.5" fill="var(--surface)" stroke="var(--ink)" stroke-width="2" />
+    </g>
+    <circle cx="24" cy="78" r="11" fill="var(--lime)" stroke="var(--ink)" stroke-width="2" />
+    <path d="M19.2 78l3.4 3.8 6.6-7.6" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+)}
+
+{motif === 4 && (
+  <svg class:list={['volume-illustration', className]} viewBox="0 0 120 92" aria-hidden="true">
+    <path d="M10 82h30V68h22V54h22V39h22v43z" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" opacity=".92" />
+    <g transform="rotate(36 58 42)">
+      <path d="M58 6c11 11 14 25 12 40H46c-2-15 1-29 12-40z" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" />
+      <circle cx="58" cy="27" r="6" fill="var(--vol1)" stroke="var(--ink)" stroke-width="2" />
+      <path d="M46 35L36 48l12-3M70 35l10 13-12-3" fill="var(--vol4)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" />
+      <path d="M51 46c1 7 3 11 7 15 4-4 6-8 7-15z" fill="var(--lime)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" />
+      <path d="M55 64c1 4 2 6 3 8 1-2 2-4 3-8" fill="none" stroke="var(--vol2)" stroke-width="2.4" stroke-linecap="round" />
+    </g>
+    <path d="M14 22l2.4 6.8L23 31l-6.6 2.2L14 40l-2.4-6.8L5 31l6.6-2.2z" fill="var(--lime)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" />
+    <path d="M98 8l2.6 7.2L108 18l-7.4 2.8L98 28l-2.6-7.2L88 18l7.4-2.8z" fill="var(--vol4)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" />
+  </svg>
+)}

@@ -1,10 +1,8 @@
 ---
-import '@fontsource/noto-serif-sc/400.css';
-import '@fontsource/noto-serif-sc/600.css';
-import '@fontsource/noto-serif-sc/700.css';
 import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import SiteWidgets from '../components/SiteWidgets.astro';
 import { SITE } from '../config';
 import { OG_IMAGE, breadcrumbJsonLd } from '../utils/seo';
 
@@ -39,6 +37,14 @@ const schemas = crumbs ? [...jsonLd, crumbs] : jsonLd;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      (function () {
+        try {
+          var t = localStorage.getItem('qa-theme');
+          if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        } catch (e) {}
+      })();
+    </script>
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -60,7 +66,8 @@ const schemas = crumbs ? [...jsonLd, crumbs] : jsonLd;
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={OG_IMAGE.url} />
-    <meta name="theme-color" content="#faf8f2" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f120e" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/og.png" />
     <meta name="generator" content={Astro.generator} />
@@ -73,5 +80,6 @@ const schemas = crumbs ? [...jsonLd, crumbs] : jsonLd;
     <SiteHeader />
     <main id="main"><slot /></main>
     <SiteFooter />
+    <SiteWidgets />
   </body>
 </html>

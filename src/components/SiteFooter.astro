@@ -1,12 +1,13 @@
 ---
 import { SITE } from '../config';
+import { SITE_COUNTS } from '../data/chapters';
 ---
 <footer class="site-footer">
   <div class="wrap footer-grid">
     <div class="footer-about">
       <p class="footer-brand">{SITE.name} <span>{SITE.latin}</span></p>
       <p>
-        面向零基础的软件测试教材与资料站。按章节持续修订，区分亲历实践与资料整理，关键内容标注来源与核验日期。
+        面向零基础与转岗读者的软件测试知识库：{SITE_COUNTS.volumes} 卷 {SITE_COUNTS.chaptersTotal} 章，从测试概念讲到接口自动化与求职，配套本地工具箱、资料模板、术语表与能力矩阵，按先修顺序持续更新。
       </p>
     </div>
     <div class="footer-col">
@@ -23,11 +24,13 @@ import { SITE } from '../config';
     <div class="footer-col">
       <p class="footer-h">关于</p>
       <ul>
-        <li><a href="/about/">编写说明</a></li>
+        <li><a href="/about/">关于这本手册</a></li>
+        <li><a href="/ai-tutor/">AI 教学提示词</a></li>
         <li><a href="/changelog/">更新记录</a></li>
-        <li><a href="/support/">联系与支持</a></li>
+        <li><a href="/support/#feedback">纠错与反馈</a></li>
+        <li><a href={SITE.feedbackIssuesUrl} target="_blank" rel="noopener">GitHub Issues 纠错 ↗</a></li>
         <li><a href="/search/">站内搜索</a></li>
-        <li><a href={SITE.blogUrl} rel="noopener">技术博客 seanwalter.top ↗</a></li>
+        <li><a href={SITE.blogUrl} rel="noopener">技术博客 seanwalter.cn ↗</a></li>
       </ul>
     </div>
   </div>

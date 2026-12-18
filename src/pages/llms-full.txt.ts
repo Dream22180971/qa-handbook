@@ -4,6 +4,8 @@ import { SITE, LEVELS } from '../config';
 import { PUBLISHED_CHAPTERS, chapterHref, volumeOf } from '../data/chapters';
 import { GLOSSARY } from '../data/glossary';
 import { TOOLS } from '../data/tools';
+import { RESOURCES } from '../data/resources';
+import { EXAMPLES } from '../data/examples';
 
 function mdxToPlain(source: string): string {
   return source
@@ -27,13 +29,13 @@ export const GET: APIRoute = async () => {
   const abs = (path: string) => `${SITE.url}${path}`;
   const out: string[] = [];
 
-  out.push(`# ${SITE.name}（${SITE.latin}）· 完整教材文本`);
+  out.push(`# ${SITE.name}（${SITE.latin}）· 完整教材与知识库文本`);
   out.push('');
   out.push(`> ${SITE.description}`);
   out.push('');
   out.push(`站点：${SITE.url} ｜ 版本：${SITE.version} ｜ 最近修订：${SITE.updated} ｜ 语言：zh-CN`);
   out.push('');
-  out.push('本文件包含已发布章节的完整正文（图示已省略）、术语表与工具清单，便于 AI 搜索与问答系统准确引用。引用时请标注章节标题与站点 URL。');
+  out.push('本站是面向零基础与转岗读者的软件测试知识库与教材。本文件打包已发布章节的完整正文（图示已省略）、术语表、工具、资料与示例清单，便于 AI 搜索、问答与教学引用。引用时请标注章节标题与站点 URL。');
   out.push('');
 
   for (const chapter of PUBLISHED_CHAPTERS) {
@@ -75,6 +77,23 @@ export const GET: APIRoute = async () => {
   out.push('');
   out.push('---');
   out.push('');
+  out.push('# 附：资料下载');
+  out.push('');
+  for (const resource of RESOURCES) {
+    const files = resource.files.map((file) => `${file.label}：${abs(file.href)}`).join('，');
+    out.push(`- **${resource.name}**（${resource.category}，${files}）：${resource.description}`);
+  }
+  out.push('');
+  out.push('---');
+  out.push('');
+  out.push('# 附：示例库');
+  out.push('');
+  for (const example of EXAMPLES) {
+    out.push(`- **第${example.chapter}章 · ${example.title}**（${example.language}，${abs('/examples/')}）：${example.description}`);
+  }
+  out.push('');
+  out.push('---');
+  out.push('');
   out.push('# 附：站点栏目');
   out.push('');
   out.push(`- 教材地图：${abs('/learn/')}`);
@@ -85,8 +104,9 @@ export const GET: APIRoute = async () => {
   out.push(`- 资料下载：${abs('/resources/')}`);
   out.push(`- 示例库：${abs('/examples/')}`);
   out.push(`- 更新记录：${abs('/changelog/')}`);
-  out.push(`- 编写说明与参考来源：${abs('/about/')}`);
+  out.push(`- 关于这本手册与参考来源：${abs('/about/')}`);
   out.push(`- 联系与支持：${abs('/support/')}`);
+  out.push(`- AI 教学提示词：${abs('/ai-tutor/')}`);
   out.push('');
 
   return new Response(out.join('\n'), {

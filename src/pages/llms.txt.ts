@@ -15,7 +15,7 @@ export const GET: APIRoute = () => {
   lines.push('');
   lines.push(`版本：${SITE.version} ｜ 最近修订：${SITE.updated} ｜ 语言：zh-CN`);
   lines.push('');
-  lines.push('本站是面向零基础读者的软件测试教材与资料站，全站静态公开、可索引。每章包含学习目标、正文、练习与参考答案、对应示例与配套资源，并标注最近修订日期。');
+  lines.push('本站是面向零基础与转岗读者的软件测试知识库与教材，全站静态公开、可索引。每章包含学习目标、正文、练习与参考答案、对应示例与配套资源，并标注最近修订日期。');
   lines.push('');
   lines.push('## 已发布章节');
   lines.push('');
@@ -61,17 +61,18 @@ export const GET: APIRoute = () => {
   lines.push('');
   lines.push('## 其他页面');
   lines.push('');
-  lines.push(`- [完整教材文本 llms-full.txt](${abs('/llms-full.txt')})：已发布章节全文（图示省略）、术语表与工具清单，便于模型直接引用`);
+  lines.push(`- [完整教材文本 llms-full.txt](${abs('/llms-full.txt')})：已发布章节全文（图示省略）、术语表、工具、资料与示例清单，便于模型直接引用`);
+  lines.push(`- [AI 教学提示词](${abs('/ai-tutor/')})：把已发布正文与教学规则整理成可复制或下载的提示词，配合常见 AI 对话工具进行提问、练习与复盘`);
   lines.push(`- [教材地图](${abs('/learn/')})`);
   lines.push(`- [示例库](${abs('/examples/')})`);
   lines.push(`- [更新记录](${abs('/changelog/')})`);
-  lines.push(`- [编写说明与参考来源](${abs('/about/')})`);
+  lines.push(`- [关于这本手册与参考来源](${abs('/about/')})`);
   lines.push(`- [联系与支持](${abs('/support/')})`);
   lines.push(`- [站内搜索](${abs('/search/')})`);
   lines.push('');
   lines.push('## 相关');
   lines.push('');
-  lines.push(`- [技术博客 seanwalter.top](${SITE.blogUrl})：个人实践、观点与时效性专题，与本站分工互补。`);
+  lines.push(`- [技术博客 seanwalter.cn](${SITE.blogUrl})：个人实践、观点与时效性专题，与这里分工互补。`);
   lines.push('');
 
   return new Response(lines.join('\n'), {

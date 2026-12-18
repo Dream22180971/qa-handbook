@@ -1,5 +1,6 @@
 ---
 import { SITE } from '../config';
+import Icon from './Icon.astro';
 
 const path = Astro.url.pathname;
 const links = [
@@ -19,7 +20,7 @@ const isActive = (match: string) => path === match || path.startsWith(`${match}/
       <span class="brand-seal" aria-hidden="true">测</span>
       <span class="brand-text">
         <strong>{SITE.name}</strong>
-        <small>{SITE.latin} · 零基础软件测试教材</small>
+        <small>{SITE.latin} · 零基础到自动化</small>
       </span>
     </a>
     <nav class="site-nav" aria-label="主导航">
@@ -33,5 +34,39 @@ const isActive = (match: string) => path === match || path.startsWith(`${match}/
         </a>
       ))}
     </nav>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换日间/暗夜模式" title="切换日间/暗夜模式">
+      <span class="theme-icon theme-icon-moon"><Icon name="moon" /></span>
+      <span class="theme-icon theme-icon-sun"><Icon name="sun" /></span>
+    </button>
   </div>
 </header>
+
+<script>
+  const root = document.documentElement;
+  const btn = document.getElementById('theme-toggle');
+  const KEY = 'qa-theme';
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  if (btn) {
+    const effective = () => root.dataset.theme || (mq.matches ? 'dark' : 'light');
+    const sync = () => {
+      const dark = effective() === 'dark';
+      const next = dark ? '日间' : '暗夜';
+      const label = `切换到${next}模式`;
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+      btn.setAttribute('aria-pressed', String(dark));
+    };
+    btn.addEventListener('click', () => {
+      const next = effective() === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem(KEY, next);
+      } catch {
+        // 隐私模式下忽略持久化失败
+      }
+      sync();
+    });
+    mq.addEventListener('change', sync);
+    sync();
+  }
+</script>

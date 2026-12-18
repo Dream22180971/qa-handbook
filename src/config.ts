@@ -1,14 +1,17 @@
 export const SITE = {
-  name: '测试新人手册',
+  name: '软件测试入门手册',
   latin: 'QA HANDBOOK',
-  title: '测试新人手册 — 软件测试零基础教材与资料站',
+  title: '软件测试入门手册 — 软件测试知识库与零基础教材',
   description:
-    '面向零基础读者的软件测试教材与资料站：四卷十九章，从测试概念、用例设计到接口自动化与 AI 辅助测试，配可运行示例、本地工具箱、模板下载、术语表与能力矩阵。',
-  url: 'https://qa.seanwalter.top',
+    '面向零基础与转岗读者的软件测试知识库：系统化教材从测试概念、用例设计讲到接口自动化与 AI 辅助测试，配可运行示例、本地工具箱、模板下载、术语表与能力矩阵。',
+  url: 'https://qa.seanwalter.cn',
   version: 'v0.1',
   updated: '2026-12-18',
   author: '肖恩',
-  blogUrl: 'https://seanwalter.top',
+  blogUrl: 'https://seanwalter.cn',
+  repoUrl: 'https://github.com/Dream22180971/qa-handbook',
+  feedbackIssuesUrl: 'https://github.com/Dream22180971/qa-handbook-feedback/issues',
+  newFeedbackIssueUrl: 'https://github.com/Dream22180971/qa-handbook-feedback/issues/new',
 } as const;
 
 export type Level = 'basic' | 'practice' | 'advanced';

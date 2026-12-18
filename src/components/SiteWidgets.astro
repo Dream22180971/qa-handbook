@@ -1,0 +1,152 @@
+---
+---
+<button class="back-to-top" id="back-to-top" type="button" aria-label="回到顶部" title="回到顶部">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 19V5M5.5 11.5L12 5l6.5 6.5" />
+  </svg>
+  <span>回到顶部</span>
+</button>
+
+<script>
+  /* ---------- 回到顶部 ---------- */
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const topBtn = document.getElementById('back-to-top');
+  if (topBtn) {
+    let ticking = false;
+    const syncTop = () => {
+      topBtn.classList.toggle('is-visible', window.scrollY > 420);
+      ticking = false;
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(syncTop);
+        }
+      },
+      { passive: true },
+    );
+    topBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+    });
+    syncTop();
+  }
+
+  /* ---------- 章节访问量与点赞（保存在当前浏览器） ---------- */
+  interface ChapterStat {
+    views: number;
+    likes: number;
+    liked: boolean;
+  }
+
+  const numberValue = (value: unknown): number =>
+    typeof value === 'number' && Number.isFinite(value) ? value : 0;
+
+  const chapterRoot = document.querySelector<HTMLElement>('[data-chapter-stats]');
+  if (chapterRoot) {
+    const slug = chapterRoot.dataset.slug || window.location.pathname;
+    const STATS_KEY = 'qa-chapter-stats';
+    let all: Record<string, ChapterStat> = {};
+    try {
+      const raw = window.localStorage.getItem(STATS_KEY);
+      const parsed: unknown = raw ? JSON.parse(raw) : null;
+      if (parsed && typeof parsed === 'object') all = parsed as Record<string, ChapterStat>;
+    } catch {
+      // 隐私模式下使用内存状态
+    }
+
+    const previous = all[slug];
+    const stat: ChapterStat = {
+      views: numberValue(previous?.views),
+      likes: numberValue(previous?.likes),
+      liked: Boolean(previous?.liked),
+    };
+    stat.views += 1;
+    all[slug] = stat;
+
+    const save = () => {
+      try {
+        window.localStorage.setItem(STATS_KEY, JSON.stringify(all));
+      } catch {
+        // 忽略持久化失败
+      }
+    };
+    save();
+
+    const viewsEl = chapterRoot.querySelector<HTMLElement>('[data-chapter-views]');
+    const likesEl = chapterRoot.querySelector<HTMLElement>('[data-chapter-likes]');
+    const likeBtn = chapterRoot.querySelector<HTMLButtonElement>('[data-chapter-like]');
+    const likeText = chapterRoot.querySelector<HTMLElement>('[data-like-text]');
+
+    const render = () => {
+      if (viewsEl) viewsEl.textContent = String(stat.views);
+      if (likesEl) likesEl.textContent = String(stat.likes);
+      if (likeBtn) {
+        likeBtn.classList.toggle('is-liked', stat.liked);
+        likeBtn.setAttribute('aria-pressed', String(stat.liked));
+        likeBtn.setAttribute('aria-label', stat.liked ? '取消点赞' : '觉得这章有帮助，点赞');
+        likeBtn.title = stat.liked ? '已点赞，再点可取消' : '觉得这章有帮助？点个赞';
+      }
+      if (likeText) likeText.textContent = stat.liked ? '已点赞' : '点赞';
+    };
+    render();
+
+    likeBtn?.addEventListener('click', () => {
+      stat.liked = !stat.liked;
+      stat.likes = Math.max(0, stat.likes + (stat.liked ? 1 : -1));
+      all[slug] = stat;
+      save();
+      render();
+      if (stat.liked) {
+        likeBtn.classList.remove('is-popping');
+        void likeBtn.offsetWidth;
+        likeBtn.classList.add('is-popping');
+        const plus = document.createElement('span');
+        plus.className = 'like-plus';
+        plus.textContent = '+1';
+        plus.setAttribute('aria-hidden', 'true');
+        likeBtn.appendChild(plus);
+        plus.addEventListener('animationend', () => plus.remove(), { once: true });
+        window.setTimeout(() => likeBtn.classList.remove('is-popping'), 600);
+      }
+    });
+  }
+
+  /* ---------- 滚动渐显 ---------- */
+  if (!prefersReduced && 'IntersectionObserver' in window) {
+    const targets = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        'main .section-head, main .volume-block, main .newcomer-card, main .learning-step, main .quiz-section, main .module-item, main .map-volume, main .plate, main .role-card, main .timeline li, main .switch-card, main .path-col, main .level-cell, main .support-card, main .example-card, main .entry, main .tool-group, main .about-facts',
+      ),
+    );
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const el = entry.target as HTMLElement;
+            const cleanup = (event: TransitionEvent) => {
+              if (event.target !== el) return;
+              el.removeEventListener('transitionend', cleanup);
+              el.classList.remove('reveal', 'is-visible');
+              el.style.removeProperty('--reveal-delay');
+            };
+            el.addEventListener('transitionend', cleanup);
+            el.classList.add('is-visible');
+            observer.unobserve(el);
+          }
+        }
+      },
+      { rootMargin: '0px 0px -6% 0px', threshold: 0.06 },
+    );
+    targets.forEach((el, index) => {
+      const top = el.getBoundingClientRect().top;
+      if (top > window.innerHeight * 0.94) {
+        el.style.setProperty('--reveal-delay', `${(index % 4) * 35}ms`);
+        el.classList.add('reveal');
+        observer.observe(el);
+      }
+    });
+  }
+</script>

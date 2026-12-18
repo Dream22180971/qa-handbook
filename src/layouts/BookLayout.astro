@@ -1,5 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import ChapterCover from '../components/ChapterCover.astro';
 import { SITE, LEVELS } from '../config';
 import { organizationRef } from '../utils/seo';
 import {
@@ -54,10 +55,13 @@ const jsonLd = {
 };
 
 const pageTitle = `第${chapter.number}章 ${chapter.title}`;
+const feedbackTitle = `[纠错] 第${chapter.number}章 ${chapter.title}`;
+const feedbackBody = `**章节**：第${chapter.number}章 ${chapter.title}\n**链接**：${new URL(chapterHref(chapter), SITE.url).href}\n**最近修订**：${chapter.updated}\n\n**问题描述**：\n\n**参考依据（可选）**：\n\n**建议修改**：\n`;
+const feedbackUrl = `${SITE.newFeedbackIssueUrl}?title=${encodeURIComponent(feedbackTitle)}&body=${encodeURIComponent(feedbackBody)}&labels=documentation`;
 ---
 <BaseLayout title={pageTitle} description={chapter.description} jsonLd={[jsonLd]} type="article" updated={chapter.updated}>
   <div class="progress-bar" aria-hidden="true"><span id="read-progress"></span></div>
-  <div class="wrap book-shell">
+  <div class="wrap book-shell" data-volume={chapter.volume}>
     <aside class="book-side" aria-label="本卷目录">
       <p class="side-eyebrow">{volume.numeral} · {volume.name}</p>
       <ol class="side-chapters">
@@ -91,8 +95,7 @@ const pageTitle = `第${chapter.number}章 ${chapter.title}`;
           <a href="/learn/">教材地图</a><span aria-hidden="true">/</span>
           <span aria-current="page">{volume.numeral} · 第 {chapter.number} 章</span>
         </nav>
-        <p class="eyebrow">{volume.numeral} · {volume.name} · 第 {chapter.number} 章</p>
-        <h1>{chapter.title}</h1>
+        <ChapterCover chapter={chapter} volume={volume} variant="banner" headingLevel="h1" />
         <p class="chapter-desc">{chapter.description}</p>
         <dl class="chapter-meta">
           <div><dt>难度</dt><dd>{level.label}</dd></div>
@@ -103,6 +106,23 @@ const pageTitle = `第${chapter.number}章 ${chapter.title}`;
           </div>
           <div><dt>最近修订</dt><dd><time datetime={chapter.updated}>{chapter.updated}</time></dd></div>
         </dl>
+        <div class="chapter-engage" data-chapter-stats data-slug={chapter.slug}>
+          <span class="engage-view" title="本机访问次数">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            访问 <b data-chapter-views>0</b>
+          </span>
+          <span class="engage-hint">统计保存在当前浏览器</span>
+          <button type="button" class="engage-like" data-chapter-like aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20.5s-7.5-4.6-9.6-9.2C1 8.2 3.1 5 6.3 5c2 0 3.7 1.1 4.7 2.7h2c1-1.6 2.7-2.7 4.7-2.7 3.2 0 5.3 3.2 3.9 6.3-2.1 4.6-9.6 9.2-9.6 9.2z" />
+            </svg>
+            <span data-like-text>点赞</span>
+            <b data-chapter-likes>0</b>
+          </button>
+        </div>
         <details class="mobile-toc">
           <summary>本卷章节与本页目录</summary>
           <div class="mobile-toc-body">
@@ -141,6 +161,11 @@ const pageTitle = `第${chapter.number}章 ${chapter.title}`;
       <footer class="chapter-foot">
         <p class="chapter-keywords"><span>关键词</span>{chapter.keywords.join(' · ')}</p>
         <p class="chapter-deliverable"><span>本章产出</span>{chapter.deliverable}</p>
+        <p class="chapter-feedback">
+          <span>发现错漏或表述不清？</span>
+          <a href={feedbackUrl} target="_blank" rel="noopener">提交 GitHub Issue 纠错 ↗</a>
+          <a href="/support/#feedback">其他反馈方式</a>
+        </p>
         <nav class="pager" aria-label="章节导航">
           {prev && prev.published ? (
             <a class="pager-prev" href={chapterHref(prev)}>

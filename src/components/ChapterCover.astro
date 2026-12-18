@@ -1,0 +1,48 @@
+---
+import { LEVELS } from '../config';
+import type { Chapter, Volume } from '../data/chapters';
+
+interface Props {
+  chapter: Chapter;
+  volume: Volume;
+  variant?: 'card' | 'banner';
+  headingLevel?: 'h1' | 'span';
+  class?: string;
+}
+
+const { chapter, volume, variant = 'card', headingLevel = 'span', class: className } = Astro.props;
+const number = String(chapter.number).padStart(2, '0');
+const pending = !chapter.published;
+const isBanner = headingLevel === 'h1';
+const palette = ((Math.max(1, chapter.volume) - 1) % 4) + 1;
+---
+
+<div
+  data-volume={chapter.volume}
+  class:list={[
+    'chapter-cover',
+    `chapter-cover--vol${palette}`,
+    `chapter-cover--${variant}`,
+    { 'is-pending': pending },
+    className,
+  ]}
+>
+  <div class="chapter-cover-pattern" aria-hidden="true"></div>
+  <div class="chapter-cover-inner" aria-hidden={isBanner ? undefined : 'true'}>
+    <div class="chapter-cover-top">
+      <span class="chapter-cover-tag">第 {number} 章 · {volume.name}</span>
+      <span class="chapter-cover-level">{LEVELS[chapter.level].label}</span>
+    </div>
+    {isBanner ? (
+      <h1 class="chapter-cover-title">{chapter.title}</h1>
+    ) : (
+      <span class="chapter-cover-title">{chapter.title}</span>
+    )}
+    <div class="chapter-cover-foot">
+      <span class="chapter-cover-domain">qa.seanwalter.cn</span>
+      <span class="chapter-cover-foot-right">
+        {pending ? <span class="chapter-cover-status">编写中</span> : <span>VOL. {number}</span>}
+      </span>
+    </div>
+  </div>
+</div>

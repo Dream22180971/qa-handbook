@@ -94,7 +94,7 @@ export const RESOURCES: Resource[] = [
     name: '测试环境 Dockerfile',
     category: '配置模板',
     description: '基于 Python 官方镜像安装测试依赖的示例 Dockerfile，适合本地或 CI 复用。',
-    files: [{ label: 'Dockerfile', href: '/resources/Dockerfile' }],
+    files: [{ label: 'Dockerfile', href: '/resources/Dockerfile.txt' }],
     updated: '2026-12-18',
   },
 ];

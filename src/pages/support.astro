@@ -9,7 +9,7 @@ const jsonLd = [
     name: `联系与支持 · ${SITE.name}`,
     url: `${SITE.url}/support/`,
     inLanguage: 'zh-CN',
-    description: '联系测试新人手册作者、关注技术博客、加微信交流或自愿赞助支持。',
+    description: '联系软件测试入门手册作者、关注技术博客、加微信交流或自愿赞助支持。',
     mainEntity: {
       '@type': 'Person',
       name: '肖恩',
@@ -23,8 +23,8 @@ const jsonLd = [
 <PageLayout
   title="联系与支持"
   eyebrow="Contact & Support · 联系作者"
-  lead="本站内容全部免费公开。想交流学习、反馈错漏，或者觉得内容有帮助想支持作者，可以通过下面的方式联系。"
-  description="联系测试新人手册作者：技术博客 seanwalter.top、微信 drmr2022、反馈错漏与自愿赞助支持说明。"
+  lead="这里的内容全部免费公开。想交流学习、反馈错漏，或者觉得内容有帮助想支持作者，可以通过下面的方式联系。"
+  description="联系软件测试入门手册作者：GitHub Issues 提交纠错、技术博客 seanwalter.cn、微信 drmr2022、反馈错漏与自愿赞助支持说明。"
   jsonLd={jsonLd}
 >
   <div class="support-grid">
@@ -32,7 +32,7 @@ const jsonLd = [
       <p class="side-eyebrow">Blog · 技术博客</p>
       <h2>看看更多测试实践</h2>
       <p>
-        作者的技术博客 <strong>seanwalter.top</strong> 记录测试开发、AI 测试实践、项目复盘与个人思考。本站是体系化教材，博客更偏实战与时效性内容，两边互补。
+        技术博客 <strong>seanwalter.cn</strong> 记录测试开发、AI 测试实践、项目复盘与个人思考。这里专注体系化教材，博客更偏实战与时效性内容，两边互补。
       </p>
       <div class="support-actions">
         <a class="btn" href={SITE.blogUrl} rel="noopener">访问技术博客 ↗</a>
@@ -49,6 +49,7 @@ const jsonLd = [
           width="168"
           height="168"
           loading="lazy"
+          decoding="async"
         />
         <div>
           <p>扫码添加微信，或复制微信号：</p>
@@ -63,20 +64,28 @@ const jsonLd = [
 
     <section class="support-card support-card-wide">
       <p class="side-eyebrow">Sponsor · 赞助支持</p>
-      <h2>如果本站对你有帮助，可以自愿赞助支持</h2>
+      <h2>如果这里对你有帮助，可以自愿赞助支持</h2>
       <p>
         觉得这些章节、模板和工具节省了你的时间，可以通过微信 <strong>drmr2022</strong> 联系并备注「赞助」，或通过技术博客了解其他支持方式。
       </p>
       <p class="support-note">
-        赞助完全自愿：不影响任何内容的免费公开访问，不影响内容的独立与中立；不构成商品购买、服务交换或任何结果承诺。本站目前不接受机构与厂商付费软文。
+        赞助完全自愿：不影响任何内容的免费公开访问，不影响内容的独立与中立；不构成商品购买、服务交换或任何结果承诺。这里目前不接受机构与厂商付费软文。
       </p>
     </section>
 
-    <section class="support-card support-card-wide">
+    <section class="support-card support-card-wide" id="feedback">
       <p class="side-eyebrow">Feedback · 反馈与纠错</p>
-      <h2>发现错漏，欢迎直接指出来</h2>
+      <h2>发现错漏，去 GitHub Issues 提一条</h2>
       <p>
-        教材会持续复核和修订。如果发现概念表述不准确、示例代码有问题或链接失效，欢迎通过微信或<a href={SITE.blogUrl} rel="noopener">技术博客</a>留言指出；被采纳的修订会记录在<a href="/changelog/">更新记录</a>中。
+        教材会持续复核和修订。概念表述不准确、示例代码有问题、链接失效，或对网站有改进建议，都可以在公开的 GitHub Issues 里提交，便于跟踪处理进度。被采纳的修订会记录在<a href="/changelog/">更新记录</a>中；不方便使用 GitHub 时，也可以通过微信或<a href={SITE.blogUrl} rel="noopener">技术博客</a>反馈。
+      </p>
+      <div class="support-actions">
+        <a class="btn" href={`${SITE.feedbackIssuesUrl}/new?template=content-correction.yml`} target="_blank" rel="noopener">提交内容纠错 ↗</a>
+        <a class="btn btn-ghost" href={`${SITE.feedbackIssuesUrl}/new?template=site-suggestion.yml`} target="_blank" rel="noopener">网站建议 ↗</a>
+        <a class="btn btn-ghost" href={SITE.feedbackIssuesUrl} target="_blank" rel="noopener">查看已有 Issue ↗</a>
+      </div>
+      <p class="support-note">
+        提交 Issue 需要 GitHub 账号；纠错反馈仓库公开，源码仓库保持私有。每章页脚也有「提交 GitHub Issue 纠错」入口，会自动带上章节标题、链接与修订日期。
       </p>
     </section>
   </div>

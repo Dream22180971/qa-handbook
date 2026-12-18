@@ -1,4 +1,4 @@
-# 测试新人手册（QA Handbook）
+# 软件测试入门手册（QA Handbook）
 
 面向零基础的软件测试教材与资料站：四卷十九章，配套示例、本地工具箱、可下载模板、术语表、能力矩阵与岗位转岗指南。学术纸面风格，全站静态公开、可索引。
 
@@ -37,7 +37,7 @@ src/
   config.ts              站点名称、描述、域名、版本（部署换域名改这里）
   content/book/*.mdx     教材正文（文件名 = 章节注册表的 slug）
   data/
-    chapters.ts          四卷十九章单一注册表（驱动目录、导航、搜索、llms.txt）
+    chapters.ts          卷章单一注册表（驱动卷数/章数、折叠卷卡、封面、搜索与 llms.txt）
     glossary.ts          术语
     skills.ts            能力矩阵与职业路径
     career.ts            岗位说明、转岗路线、FAQ
@@ -48,14 +48,22 @@ src/
   components/            插图、图标、Callout、练习题等组件
   layouts/               基础布局、内页布局、教材阅读布局、工具布局
   pages/                 所有页面与端点（search-index.json、robots.txt、llms.txt）
-  styles/                学术风格样式（含深色模式）
+  styles/                学习工作台 / 荧光标记样式（含深色模式与统一章节封面）
 public/resources/        可下载的模板、测试数据与配置
 ```
 
-## 新增一章
+## 新增一章 / 新增一卷
 
-1. 在 `src/data/chapters.ts` 对应卷下添加章节条目（`slug`、标题、简介、层级、学时、先修、产出、`published: true`）。
-2. 新建 `src/content/book/<slug>.mdx`，在开头导入组件：
+卷数和章数没有写死：`src/config.ts`、首页、页脚、教材地图与页面对话都读取 `VOLUMES / CHAPTERS` 自动计算，后续可以继续追加第五卷、第六卷或更多章节。
+
+- **新增章节**：在 `src/data/chapters.ts` 的 `CHAPTERS` 添加条目（`number` 连续、`volume` 指向所属卷、`slug`、标题、简介、层级、学时、先修、产出、`published: true`），再补对应 MDX 正文。
+- **新增整卷**：在 `VOLUMES` 追加新卷（`id` 递增、`numeral`、`name`、`lead`、`level`）。新卷会自动进入首页折叠卷卡、教材地图、学习路线图、搜索索引与 llms 文件；封面和插画先循环复用 1–4 号配色，想单独配色时在 `src/styles/global.css` 中给 `[data-volume="5"]` 和 `.chapter-cover[data-volume="5"]` 添加变量即可。
+- `published: false` 的章节会显示「编写中」且不生成文章页；`published: true` 后才出现在首页、搜索、sitemap 与 `llms-full.txt`。
+- 分享图 `public/og.png` 与更新计划 `ROADMAP` 是静态快照，增章或发布新批次后记得同步更新。
+
+正文编写步骤：
+
+1. 在 `CHAPTERS` 登记章节后，新建 `src/content/book/<slug>.mdx`，在开头导入组件：
 
 ```mdx
 ---
@@ -67,7 +75,7 @@ import Answer from '../../components/Answer.astro';
 ```
 
 3. 推荐结构：`Callout type="conclusion"` 结论先行 → 带编号的 `## 1.1` 小节 → 图（`figure-scroll` + SVG，按章编号）→ 练习题（`Problem` + `Answer`）→ 参考来源。
-4. 运行 `npm run check && npm run build`，章节会自动出现在首页、教材地图、搜索、sitemap 与 `llms.txt`。
+4. 运行 `npm run check && npm run build`，章节会自动出现在首页（默认收起的卷卡内）、教材地图、搜索、sitemap、`llms.txt` 与 AI 教学提示词中。
 
 ## 编辑原则
 
@@ -76,6 +84,12 @@ import Answer from '../../components/Answer.astro';
 - 中立：不承诺排名与就业结果，不导向任何机构或厂商。
 - 工具生成内容仅用于测试环境；安全内容仅限授权或靶场环境。
 
+## 纠错与反馈
+
+- 源码仓库保持私有：`https://github.com/Dream22180971/qa-handbook`。
+- 站点公开纠错入口使用独立反馈仓库（只放 Issue 模板，不含源码）：`https://github.com/Dream22180971/qa-handbook-feedback/issues`。每章页脚的纠错链接会自动预填章节标题、链接与修订日期。
+- 相关地址集中在 `src/config.ts` 的 `repoUrl`、`feedbackIssuesUrl`、`newFeedbackIssueUrl`。
+
 ## 部署
 
-`astro.config.mjs` 中的 `site` 暂定为 `https://qa.seanwalter.top`（`src/config.ts` 同步配置）。构建产物为纯静态目录 `dist/`，可部署到 Vercel、Cloudflare Pages 或任意静态托管。若更换域名，需同时更新这两处配置后重新构建。
+`astro.config.mjs` 中的 `site` 为 `https://qa.seanwalter.cn`（`src/config.ts` 同步配置）。构建产物为纯静态目录 `dist/`，可部署到 Vercel、Cloudflare Pages 或任意静态托管。若更换域名，需同时更新这两处配置后重新构建。

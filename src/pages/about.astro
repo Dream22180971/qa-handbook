@@ -1,46 +1,53 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
 import { SITE } from '../config';
-import { CHAPTERS, PUBLISHED_CHAPTERS } from '../data/chapters';
+import { CHAPTERS, PUBLISHED_CHAPTERS, SITE_COUNTS } from '../data/chapters';
 import { GLOSSARY } from '../data/glossary';
 import { TOOLS } from '../data/tools';
 import { RESOURCES } from '../data/resources';
 ---
 <PageLayout
-  title="编写说明"
+  title="关于这本手册"
   eyebrow="About · 关于本站"
-  lead="测试新人手册是一个面向零基础的软件测试教材与资料站。这一页说明它为什么存在、内容怎么编写、参考了什么，以及目前的进度。"
-  description="关于测试新人手册：定位、与技术博客的分工、编写原则、参考来源、内容核验方式、工具隐私说明与后续路线图。"
+  lead="这里是一个面向零基础与转岗读者的软件测试知识库。你可以在这里看到它适合谁、内容依据什么来写、目前更新到哪里，以及工具如何保护你的隐私。"
+  description="关于软件测试入门手册：这个软件测试知识库适合谁学习、能帮你学到什么、技术博客 seanwalter.cn 与这里的区别、内容依据、参考来源、当前进度与工具隐私说明。"
   narrow
 >
+  <div class="about-facts" aria-label="站点内容概览">
+    <div class="about-fact"><b>{SITE_COUNTS.volumes}</b><span>卷学习路线</span></div>
+    <div class="about-fact"><b>{CHAPTERS.length}</b><span>章课程目录</span></div>
+    <div class="about-fact"><b>{TOOLS.length}</b><span>个本地工具</span></div>
+    <div class="about-fact"><b>{GLOSSARY.length}</b><span>条中英术语</span></div>
+  </div>
+
   <div class="prose-like">
-    <h2>这个站是什么</h2>
+    <h2>这里适合谁，能帮你学什么</h2>
     <p>
-      面向零基础读者的软件测试教材与资料站。按「四卷 · {CHAPTERS.length} 章」组织：第一卷补计算机与软件常识，第二卷讲手工测试与用例设计，第三卷讲工具与自动化，第四卷讲专项进阶与求职。
-      每章包含学习目标、正文、练习与参考答案，并配一个可交付的练习产出。
+      如果刚开始接触软件测试，或者想按一条清晰路线系统学一遍，这里按「{SITE_COUNTS.volumes} 卷 · {CHAPTERS.length} 章」组织：第一卷补计算机与软件常识及测试概念，第二卷讲手工测试与用例设计，第三卷讲工具与自动化，第四卷讲专项进阶与求职。
+      每章有学习目标、正文、练习与参考答案，并配一个可以亲自完成的小产出。
     </p>
     <p>
-      和市面上的资料集合不同，本站把它当教材来写：章节有先修顺序，概念首次出现给解释，工具和模板随章节配套，而不是把链接堆在一起。
-    </p>
-
-    <h2>和技术博客的分工</h2>
-    <p>
-      技术博客 <a href={SITE.blogUrl} rel="noopener">seanwalter.top</a> 记录个人实践、观点和时效性专题（如 AI 测试工作流、项目复盘）；本站只做稳定的体系化教材，不写时事、个人经历或项目复盘。
-      两边互相链接，但正文不重复：需要系统性学习从零开始时看本站，想看实战经验和行业观察去博客。
+      和零散的资料集合不同，这里按教材组织成一个软件测试知识库：章节有先修顺序，术语首次出现就给解释，工具和模板跟着章节配套，帮你把知识真正连成一条线。
     </p>
 
-    <h2>编写原则</h2>
+    <h2>技术博客和这里怎么配合看</h2>
+    <p>
+      技术博客 <a href={SITE.blogUrl} rel="noopener">seanwalter.cn</a> 记录个人实践、观点和时效性专题（如 AI 测试工作流、项目复盘）；这里专注稳定的体系化教材，按先修顺序组织，不写时事、个人经历或项目复盘。
+      想按路线系统学、从零开始时看这里，想看实战经验和行业观察去博客。两边互相链接，但正文不重复。
+    </p>
+
+    <h2>内容依据与取舍</h2>
     <ul>
-      <li><strong>面向零基础：</strong>每节尽量先给结论，再给依据、步骤与示例；不使用未经解释的缩写和黑话。</li>
-      <li><strong>可核验：</strong>概念与定义参照公开标准、官方文档整理，标注修订日期与参考来源；不编造数据、条款编号或案例。</li>
-      <li><strong>区分来源：</strong>资料整理与实践结论分开表述；未经验证的内容不写成「实测」。</li>
+      <li><strong>不讲黑话，面向零基础：</strong>每节尽量先给结论，再给依据、步骤与示例；缩写和术语第一次出现会解释，不默认你有研发背景。</li>
+      <li><strong>有依据，可核验：</strong>概念与定义参照公开标准、官方文档整理，标注修订日期与参考来源；不编造数据、条款编号或案例。</li>
+      <li><strong>分清来源：</strong>资料整理与实践结论分开说明；没有验证过的内容，不会写成「实测」。</li>
       <li><strong>中立克制：</strong>不导向任何培训机构、厂商或课程，不承诺收录、排名与就业结果，不引用来源不明的薪资数据。</li>
-      <li><strong>说清边界：</strong>安全测试章节只在授权或靶场环境中练习；工具生成数据仅用于测试环境。</li>
+      <li><strong>说清边界：</strong>安全测试内容只用于授权环境或靶场练习；工具生成的数据只用于测试环境。</li>
     </ul>
 
-    <h2>参考来源与核验</h2>
+    <h2>内容参考了哪些资料</h2>
     <p>
-      教材中的通用概念属于行业共识，编写时主要参考以下公开资料，正文用自己的语言重新组织，不逐条复制原文：
+      教材中的通用概念属于行业共识。下面是编写时主要参考的公开资料，正文经过重新组织，不逐条复制原文：
     </p>
     <ul class="source-list">
       <li>ISTQB® Certified Tester Foundation Level (CTFL) Syllabus 公开大纲与术语表 — <a href="https://www.istqb.org/" rel="noopener">istqb.org</a></li>
@@ -50,26 +57,27 @@ import { RESOURCES } from '../data/resources';
       <li>各工具官方文档（Postman、Playwright、Pytest 等，在对应章节给出）</li>
     </ul>
     <p>
-      具体条款以官方发布文件为准。章节页脚标注的「最近修订」是本站的复核日期，不代表对应标准或工具在该日更新。
+      具体条款以官方发布文件为准。章节页脚标注的「最近修订」是最近一次复核日期，不代表对应标准或工具在该日更新。
     </p>
 
-    <h2>当前进度</h2>
+    <h2>现在更新到哪里了</h2>
     <ul>
-      <li>教材：{PUBLISHED_CHAPTERS.length} / {CHAPTERS.length} 章已发布，当前为 {PUBLISHED_CHAPTERS.map((c) => `第${c.number}章`).join('、')}。</li>
-      <li>工具箱：{TOOLS.length} 个工具，全部在浏览器本地运行，不调用外部接口、不上传输入数据。</li>
+      <li>教材：已发布 {PUBLISHED_CHAPTERS.length} / {CHAPTERS.length} 章（{PUBLISHED_CHAPTERS.map((c) => `第${c.number}章`).join('、')}），后续章节按计划更新，可在<a href="/learn/">教材地图</a>查看完整路线。</li>
+      <li>工具箱：{TOOLS.length} 个工具，全部在你的浏览器本地运行，不调用外部接口、不上传输入数据。</li>
       <li>资料：{RESOURCES.length} 份可下载模板、测试数据与配置示例。</li>
       <li>术语表：{GLOSSARY.length} 条，中英对照并关联章节。</li>
       <li>能力矩阵：4 个等级 × 6 个能力维度 + 3 条发展路径；岗位说明见<a href="/career/">岗位与转岗指南</a>。</li>
+      <li>AI 教学辅助：已发布正文与教学规则可整理成可复制的提示词或可下载的教学包，配合 AI 对话工具完成提问、练习与复盘，见<a href="/ai-tutor/">AI 教学提示词</a>。</li>
     </ul>
 
-    <h2>工具与隐私</h2>
+    <h2>工具都在你的浏览器里运行</h2>
     <p>
-      本站是纯静态网站，没有账号系统和后端服务。工具箱里的所有计算（生成数据、解析 JWT、对比文本等）都在你的浏览器中完成，输入不会被上传或保存；刷新页面后结果即清空。
+      这里没有账号系统，也不需要注册。工具箱里的所有计算（生成数据、解析 JWT、对比文本等）都在你的浏览器中完成，输入不会被上传或保存；刷新页面后结果即清空。章节访问量、点赞和学习进度也只保存在当前浏览器。
     </p>
 
-    <h2>反馈</h2>
+    <h2>发现错漏？欢迎反馈</h2>
     <p>
-      发现错漏或有改进建议，可以通过<a href="/support/">联系与支持</a>页加微信或到技术博客 <a href={SITE.blogUrl} rel="noopener">seanwalter.top</a> 留言。修订会记录在<a href="/changelog/">更新记录</a>中。
+      发现错漏或有改进建议，可以到公开的 <a href={SITE.feedbackIssuesUrl} target="_blank" rel="noopener">GitHub Issues</a> 提交（每章页脚带预填好的纠错入口），也可以通过<a href="/support/#feedback">联系与支持</a>页加微信，或到技术博客 <a href={SITE.blogUrl} rel="noopener">seanwalter.cn</a> 留言。修订会记录在<a href="/changelog/">更新记录</a>中。
     </p>
   </div>
 </PageLayout>

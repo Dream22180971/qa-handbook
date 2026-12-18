@@ -1,7 +1,8 @@
 import type { Level } from '../config';
 import { LEVELS } from '../config';
 
-export type VolumeId = 1 | 2 | 3 | 4;
+/** 卷编号保持开放，后续可直接追加第五卷、第六卷等新卷。 */
+export type VolumeId = number;
 
 export interface Volume {
   id: VolumeId;

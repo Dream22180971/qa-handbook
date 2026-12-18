@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { PUBLISHED_CHAPTERS, chapterHref } from '../data/chapters';
+import { VOLUMES, CHAPTERS, PUBLISHED_CHAPTERS, chapterHref } from '../data/chapters';
 import { GLOSSARY } from '../data/glossary';
 import { TOOLS } from '../data/tools';
 import { RESOURCES } from '../data/resources';
@@ -63,9 +63,27 @@ export const GET: APIRoute = async () => {
   items.push(
     {
       type: '页面',
+      title: SITE.name,
+      url: '/',
+      text: `软件测试知识库 测试知识库 软件测试入门 零基础教材 转岗 ${VOLUMES.length} 卷 ${CHAPTERS.length} 章 工具箱 模板 术语表 能力矩阵`,
+    },
+    {
+      type: '页面',
       title: '教材地图',
       url: '/learn/',
-      text: '四卷十九章 学习路线 先看懂 学会做 再深入 先修 学时 常见问题',
+      text: `软件测试知识库 测试知识库 ${VOLUMES.length} 卷 ${CHAPTERS.length} 章 学习路线 先看懂 学会做 再深入 先修 学时 常见问题`,
+    },
+    {
+      type: '页面',
+      title: '关于这本手册',
+      url: '/about/',
+      text: '软件测试知识库 测试知识库 内容依据 参考来源 工具本地运行 隐私 更新进度',
+    },
+    {
+      type: '页面',
+      title: 'AI 教学提示词',
+      url: '/ai-tutor/',
+      text: 'AI 教学提示词 软件测试知识库 教学辅助 提示词 Prompt 下载 Markdown 练习 复盘',
     },
     {
       type: '页面',
