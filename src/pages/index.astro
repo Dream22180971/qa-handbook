@@ -7,6 +7,7 @@ import Icon from '../components/Icon.astro';
 import { SITE, LEVELS } from '../config';
 import {
   VOLUMES,
+  PUBLISHED_CHAPTERS,
   chaptersOfVolume,
   chapterHref,
   SITE_COUNTS,
@@ -135,7 +136,7 @@ const quiz = [
       <div class="masthead-copy">
         <p class="masthead-kicker">
           <span class="kicker-dot" aria-hidden="true"></span>
-          软件测试 · 零基础教材与测试知识库 · 第 0.1 版
+          软件测试 · 零基础教材与测试知识库 · {SITE.version}
           <span class="kicker-ver">最近修订 {SITE.updated}</span>
         </p>
         <h1 class="masthead-title">软件测试<span class="title-mark">入门</span>手册</h1>
@@ -154,9 +155,10 @@ const quiz = [
           <button type="submit">搜索</button>
         </form>
         <div class="masthead-cta">
-          <a class="btn" href="/learn/01-software-and-testing/">从第 1 章开始 →</a>
+          <a class="btn" id="hero-start" href="/learn/01-software-and-testing/">从第 1 章开始 →</a>
           <a class="btn btn-ghost" href="/learn/">查看教材地图</a>
         </div>
+        <p class="hero-learning" id="hero-learning" data-total={PUBLISHED_CHAPTERS.length} hidden></p>
       </div>
       <div class="masthead-art-wrap">
         <MastheadArt />

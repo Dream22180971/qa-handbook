@@ -1,0 +1,536 @@
+---
+title: Python 与 Pytest
+---
+import Callout from '../../components/Callout.astro';
+import Problem from '../../components/Problem.astro';
+import Answer from '../../components/Answer.astro';
+
+<Callout type="conclusion">
+学 Python 不是为了把测试人员变成开发，也不是为了用脚本替代测试方法。**测试方法决定测什么、为什么测；Python 与 Pytest 帮你把重复验证准确、稳定地执行出来。**本章从可读懂的 Python 开始，逐步搭建一组可维护的函数测试，并说明如何将相同思路扩展到接口。
+</Callout>
+
+## 14.1 为什么测试要学 Python
+
+手工测试擅长观察真实用户体验、探索未知问题、判断需求是否合理。自动化擅长重复执行有明确预期、变化频繁且成本较高的检查。两者不是替代关系：如果规则没想清楚，把错误预期自动化，只会更快地重复错误。
+
+Python 常用于测试工作，因为语法相对简洁、生态丰富，可用于调用接口、整理数据、批量检查文件和编写测试脚本。它不要求你一开始就搭建大型框架。先能读懂一段代码、改一个输入、观察断言结果，就已经可以辅助手工测试。
+
+| 工作 | 更适合的方式 | 例子 |
+| --- | --- | --- |
+| 新功能探索、体验判断 | 手工测试 | 找出首次使用流程中让用户困惑的步骤 |
+| 每次发版都要重复的稳定检查 | 自动化 | 验证订单金额计算没有回归 |
+| 一次性、低频且变化大的场景 | 手工或轻量脚本 | 临时核对一批导入数据 |
+| 规则明确、可重复、结果可判定 | 自动化优先评估 | 输入金额和会员等级，检查优惠金额 |
+
+<Callout type="warning">
+不要把「能自动点页面」等同于「值得自动化」。自动化有开发、维护、环境和排错成本。优先挑选高频、关键、稳定且结果可判定的场景；探索性测试和主观体验仍需人的判断。
+</Callout>
+
+## 14.2 安装 Python 与隔离环境
+
+Python 解释器（interpreter）负责运行 `.py` 程序。本文示例适用于 Python 3.12、Pytest 8.x、Requests 2.x；使用 Python 3.12 的终端即可复现。安装后先查看版本：
+
+```bash
+python --version
+```
+
+部分 Windows 环境使用 Python 启动器：
+
+```bash
+py -3.12 --version
+```
+
+**虚拟环境（virtual environment）**是在项目目录中隔离安装包的环境，避免不同项目需要不同版本时互相影响。进入新建项目目录后创建并激活：
+
+```bash
+# Windows PowerShell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+# macOS / Linux
+python3.12 -m venv .venv
+source .venv/bin/activate
+```
+
+激活后，`python` 和 `pip` 指向当前环境。安装依赖并确认：
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install pytest requests
+python -m pytest --version
+```
+
+用 `python -m pip` 可减少 pip 与 Python 指向不同环境的困惑。`.venv` 是本地环境目录，不应提交到 Git；可在项目根目录 `.gitignore` 加入 `.venv/`。
+
+<Callout type="note">
+在公司设备上安装软件前遵循设备与网络管理要求。遇到命令找不到时先检查解释器是否安装、终端是否重启、虚拟环境是否激活；不要用管理员权限或随意修改系统 PATH 来绕过原因。
+</Callout>
+
+## 14.3 Python 基础：读懂测试代码
+
+Python 使用缩进表示代码块，通常每层缩进四个空格。变量名指向值，不需要事先声明类型。常用类型包括整数 `int`、小数 `float`、字符串 `str`、布尔值 `bool`、列表 `list`、字典 `dict` 和空值 `None`。
+
+```python
+user_name = "Lin"
+age = 20
+is_active = True
+balance = 12.5
+nickname = None
+```
+
+字符串可以用单引号或双引号；f-string 能把变量放进字符串。`strip()` 去掉首尾空白，`lower()` 转为小写。字符串不可直接改变，方法会返回处理后的新字符串。
+
+```python
+raw_email = "  QA@EXAMPLE.COM  "
+email = raw_email.strip().lower()
+message = f"准备验证账号：{email}"
+print(message)
+```
+
+列表保存有顺序的多个值，可遍历、按下标读取（从 0 开始），用 `append()` 追加。字典以键和值保存字段，适合表示一条用户或接口 JSON 对象。用 `get()` 读取可选字段，避免键不存在时报 `KeyError`。
+
+```python
+roles = ["reader", "tester"]
+roles.append("reviewer")
+user = {"name": "Lin", "active": True, "roles": roles}
+print(user["name"])
+print(user.get("email"))  # 没有 email 时得到 None
+```
+
+条件语句根据布尔条件分支；循环用于重复处理集合。`for` 通常直接遍历元素，`range(3)` 产生 0、1、2。不要为了「看起来像自动化」而把一个简单判断写成难读的嵌套循环。
+
+```python
+if user["active"]:
+    print("账号可用")
+else:
+    print("账号已停用")
+
+for role in user["roles"]:
+    print(role)
+```
+
+函数用 `def` 定义，可接收参数并用 `return` 返回结果。将业务校验与输入输出分开，可让测试直接验证规则，不必启动浏览器或数据库。
+
+```python
+def total_with_tax(price: float, tax_rate: float = 0.0) -> float:
+    return round(price * (1 + tax_rate), 2)
+
+print(total_with_tax(10, 0.1))  # 11.0
+```
+
+模块（module）是可导入的 Python 文件。`from` 从模块中导入对象。将项目文件作为模块导入时，常见布局如下：
+
+```text
+qa-python/
+├── app/
+│   ├── __init__.py
+│   └── rules.py
+└── tests/
+    └── test_rules.py
+```
+
+`app/rules.py` 中定义 `total_with_tax` 后，测试可写 `from app.rules import total_with_tax`。在项目根目录执行 `python -m pytest`，根目录会作为导入起点之一；`__init__.py` 表示该目录可作为包使用。
+
+## 14.4 异常、文件与 JSON
+
+异常（exception）是程序执行中报告错误的机制。输入不符合函数契约时，可主动抛出 `ValueError`；调用者也可以用 `try/except` 捕获已知错误。不要用宽泛的 `except Exception` 悄悄吞掉失败，否则测试可能显示通过却没有检查到问题。
+
+```python
+def positive_amount(value: float) -> float:
+    if value <= 0:
+        raise ValueError("金额必须大于 0")
+    return value
+
+try:
+    positive_amount(-1)
+except ValueError as error:
+    print(error)
+```
+
+文件读写建议使用 `with`，它会在代码块结束后关闭文件。JSON（JavaScript Object Notation）是一种常见的结构化文本格式；标准库 `json` 可将 JSON 文本解析为字典/列表，也可将 Python 数据序列化为 JSON。
+
+```python
+import json
+from pathlib import Path
+
+payload = {"user_id": 17, "active": True}
+path = Path("sample-user.json")
+path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+loaded = json.loads(path.read_text(encoding="utf-8"))
+assert loaded["user_id"] == 17
+```
+
+测试时可用临时目录、内存数据或受控样例文件。不要把真实用户信息、访问令牌或生产数据写入练习文件和代码仓库。
+
+## 14.5 用 Requests 发送基础请求
+
+Requests 是第三方 HTTP 客户端库，需先安装。`requests.get()` 可发起 GET 请求，响应对象提供状态码、JSON 解析等接口。真实请求必须设置超时：没有超时，连接异常时进程可能长时间等待。下面以 `https://httpbin.org` 的公开测试服务演示，网络不可达时属于环境限制，并非代码规则测试的必要条件。
+
+```python
+import requests
+
+try:
+    response = requests.get(
+        "https://httpbin.org/json",
+        timeout=(3, 5),  # 连接超时 3 秒，读取超时 5 秒
+    )
+    response.raise_for_status()  # 4xx/5xx 时抛出 HTTPError
+    body = response.json()
+except requests.Timeout:
+    print("请求超时")
+except requests.RequestException as error:
+    print(f"请求失败：{error}")
+else:
+    print(body.keys())
+```
+
+`raise_for_status()` 把 HTTP 错误状态转换成异常；网络连接失败、超时、无效响应也可能抛出 `RequestException` 子类。响应 JSON 解析失败则不是 HTTP 状态错误，实际代码应按接口契约处理。测试外部服务会受网络、数据和服务可用性影响，稳定的业务规则测试应优先使用本地函数或替身；不要在单元测试中依赖真实生产接口。
+
+<Callout type="example" title="把 HTTP 响应检查写清楚">
+接口测试可以分别检查状态码、响应结构、关键字段和业务含义。例如 `assert response.status_code == 200` 只说明 HTTP 状态满足预期，不代表订单已创建正确；还需根据授权测试环境与接口契约核对响应体以及必要的后置状态。
+</Callout>
+
+## 14.6 Pytest：发现并运行用例
+
+Pytest 是 Python 测试框架。默认会收集文件名以 `test_*.py` 或 `*_test.py` 结尾的文件，以及函数名以 `test_` 开头的测试函数。测试函数用普通 Python `assert` 表达期望，失败时 Pytest 会展示表达式和相关值。
+
+```text
+tests/
+├── test_user_rules.py
+└── test_order_rules.py
+```
+
+在项目根目录运行全部用例、单个文件或显示更详细输出：
+
+```bash
+python -m pytest
+python -m pytest tests/test_user_rules.py
+python -m pytest -v
+```
+
+最小测试例：
+
+```python
+def add_tax(price: float) -> float:
+    return round(price * 1.1, 2)
+
+
+def test_add_tax_to_ten_dollars():
+    assert add_tax(10) == 11.0
+```
+
+测试名应该说明输入条件与可观察结果，例如 `test_inactive_user_cannot_place_order`。一个测试尽量只表达一个主要行为；失败时能快速看懂是什么规则被破坏。避免测试仅仅重复实现内部细节，或写 `assert result` 这种无法解释含义的断言。
+
+<figure>
+  <div class="figure-scroll">
+    <svg viewBox="0 0 720 206" role="img" aria-label="Pytest 测试执行流程：收集用例、准备夹具、执行与断言、汇总结果" style="font-family: var(--font-sans); color: var(--ink)">
+      <defs><marker id="ch14-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor" /></marker></defs>
+      {[
+        { x: 12, t: '1. 收集', a: 'test_*.py', b: 'test_* 函数' },
+        { x: 194, t: '2. 准备', a: 'fixture 创建', b: '构造输入与依赖' },
+        { x: 376, t: '3. 执行', a: '调用被测代码', b: 'assert 预期结果' },
+        { x: 558, t: '4. 清理与报告', a: '释放临时资源', b: '显示通过 / 失败' },
+      ].map((step, index) => (
+        <g key={step.t}>
+          <rect x={step.x} y="34" width="150" height="92" rx="2" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1.3" />
+          <line x1={step.x} y1="34" x2={step.x + 150} y2="34" stroke="var(--accent)" stroke-width="3" />
+          <text x={step.x + 75} y="61" text-anchor="middle" font-size="13.5" font-weight="700" style="font-family: var(--font-serif)">{step.t}</text>
+          <text x={step.x + 75} y="84" text-anchor="middle" font-size="10.5" fill="var(--muted)">{step.a}</text>
+          <text x={step.x + 75} y="102" text-anchor="middle" font-size="10.5" fill="var(--muted)">{step.b}</text>
+          {index < 3 && <line x1={step.x + 152} y1="80" x2={step.x + 175} y2="80" stroke="var(--seal)" stroke-width="1.3" marker-end="url(#ch14-arrow)" />}
+        </g>
+      ))}
+      <text x="360" y="164" text-anchor="middle" font-size="11" fill="var(--muted)">测试方法提供行为预期，框架负责发现、组织与报告执行结果</text>
+    </svg>
+  </div>
+  <figcaption>图 14-1　Pytest 的执行流程：从发现测试到准备资源、执行断言，再清理并报告</figcaption>
+</figure>
+
+## 14.7 Fixture：准备与清理测试依赖
+
+**Fixture（夹具）**是 Pytest 用于提供测试数据或资源的机制。测试函数把 fixture 名作为参数，Pytest 会按名称注入结果。先看最简单的列表夹具：
+
+```python
+import pytest
+
+@pytest.fixture
+def sample_user():
+    return {"name": "Lin", "active": True}
+
+
+def test_active_user(sample_user):
+    assert sample_user["active"] is True
+```
+
+fixture 默认作用域是函数级，每条测试获得独立准备结果，降低用例互相污染的机会。其他作用域有 `class`、`module`、`session`；共享范围越大，执行可能更快，但状态泄漏与顺序依赖风险越高。选择与资源生命周期匹配的最小作用域。
+
+需要清理文件、数据库连接等资源时，可用 `yield`：yield 前准备，测试结束后继续执行 yield 后的清理代码。Pytest 会安排 teardown，即使测试失败也会执行已注册的清理。
+
+```python
+from pathlib import Path
+import pytest
+
+@pytest.fixture
+def temp_note(tmp_path):
+    note = tmp_path / "note.txt"
+    note.write_text("test", encoding="utf-8")
+    yield note
+    # tmp_path 由 pytest 管理；此处演示需要时可放自定义清理逻辑
+
+
+def test_note_content(temp_note):
+    assert temp_note.read_text(encoding="utf-8") == "test"
+```
+
+`tmp_path` 是 Pytest 内置 fixture，会为测试提供独立临时目录。若要自己管理资源，使用 `yield resource`，在 yield 后关闭连接或删除自己创建的外部资源；不要手工清理 Pytest 已负责管理的 `tmp_path`。
+
+## 14.8 参数化、标记与异常断言
+
+同一规则需要多组输入时，`@pytest.mark.parametrize`（参数化标记）把输入与预期结果列出来，避免复制粘贴测试函数。每行数据都是一次独立用例，失败报告会显示对应参数。
+
+```python
+import pytest
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [(0, False), (1, True), (-1, False)],
+)
+def test_positive_check(value, expected):
+    assert (value > 0) is expected
+```
+
+Pytest 的标记可用于分类或选择测试。例如 `@pytest.mark.smoke` 给冒烟用例加标签；自定义标记需要在 `pytest.ini` 注册，避免未知标记警告：
+
+```ini
+[pytest]
+markers =
+    smoke: 核心冒烟测试
+    integration: 需要多个模块协作的测试
+```
+
+运行 `python -m pytest -m smoke` 选择 smoke 标记的用例。标记只是组织和筛选手段，不会自动改变测试行为；不要用标记掩盖不稳定或失败的测试。
+
+预期会抛异常时用 `pytest.raises`，同时断言异常类型；必要时再检查错误信息。不要用裸 `try/except` 把没有抛出异常的情况也当通过。
+
+```python
+import pytest
+
+with pytest.raises(ValueError, match="金额"):
+    positive_amount(0)
+```
+
+## 14.9 共享配置与简单替身
+
+多个测试模块共享 fixture 时，可把它们放在 `tests/conftest.py`。同一目录及其子目录中的测试可使用其中定义的 fixture，不需要每个文件重复导入 `conftest.py`。
+
+```python
+# tests/conftest.py
+import pytest
+
+@pytest.fixture
+def valid_user_payload():
+    return {"name": "Lin", "email": "lin@example.test", "age": 20}
+```
+
+`monkeypatch` 是 Pytest 内置 fixture，可在测试期间臨时替换属性、环境变量或字典内容，并在测试结束恢复。它适合隔离时间、配置或外部调用边界。以下用法替换一个函数，让测试不访问网络：
+
+```python
+# app/profile.py
+import requests
+
+def fetch_profile(base_url: str, user_id: int) -> dict:
+    response = requests.get(f"{base_url}/users/{user_id}", timeout=(2, 4))
+    response.raise_for_status()
+    return response.json()
+```
+
+```python
+# tests/test_profile.py
+from app import profile
+
+def test_fetch_profile_uses_response_without_network(monkeypatch):
+    class FakeResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"id": 7, "name": "Lin"}
+
+    calls = []
+
+    def fake_get(url, timeout):
+        calls.append((url, timeout))
+        return FakeResponse()
+
+    monkeypatch.setattr(profile.requests, "get", fake_get)
+    result = profile.fetch_profile("https://service.example.test", 7)
+    assert result == {"id": 7, "name": "Lin"}
+    assert calls == [("https://service.example.test/users/7", (2, 4))]
+```
+
+这里的替身只实现被测代码实际使用的方法，避免复杂模拟。若替身变得比真实代码更复杂，应考虑把依赖注入到函数中、改测更小的业务规则，或在适当层级增加少量集成测试。Mock（模拟对象）不能证明真实网络或服务工作正常，它只帮助隔离当前测试的边界。
+
+## 14.10 用户与订单校验：十条参数化用例
+
+下面把用户输入规则与订单金额规则拆成两个纯函数。纯函数（pure function）只根据输入给出结果，不读写网络或全局状态，便于快速重复验证。业务约定是教学示例：邮箱必填且首尾空白允许、年龄须在 18 至 120（含）之间；订单金额须大于 0 且不高于 10000 元。
+
+```python
+# app/rules.py
+def validate_user(name: str, email: str, age: int) -> bool:
+    return bool(name.strip()) and "@" in email.strip() and 18 <= age <= 120
+
+
+def validate_order(amount: float) -> bool:
+    return 0 < amount <= 10_000
+```
+
+设计用例时要把正常、边界、非法输入都覆盖到。以下十条用例分别验证两个函数的判定边界：
+
+| 编号 | 对象 | 输入 | 预期 | 验证意图 |
+| --- | --- | --- | --- | --- |
+| T01 | 用户 | `("Lin", "lin@example.test", 18)` | True | 最小年龄边界 |
+| T02 | 用户 | `("Lin", "lin@example.test", 120)` | True | 最大年龄边界 |
+| T03 | 用户 | `("", "lin@example.test", 30)` | False | 姓名为空 |
+| T04 | 用户 | `("   ", "lin@example.test", 30)` | False | 姓名只有空白 |
+| T05 | 用户 | `("Lin", "not-an-email", 30)` | False | 邮箱缺少 `@` |
+| T06 | 用户 | `("Lin", "lin@example.test", 17)` | False | 年龄低于下界 |
+| T07 | 订单 | `0` | False | 金额不得为零 |
+| T08 | 订单 | `0.01` | True | 正数代表值（示例未限定精度） |
+| T09 | 订单 | `10000` | True | 金额上界 |
+| T10 | 订单 | `10000.01` | False | 超过金额上界 |
+
+本示例函数只要求 `0 < amount <= 10000`，没有规定金额精度，因此 `0.01` 只是正数代表值，不是被函数保证的「最小正数」。如果业务需求限定金额精确到分，应在函数和测试中一起校验小数位，并验证 `0.01` 有效、`0.001` 被拒绝。
+
+对应测试文件 `tests/test_rules.py`：
+
+```python
+import pytest
+from app.rules import validate_order, validate_user
+
+@pytest.mark.parametrize(
+    "name, email, age, expected",
+    [
+        pytest.param("Lin", "lin@example.test", 18, True, id="age-min"),
+        pytest.param("Lin", "lin@example.test", 120, True, id="age-max"),
+        pytest.param("", "lin@example.test", 30, False, id="empty-name"),
+        pytest.param("   ", "lin@example.test", 30, False, id="blank-name"),
+        pytest.param("Lin", "not-an-email", 30, False, id="invalid-email"),
+        pytest.param("Lin", "lin@example.test", 17, False, id="age-below-min"),
+    ],
+)
+def test_validate_user(name, email, age, expected):
+    assert validate_user(name, email, age) is expected
+
+@pytest.mark.parametrize(
+    "amount, expected",
+    [
+        pytest.param(0, False, id="zero"),
+        pytest.param(0.01, True, id="small-positive"),
+        pytest.param(10_000, True, id="maximum"),
+        pytest.param(10_000.01, False, id="above-maximum"),
+    ],
+)
+def test_validate_order(amount, expected):
+    assert validate_order(amount) is expected
+```
+
+在根目录运行 `python -m pytest -v`，应收集并执行 10 个参数化案例。这里的邮箱判断故意简化，只检查包含 `@`，并不等于完整的电子邮件地址标准校验；真实规则要由需求和产品契约决定，测试不能凭自己的猜测把校验范围扩大。
+
+<Callout type="note">
+本例中的十条用例是函数级自动化用例，不是十条完整业务流程。接口测试还需约定测试环境、准备数据、鉴权、清理副作用，并核对响应与必要的状态变化；只有被测服务和数据可控时，才适合稳定纳入回归。
+</Callout>
+
+## 14.11 让测试可维护
+
+测试代码也是代码，需要命名、分层与评审。可采用简单目录：
+
+```text
+project/
+├── app/                 # 被测业务代码
+├── tests/
+│   ├── conftest.py      # 多测试共享 fixture
+│   ├── test_user_rules.py
+│   └── test_order_rules.py
+├── pytest.ini           # Pytest 配置（需要时）
+└── .gitignore
+```
+
+保持一条测试只说明一个主要规则；重复准备逻辑放入 fixture；每个用例构造自己的数据，避免共享可变对象；测试应可独立运行、结果明确、失败信息有帮助。优先测试业务可观察行为，不要把私有函数调用次数等实现细节当成需求，除非它确实是重要契约。
+
+当用例失败，先读断言差异和堆栈，再区分产品缺陷、测试预期写错、依赖环境故障、测试数据污染。失败不等于产品一定有缺陷；同样，把失败测试删除或跳过，也不是修复。将已知问题标记为跳过必须有明确原因、负责人和清理计划。
+
+## 14.12 本章实操：交付十条可重复用例
+
+在一个新目录完成以下任务，交付物为「Pytest 测试文件 + 用例设计表 + 运行结果记录」。可以从本文用户与订单校验例开始，再替换为你正在测试的授权项目中的纯函数或测试接口。
+
+1. 创建 `.venv`，安装 Pytest；记录 Python 与 Pytest 版本。
+2. 创建 `app/rules.py`，实现一条已确认的用户规则和一条订单规则。
+3. 创建 `tests/test_rules.py`，按正常、边界、非法输入列出 10 行设计表，至少覆盖一个边界条件。
+4. 用 `pytest.mark.parametrize` 编写案例，给参数添加易读 `id`。
+5. 执行 `python -m pytest -v`；记录通过/失败数量。若失败，保留真实错误信息并判断是预期、实现还是环境问题。
+6. 调整一个输入使断言失败，观察 Pytest 报告；随后恢复预期代码并再次执行。
+
+示例产出摘要：
+
+```text
+交付：tests/test_rules.py
+规则：姓名非空；年龄 18–120；订单金额大于 0 且不超过 10000
+用例：用户 6 条，订单 4 条，共 10 条参数化案例
+执行：python -m pytest -v
+结果：记录实际执行结果，不预先填写未运行的成功结论
+```
+
+## 本章小结
+
+- Python 能减少重复验证成本，但不替代测试分析、探索和风险判断；适合自动化的场景应稳定、重复且结果可判定。
+- 虚拟环境隔离依赖；基础类型、条件、循环、函数、模块、异常、文件和 JSON 足以读写许多测试脚本。
+- Requests 请求需设连接与读取超时，检查 HTTP 错误并处理网络异常；不要让单元测试依赖真实外部服务。
+- Pytest 按命名规则发现测试，使用 `assert` 表达预期；fixture 管准备与清理，参数化提高边界覆盖效率，标记用于分类筛选。
+- `conftest.py` 可共享 fixture，`monkeypatch` 可隔离外部依赖；替身不代表真实集成已验证。
+- 可维护测试应独立、易读、贴近业务规则，并明确失败属于产品、用例还是环境问题。
+
+## 练习题
+
+<Problem n="14.1">
+你要检查一个函数：会员折扣后的金额不得为负数，且输入价格必须是正数。请给出至少 4 个输入与预期，说明其中哪些是边界，并写出适合参数化的设计。
+</Problem>
+<Answer>
+可设计：价格 `0` 预期拒绝（下界外）；价格 `0.01` 预期接受（正数代表值；若需求限定到分，再验证 `0.01` 为最小单位、`0.001` 应拒绝）；价格 `100` 且折扣率 `0.2`，结果 `80`（正常）；价格 `100` 且折扣率 `1`，结果 `0`（结果下界边界）；折扣率大于 `1` 或小于 `0` 应拒绝（非法参数）。先与需求确认折扣率是否允许恰好为 1，再用 `pytest.mark.parametrize` 列出输入、期望值或预期异常。每行标记场景 id，便于失败时定位。
+</Answer>
+
+<Problem n="14.2">
+下面的测试为什么不可靠？请给出改进方向。
+
+```python
+try:
+    result = create_order(-5)
+except Exception:
+    pass
+assert True
+```
+</Problem>
+<Answer>
+它不论 `create_order(-5)` 是否抛异常都会执行 `assert True`，因此测试永远通过；同时捕获所有异常会把程序错误也吞掉。先根据接口契约确认非法金额应该返回何种结果或抛何种异常。如果应抛 `ValueError`，使用 `with pytest.raises(ValueError): create_order(-5)`；若函数返回错误对象，则明确断言错误码、提示和没有创建订单等可观察结果。
+</Answer>
+
+<Problem n="14.3">
+接口测试调用外部服务时偶尔卡十几分钟。如何改进请求代码？为什么单元测试不应默认访问真实服务？
+</Problem>
+<Answer>
+请求应设置明确的连接与读取超时，例如 `requests.get(url, timeout=(3, 5))`，并区分 `requests.Timeout`、其他 `requests.RequestException` 与响应状态错误。真实服务受网络、限流、数据状态和可用性影响，会导致测试慢且不稳定；单元测试应以 `monkeypatch` 等方式隔离 HTTP 边界，验证本地逻辑。需要验证真实服务契约时，在受控集成环境中单独运行集成测试，并控制数据与清理。
+</Answer>
+
+<Problem n="14.4">
+团队把所有测试数据写在一个全局列表里，某条测试会修改列表，导致另一个测试单独运行通过、整组运行失败。如何处理？
+</Problem>
+<Answer>
+这是共享可变状态导致的顺序依赖。让 fixture 每次返回新的列表或字典，优先使用默认的函数级作用域；或者每条用例显式构造自己的数据。避免修改模块级共享对象。可分别运行单个文件与整组用例来排查，但正确修复应消除状态耦合，而非依赖固定执行顺序。
+</Answer>
+
+## 参考来源
+
+- [Python 3.12 官方教程](https://docs.python.org/3.12/tutorial/index.html)：语法、数据结构、模块、异常、文件与 JSON。
+- [Python `venv` 官方文档](https://docs.python.org/3.12/library/venv.html)：创建虚拟环境。
+- [pytest 官方文档](https://docs.pytest.org/en/stable/)：测试发现、fixture、参数化、标记与 monkeypatch。
+- [Requests 官方文档](https://requests.readthedocs.io/en/latest/)：请求、超时、响应与异常处理。
+- 本章用户、订单及接口均为教学示例；最近修订：2026-12-19

@@ -2,8 +2,8 @@ import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
-const LAST_UPDATED = '2026-12-18T00:00:00.000Z';
-const SITE = 'https://qa.seanwalter.cn';
+const LAST_UPDATED = '2026-12-19T00:00:00.000Z';
+const SITE = 'https://qatest.seanwalter.cn';
 
 export default defineConfig({
   site: SITE,

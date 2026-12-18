@@ -1,0 +1,412 @@
+---
+title: Playwright UI 自动化与 Git/CI
+---
+import Callout from '../../components/Callout.astro';
+import Problem from '../../components/Problem.astro';
+import Answer from '../../components/Answer.astro';
+
+<Callout type="conclusion">
+UI 自动化（User Interface Automation，用户界面自动化）适合重复验证清晰、稳定的关键用户流程，不适合代替所有手工探索。Playwright 让测试通过浏览器真实交互，Git 管理代码变化，CI（Continuous Integration，持续集成）在代码变更时自动运行检查。**可靠流水线的基础不是多写脚本，而是边界清楚、定位稳定、数据可控、失败可诊断。**
+</Callout>
+
+## 15.1 UI 自动化适合测什么
+
+UI 测试从用户能看到和操作的界面验证行为，通常经过浏览器、前端、服务端及数据层，能发现跨层集成问题，但执行较慢、维护成本高。测试金字塔用测试数量与运行成本表达一种取舍：底层单元测试多而快，中层接口/集成测试居中，顶层端到端 UI 测试少而关键。
+
+| 层级 | 典型对象 | 优点 | 局限 |
+| --- | --- | --- | --- |
+| 单元测试 | 函数、组件逻辑 | 快、失败定位较直接 | 看不到真实浏览器和服务交互 |
+| 接口/集成测试 | API、服务协作 | 覆盖业务契约，通常比 UI 快 | 不验证完整页面交互 |
+| UI 端到端测试 | 浏览器中的用户流程 | 接近用户观察路径，能发现跨层问题 | 慢、环境敏感、定位与数据维护成本高 |
+
+适合 UI 自动化的候选：登录、关键下单路径、权限控制等高价值流程；有明确可观察结果；测试数据和环境可重置；流程不会每周大幅改版。新页面探索、视觉主观评价、复杂偶发故障诊断通常仍需要手工或专门工具。先从风险和重复频率判断价值，不要为了追求测试数量把每个按钮都脚本化。
+
+<figure>
+  <div class="figure-scroll">
+    <svg viewBox="0 0 720 192" role="img" aria-label="从代码提交到持续集成测试报告的流水线" style="font-family: var(--font-sans); color: var(--ink)">
+      <defs><marker id="ch15-ci-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor" /></marker></defs>
+      {[
+        { x: 12, t: '开发分支', a: '编写用例', b: '本地运行' },
+        { x: 194, t: '提交 / PR', a: 'Git 记录变化', b: '同伴评审' },
+        { x: 376, t: 'CI 工作流', a: '安装依赖与浏览器', b: '执行 Playwright' },
+        { x: 558, t: '结果与报告', a: '通过或失败状态', b: '受控保存 Trace' },
+      ].map((step, index) => (
+        <g key={step.t}>
+          <rect x={step.x} y="32" width="150" height="90" rx="2" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1.3" />
+          <line x1={step.x} y1="32" x2={step.x + 150} y2="32" stroke="var(--accent)" stroke-width="3" />
+          <text x={step.x + 75} y="58" text-anchor="middle" font-size="13.5" font-weight="700" style="font-family: var(--font-serif)">{step.t}</text>
+          <text x={step.x + 75} y="82" text-anchor="middle" font-size="10.5" fill="var(--muted)">{step.a}</text>
+          <text x={step.x + 75} y="100" text-anchor="middle" font-size="10.5" fill="var(--muted)">{step.b}</text>
+          {index < 3 && <line x1={step.x + 152} y1="77" x2={step.x + 175} y2="77" stroke="var(--seal)" stroke-width="1.3" marker-end="url(#ch15-ci-arrow)" />}
+        </g>
+      ))}
+      <text x="360" y="158" text-anchor="middle" font-size="11" fill="var(--muted)">目标：失败尽早可见、原因可定位，凭据与诊断产物受控</text>
+    </svg>
+  </div>
+  <figcaption>图 15-1　代码提交后的 CI 流程：评审变更、执行浏览器测试，再反馈结果并受控保存诊断资料</figcaption>
+</figure>
+
+## 15.2 安装 Playwright 并运行第一个测试
+
+Playwright Test 是面向 Node.js 的浏览器测试运行器。本文示例使用 Node.js 20 LTS 与 `@playwright/test` 1.x；项目应将实际安装版本锁入 `package-lock.json`，团队统一使用同一版本。新建空目录并安装：
+
+```bash
+npm init -y
+npm install --save-dev @playwright/test
+npx playwright install chromium
+```
+
+安装浏览器后，创建 `playwright.config.ts` 与 `tests/` 目录，测试文件命名为 `*.spec.ts` 或 `*.test.ts`。执行全部测试或单文件：
+
+```bash
+npx playwright test
+npx playwright test tests/login.spec.ts
+npx playwright test --headed
+```
+
+`--headed` 以可见窗口运行，便于初学时观察；CI 通常使用无界面浏览器。测试服务器可以由 Playwright 配置启动，也可以连接已启动的授权测试环境。不要在未授权的真实生产站点运行会提交表单、创建账号或改变数据的自动化。
+
+## 15.3 测试结构与定位器
+
+基本测试由 `test()` 定义，使用 `page` fixture 操作浏览器页面，用 `expect()` 对页面结果断言。优先依据用户可见语义定位：
+
+| 定位方式 | 适合情况 | 示例 |
+| --- | --- | --- |
+| `getByRole` | 按钮、链接、标题等有可访问角色与名称的元素 | `getByRole('button', { name: '登录' })` |
+| `getByLabel` | 表单控件有明确关联标签 | `getByLabel('邮箱')` |
+| `getByPlaceholder` | 页面以 placeholder 提示输入用途 | `getByPlaceholder('请输入邮箱')` |
+| `getByTestId` | 无合适语义，且团队维护稳定测试属性 | `getByTestId('login-error')` |
+| CSS 定位 | 结构定位确有必要且有稳定选择器 | `locator('[data-state="open"]')` |
+
+优先顺序不是绝对规则；应选择最接近用户操作、最能表达意图且稳定的定位方式。不要依赖易变的层级路径、自动生成 class 或页面第几个按钮等脆弱选择器。若使用 `data-testid`，团队应把它作为有意维护的测试契约，而不是随手散落的实现细节。
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('用户用邮箱登录后看到欢迎页', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByLabel('邮箱').fill('qa@example.test');
+  await page.getByLabel('密码').fill('example-password');
+  await page.getByRole('button', { name: '登录' }).click();
+  await expect(page.getByRole('heading', { name: '欢迎回来' })).toBeVisible();
+});
+```
+
+这里假设授权测试应用有 `/login` 页面、标签「邮箱」「密码」、按钮「登录」和成功标题「欢迎回来」。实际项目要依据页面真实语义调整；不要把示例账号密码用于真实账号。
+
+## 15.4 自动等待与断言
+
+Playwright 的定位器操作会在执行操作前自动等待元素满足相应条件；Web-first assertions（面向页面的断言）会在超时时间内重试，直到断言成功或超时。比如 `toBeVisible()` 会等待可见，而普通 JavaScript 布尔表达式只会在当下求值一次。
+
+```ts
+await page.getByRole('button', { name: '保存' }).click();
+await expect(page.getByText('保存成功')).toBeVisible();
+```
+
+不要用固定等待 `page.waitForTimeout(3000)` 代替对页面状态的判断：慢机器上三秒可能不够，快机器上又浪费时间。应等待可观察条件，例如加载提示消失、成功标题出现或 URL 到达目标路径。
+
+```ts
+await expect(page).toHaveURL(/\/dashboard$/);
+await expect(page.getByRole('status')).toHaveText('保存成功');
+```
+
+固定等待仅适用于非常特殊、确有时间因素的场景，并需要清楚说明原因；通常它是脆弱测试的信号。也避免过度使用 `isVisible()` 再自行 if/else 判断，因为那会把可重试断言降成瞬时检查。
+
+<Callout type="warning">
+断言要验证用户价值而不只是动作完成。点击按钮成功不代表登录成功；应断言页面状态、URL 或明确错误提示。对于异步页面，优先使用 `expect(locator).to...` 一类可重试断言，而不是立即读取一次文本就比较。
+</Callout>
+
+## 15.5 Fixture、状态复用与并行
+
+Playwright Test 的 fixture 提供测试上下文。内置 `page` 与 `browser` fixture 由运行器管理；每个测试默认有隔离的 BrowserContext，测试之间不共享浏览器状态。测试应尽量独立，避免依赖前一条测试先登录或先创建数据。
+
+登录本身如果不是当前测试目标，可以使用 `storageState` 复用受控测试账号的登录状态，避免每条用例都重复登录。可先用一个 setup 测试完成登录并保存状态，再让需要认证的项目使用该文件：
+
+```ts
+// playwright.config.ts 中的示意配置
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  use: { baseURL: 'http://127.0.0.1:4173' },
+  projects: [
+    { name: 'setup', testMatch: /auth\.setup\.ts/ },
+    {
+      name: 'chromium',
+      dependencies: ['setup'],
+      use: { storageState: 'playwright/.auth/user.json' },
+    },
+  ],
+});
+```
+
+setup 测试在授权测试环境完成登录，并调用 `await page.context().storageState({ path: 'playwright/.auth/user.json' })` 保存状态。将 `playwright/.auth/` 加到 `.gitignore`；状态文件可能包含可复用的 cookie 或令牌，不能提交或公开。不要在不可信环境中分享它。
+
+并行运行可缩短执行时间，但要求每个测试使用互不冲突的数据。多个 worker 若同时修改同一账号、同一订单或固定邮箱，可能相互干扰。对共享资源需要使用独立测试账号、动态数据、租约/锁，或限制相关测试串行；不要简单地禁用所有并行来掩盖数据设计问题。
+
+## 15.6 失败截图、Trace 与诊断
+
+失败时先回答「失败发生在哪里、预期是什么、实际是什么、是否可复现」。Playwright 可在配置中设置失败截图、视频与 Trace。Trace 能记录页面快照、操作步骤、网络与调试信息，适合定位偶发失败；它也可能包含页面中的敏感数据，因此产物访问要受限并设置合理保留期限。
+
+```ts
+// playwright.config.ts
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  retries: process.env.CI ? 1 : 0,
+  use: {
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+  },
+});
+```
+
+`trace: 'retain-on-failure'` 会为每个失败用例保留 Trace，包括没有进入重试的首次失败；如果使用 `on-first-retry`，则只有进入首次重试时才录制，本地 `retries: 0` 时不会生成 Trace，排查时容易找不到证据。
+
+`retries` 是诊断与暂时缓解手段，不是稳定性修复。重试通过也应保留首次失败信息并追查原因；否则环境偶发、竞争条件或真实产品问题会被隐藏。可用 `npx playwright show-trace path/to/trace.zip` 在本地查看 Trace 文件。
+
+## 15.7 页面对象模型与目录组织
+
+页面对象模型（Page Object Model，POM）把页面的定位器和常用操作封装成有语义的方法，测试文件关注业务场景。POM 适用于多个用例共享稳定页面行为的情况；不要把所有断言都藏进对象中，也不要为单个简单测试堆出庞大抽象层。
+
+```text
+project/
+├── pages/
+│   └── login-page.ts
+├── tests/
+│   ├── auth.setup.ts
+│   └── login.spec.ts
+├── playwright/.auth/       # 本地生成，必须忽略
+├── playwright.config.ts
+├── package.json
+└── .gitignore
+```
+
+```ts
+// pages/login-page.ts
+import { type Locator, type Page } from '@playwright/test';
+
+export class LoginPage {
+  readonly email: Locator;
+  readonly password: Locator;
+  readonly submit: Locator;
+
+  constructor(private readonly page: Page) {
+    this.email = page.getByLabel('邮箱');
+    this.password = page.getByLabel('密码');
+    this.submit = page.getByRole('button', { name: '登录' });
+  }
+
+  async open() {
+    await this.page.goto('/login');
+  }
+
+  async signIn(email: string, password: string) {
+    await this.email.fill(email);
+    await this.password.fill(password);
+    await this.submit.click();
+  }
+}
+```
+
+这个对象封装交互，不决定测试最终预期。调用方仍用 `expect()` 检查欢迎信息或错误提示，使验证目标在测试中清晰可见。
+
+## 15.8 稳定性与 flaky 治理
+
+Flaky test（不稳定测试）是相同代码和条件下，有时通过、有时失败的测试。常见根因及方向：
+
+| 表现 | 常见根因 | 改进方向 |
+| --- | --- | --- |
+| 偶发找不到元素 | 固定 sleep、定位器依赖页面结构 | 使用用户可见定位器与等待式断言 |
+| 订单数据时好时坏 | 测试共享账号或固定数据 | 每条测试创建唯一数据并清理 |
+| 本地过、CI 失败 | 环境配置、字体/浏览器差异、依赖版本漂移 | 固定依赖与浏览器版本，记录环境信息 |
+| 重试后通过 | 竞争条件、请求延迟、服务不稳定 | 检查 Trace、日志、共享状态与等待条件 |
+| 失败无法复现 | 随机数据无记录、测试互相影响 | 记录 seed/数据 id，保证用例独立 |
+
+稳定性不是通过无限增加超时或重试获得。先看第一次失败的 Trace、截图、控制台和服务日志；区分测试脚本错误、被测产品缺陷、环境不稳定和数据冲突。修复根因后，再把真实缺陷场景保留为回归用例。
+
+## 15.9 Git：管理自动化代码变化
+
+Git 是分布式版本控制系统，记录文件的变化历史，并支持多人协作。基本术语：工作区是正在编辑的文件；暂存区是准备纳入下一次提交的变更集合；提交（commit）是带说明的版本记录；分支（branch）是相互隔离的开发线。
+
+```bash
+# 在现有目录初始化仓库，或下载已有远程仓库
+ git init
+ git clone https://github.com/ORG/REPO.git
+
+# 查看状态，把指定文件加入暂存区，再提交
+ git status
+ git add tests/login.spec.ts
+ git commit -m "test: cover successful login"
+
+# 创建并切换到功能分支
+ git switch -c test/login-flow
+
+# 拉取远端更新并整合：merge 保留合并节点（若产生），rebase 重放本地提交
+ git fetch origin
+ git merge origin/main
+ # 或者在团队约定允许时：git rebase origin/main
+```
+
+示例中的 `ORG/REPO` 是占位用的仓库地址，需要换成你有权限访问的真实仓库；命令行开头多余空格不影响 bash 执行，复制时可去掉。`git init` 适合新目录，`git clone` 用于已有远端。`git add` 只把指定变更放入暂存区；提交前用 `git diff --staged` 审查。提交说明应概括改动而非写「update」。
+
+Merge 把另一条分支的历史合并进当前分支；rebase 将当前分支提交移到新基线上，形成较直的历史。不要 rebase 已经共享、他人依赖的公开分支，除非团队明确约定并协调。发生冲突时逐文件判断双方意图，解决后运行相关测试，再继续合并或变基。
+
+`.gitignore` 用于排除不应纳入版本控制的文件，例如依赖、构建产物、登录状态与本地环境变量：
+
+```gitignore
+node_modules/
+playwright-report/
+test-results/
+playwright/.auth/
+.env
+.env.*
+!.env.example
+```
+
+忽略规则不会自动移除已提交文件中的秘密；如果令牌曾提交，应立即撤销/轮换密钥，并按团队安全流程处理历史记录。提 PR（Pull Request，合并请求）时说明变更目的、风险、测试范围与结果，请同伴评审；评审关注断言是否验证需求、选择器是否稳定、数据是否隔离，以及秘密或个人信息是否进入代码或报告。
+
+## 15.10 CI 与 GitHub Actions
+
+CI 在代码提交或 PR 更新时自动执行构建和测试，让团队尽早发现回归。GitHub Actions 通过仓库中的 YAML 工作流定义触发条件、运行环境与步骤。下例假设仓库有 `package-lock.json`，测试不依赖未配置的真实服务，Playwright 浏览器安装由项目依赖版本管理：
+
+```yaml
+# .github/workflows/ci.yml
+name: Playwright tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+```
+
+`npm ci` 根据锁文件安装可复现依赖；`setup-node` 的 npm 缓存利用 lockfile 提高后续安装效率；浏览器安装让 runner 有与 Playwright 版本匹配的 Chromium；上传 artifact 保存报告以便排查。GitHub-hosted runner 每个 job 通常是全新环境，不应假设本地文件或登录状态存在。若测试需要启动本地应用，应在工作流中添加启动服务步骤，或在 Playwright 的 `webServer` 配置中启动，并设置健康检查与可访问端口。
+
+不要为了「让 CI 绿」跳过失败测试。先检查 job 日志和 artifact，确认是代码缺陷、环境差异、数据竞争还是配置缺失，再修复原因。工作流文件本身应由团队评审，第三方 Action 的版本与权限也应纳入供应链安全管理。
+
+## 15.11 密钥管理与授权边界
+
+API token、密码、私钥、cookie 与 storage state 都是秘密。不要硬编码、提交到 Git、写进截图/Trace 或输出到日志。GitHub Actions 应使用 Repository/Environment Secrets，按最小权限授予；工作流通过 `${{ secrets.NAME }}` 注入环境变量，并避免把值打印出来。测试账号权限应限制在专用测试环境。
+
+UI 自动化可能创建、修改或删除数据。仅在你拥有或获得明确授权的测试环境运行；先了解测试账号、数据回滚方式和速率限制。不要对公共网站、他人账户或生产业务运行高频、破坏性脚本。CI 测试若需要凭证，应设置受保护环境、审核分支与必要审批，避免不可信 PR 读取秘密。
+
+## 15.12 本章实操：可重复运行的登录流程
+
+交付一个 Playwright 项目：配置文件、一条登录成功用例、运行说明和一次本地结果记录。以下完整示例假设你有一个明确授权的测试站点，其登录页面含「邮箱」「密码」标签，按钮「登录」，成功后显示标题「欢迎回来」。把 `baseURL` 和账号换成专用测试环境与专用测试数据。
+
+```ts
+// playwright.config.ts
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './tests',
+  fullyParallel: true,
+  retries: process.env.CI ? 1 : 0,
+  reporter: [['list'], ['html', { open: 'never' }]],
+  use: {
+    baseURL: process.env.BASE_URL ?? 'http://127.0.0.1:4173',
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+  },
+});
+```
+
+```ts
+// tests/login.spec.ts
+import { test, expect } from '@playwright/test';
+
+test('有效用户可以登录并看到欢迎页', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByLabel('邮箱').fill(process.env.E2E_EMAIL ?? 'qa@example.test');
+  await page.getByLabel('密码').fill(process.env.E2E_PASSWORD ?? 'local-example-only');
+  await page.getByRole('button', { name: '登录' }).click();
+
+  await expect(page.getByRole('heading', { name: '欢迎回来' })).toBeVisible();
+  await expect(page).toHaveURL(/\/dashboard$/);
+});
+```
+
+不要将真实密码写入文件中的默认值；上述默认值只是不会认证的示例，应在本地用受控环境变量提供测试凭据，并把 `.env` 加入忽略列表。使用 PowerShell 可以在当前终端设置环境变量后执行：
+
+```powershell
+$env:BASE_URL = "https://your-authorized-test.example"
+$env:E2E_EMAIL = "专用测试账号"
+$env:E2E_PASSWORD = "专用测试密码"
+npx playwright test
+```
+
+使用 bash/zsh 时可写 `BASE_URL=... E2E_EMAIL=... E2E_PASSWORD=... npx playwright test`。环境变量在当前 shell 会话中生效；不要把真实值粘贴到公开日志或提交。若应用需启动，补上配置中的 `webServer` 启动命令并确认应用可访问。完成后检查页面断言、退出状态、失败报告；用测试环境的专用账号执行，禁止把示例地址替换成未经授权的生产站点。
+
+## 本章小结
+
+- UI 自动化贴近用户路径但成本高，应与单元、接口/集成测试互补，优先覆盖少量高价值稳定流程。
+- Playwright 用语义定位器与 Web-first `expect` 等待用户可观察状态；固定 sleep 和脆弱 CSS 路径会制造不稳定。
+- Fixture、storageState、并行与 POM 用于管理测试状态、复用认证和组织代码；测试数据必须隔离，认证状态不得提交。
+- Trace、截图与报告帮助定位失败；重试只提供诊断线索，不能代替 flaky 根因修复。
+- Git 通过分支、提交、合并与 PR 评审管理变化；CI 根据锁文件安装依赖、执行测试并保存受控报告。
+- 密钥最小权限、授权环境、可回滚数据是自动化执行前提；永远不要把生产用户或未经授权站点当练习场。
+
+## 练习题
+
+<Problem n="15.1">
+某 UI 测试每次点击提交后都 `waitForTimeout(5000)`，偶尔仍失败。请说明更好的等待方式，并给出两个可观察条件示例。
+</Problem>
+<Answer>
+固定等待不检查页面是否就绪，等待时长不足会失败，过长会浪费时间。改为等待业务状态：例如提交后 `await expect(page.getByRole('status')).toHaveText('保存成功')`；或者 `await expect(page).toHaveURL(/\/orders\/\d+$/)`。如果页面显示加载提示，可等待它消失，但还应断言最终结果，不能只断言 spinner 不见了就认定成功。
+</Answer>
+
+<Problem n="15.2">
+某登录测试使用 `page.locator('div:nth-child(4) > input')` 找邮箱框，页面改版后经常定位错。如何选择更稳定的定位器？
+</Problem>
+<Answer>
+优先使用页面可访问语义，例如 `page.getByLabel('邮箱')`；若控件没有标签，先推动页面补充明确 label 或可访问名称。必要时使用团队约定的稳定 `data-testid`，如 `getByTestId('login-email')`。定位器应表达控件用途，不应依赖容器层级、DOM 顺序或构建产生的 class。改完后检查页面实际可访问名称与对应控件，确保定位没有歧义。
+</Answer>
+
+<Problem n="15.3">
+一个测试在本地单独通过，CI 中偶发失败；重试后通常通过。请列出排查顺序，为什么不能把重试当作最终修复？
+</Problem>
+<Answer>
+先查看首次失败的 Trace、截图、报告与 runner 日志，确认失败步骤和实际页面状态；然后检查 CI 与本地的 Node/Playwright/浏览器版本、环境变量和应用启动；再排查测试数据是否共享、并行冲突、外部服务延迟、固定等待或日期/时区依赖。重试可能暂时绕过竞争条件或环境故障，也可能隐藏真实产品缺陷。保留重试时要记录首次失败并追查根因，不能只看最终绿色结果。
+</Answer>
+
+<Problem n="15.4">
+工程师把 `.env` 和 `playwright/.auth/user.json` 提交到了 Git，随后发现文件里有测试环境口令和登录 cookie。应立即做什么？
+</Problem>
+<Answer>
+把文件从当前工作版本移除并加入 `.gitignore`，但这不等于秘密已从历史中消失。立即撤销或轮换已泄露口令、cookie/token，并检查访问日志；按组织流程评估 Git 历史清理与通知。后续通过受保护的 CI Secrets 注入凭据，认证状态文件只保存在受控本地或受限 artifact 中，并限制权限和保留时间。不要在公开 issue、PR 或聊天中复制秘密值。
+</Answer>
+
+## 参考来源
+
+- [Playwright 官方文档：测试](https://playwright.dev/docs/intro)：安装、测试结构与运行。
+- [Playwright 官方文档：定位器](https://playwright.dev/docs/locators)：role、label、placeholder、test id 等定位方式。
+- [Playwright 官方文档：自动等待与断言](https://playwright.dev/docs/actionability)：操作可用性与断言重试。
+- [Playwright 官方文档：认证状态](https://playwright.dev/docs/auth)：storageState 与状态文件安全。
+- [Playwright 官方文档：Trace Viewer](https://playwright.dev/docs/trace-viewer)：Trace 记录与查看。
+- [Git 官方书籍](https://git-scm.com/book/zh/v2)：分支、提交、合并与协作基础。
+- [GitHub Actions 官方文档](https://docs.github.com/actions)：工作流、缓存、Secrets 与 artifact。
+- 本章站点、账号与业务流程均为教学假设；最近修订：2026-12-19

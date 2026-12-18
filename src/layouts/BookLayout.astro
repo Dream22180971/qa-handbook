@@ -4,6 +4,8 @@ import ChapterCover from '../components/ChapterCover.astro';
 import { SITE, LEVELS } from '../config';
 import { organizationRef } from '../utils/seo';
 import {
+  VOLUMES,
+  PUBLISHED_CHAPTERS,
   chapterHref,
   chaptersOfVolume,
   neighbors,
@@ -55,6 +57,15 @@ const jsonLd = {
 };
 
 const pageTitle = `第${chapter.number}章 ${chapter.title}`;
+const totalPublished = PUBLISHED_CHAPTERS.length;
+const prevVolume = prev ? volumeOf(prev.volume) : null;
+const nextVolume = next ? volumeOf(next.volume) : null;
+const prevLabel = prev && prev.volume !== chapter.volume ? `上一卷 · ${prevVolume?.numeral}` : '上一章';
+const nextLabel = next && next.volume !== chapter.volume ? `下一卷 · ${nextVolume?.numeral}` : '下一章';
+const volumeEntries = VOLUMES.map((item) => {
+  const firstChapter = chaptersOfVolume(item.id).find((c) => c.published);
+  return firstChapter ? { ...item, href: chapterHref(firstChapter) } : null;
+}).filter((item): item is (typeof VOLUMES[number] & { href: string }) => item !== null);
 const feedbackTitle = `[纠错] 第${chapter.number}章 ${chapter.title}`;
 const feedbackBody = `**章节**：第${chapter.number}章 ${chapter.title}\n**链接**：${new URL(chapterHref(chapter), SITE.url).href}\n**最近修订**：${chapter.updated}\n\n**问题描述**：\n\n**参考依据（可选）**：\n\n**建议修改**：\n`;
 const feedbackUrl = `${SITE.newFeedbackIssueUrl}?title=${encodeURIComponent(feedbackTitle)}&body=${encodeURIComponent(feedbackBody)}&labels=documentation`;
@@ -70,6 +81,7 @@ const feedbackUrl = `${SITE.newFeedbackIssueUrl}?title=${encodeURIComponent(feed
             {c.published ? (
               <a
                 href={chapterHref(c)}
+                data-chapter-slug={c.slug}
                 class={c.number === chapter.number ? 'current' : undefined}
                 aria-current={c.number === chapter.number ? 'page' : undefined}
               >
@@ -106,6 +118,14 @@ const feedbackUrl = `${SITE.newFeedbackIssueUrl}?title=${encodeURIComponent(feed
           </div>
           <div><dt>最近修订</dt><dd><time datetime={chapter.updated}>{chapter.updated}</time></dd></div>
         </dl>
+        <div class="chapter-learning" data-learning-chapter data-slug={chapter.slug} data-number={chapter.number} data-title={chapter.title} data-href={chapterHref(chapter)} data-total={totalPublished}>
+          <button type="button" class="learn-done-btn" data-learn-done aria-pressed="false">
+            <span class="learn-done-mark" aria-hidden="true">✓</span>
+            <span data-learn-done-text>标记本章已学完</span>
+          </button>
+          <span class="learn-summary" data-learn-summary>本机进度：已学完 0 / {totalPublished} 章</span>
+          <span class="learn-hint">进度仅保存在当前浏览器</span>
+        </div>
         <div class="chapter-engage" data-chapter-stats data-slug={chapter.slug}>
           <span class="engage-view" title="本机访问次数">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -131,7 +151,7 @@ const feedbackUrl = `${SITE.newFeedbackIssueUrl}?title=${encodeURIComponent(feed
               {volumeChapters.map((c) => (
                 <li>
                   {c.published ? (
-                    <a href={chapterHref(c)} class={c.number === chapter.number ? 'current' : undefined}>
+                    <a href={chapterHref(c)} data-chapter-slug={c.slug} class={c.number === chapter.number ? 'current' : undefined}>
                       <span class="n">{String(c.number).padStart(2, '0')}</span><span>{c.title}</span>
                     </a>
                   ) : (
@@ -166,17 +186,29 @@ const feedbackUrl = `${SITE.newFeedbackIssueUrl}?title=${encodeURIComponent(feed
           <a href={feedbackUrl} target="_blank" rel="noopener">提交 GitHub Issue 纠错 ↗</a>
           <a href="/support/#feedback">其他反馈方式</a>
         </p>
+        <nav class="chapter-volumes" aria-label="切换卷">
+          {volumeEntries.map((item) => (
+            <a
+              href={item.href}
+              class={item.id === chapter.volume ? 'current' : undefined}
+              aria-current={item.id === chapter.volume ? 'true' : undefined}
+            >
+              <small>{item.numeral}</small>
+              <span>{item.name}</span>
+            </a>
+          ))}
+        </nav>
         <nav class="pager" aria-label="章节导航">
           {prev && prev.published ? (
             <a class="pager-prev" href={chapterHref(prev)}>
-              <small>上一章</small>
+              <small>{prevLabel}</small>
               <span>第{prev.number}章 {prev.title}</span>
             </a>
           ) : <span />}
           {next ? (
             next.published ? (
               <a class="pager-next" href={chapterHref(next)}>
-                <small>下一章</small>
+                <small>{nextLabel}</small>
                 <span>第{next.number}章 {next.title}</span>
               </a>
             ) : (
@@ -185,7 +217,12 @@ const feedbackUrl = `${SITE.newFeedbackIssueUrl}?title=${encodeURIComponent(feed
                 <span>第{next.number}章 {next.title}</span>
               </a>
             )
-          ) : <span />}
+          ) : (
+            <a class="pager-next" href="/learn/">
+              <small>全书完成</small>
+              <span>返回教材地图查看全部章节</span>
+            </a>
+          )}
         </nav>
       </footer>
     </article>

@@ -7,6 +7,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v1.0',
+    date: '2026-12-19',
+    title: '19 章教材全部发布，学习进度与 qatest.seanwalter.cn 域名上线',
+    items: [
+      '补齐第 5–19 章正文：测试流程与文档、用例设计、缺陷管理、Web/App 测试、Linux、SQL、接口与抓包、Python/Pytest、Playwright/CI、性能、安全、AI 辅助测试、简历面试与作品集',
+      '全书 19 章全部可阅读，每章含图示、实操、练习题与参考答案、参考来源',
+      '新增本机学习进度：章节页可标记已学完，首页提供继续学习入口，教材地图显示学习进度与已学完标记',
+      '第 1 章加入 Knight Capital 与 Mars Climate Orbiter 开篇真实案例',
+      '站点域名切换为 https://qatest.seanwalter.cn，同步 canonical、sitemap、OG 与 llms 文本',
+    ],
+  },
+  {
     version: 'v0.1',
     date: '2026-12-18',
     title: '第 1–4 章、工具箱、资料库与术语表上线',
@@ -33,8 +45,7 @@ export const CHANGELOG: ChangelogEntry[] = [
 ];
 
 export const ROADMAP = [
-  { period: '已上线', label: '第 1–4 章，工具与资料配套' },
-  { period: '接下来', label: '第 5–9 章：测试流程、用例设计、缺陷管理与功能测试' },
-  { period: '随后', label: '第 10–15 章：Linux、SQL、接口测试、Python、Playwright 与 CI' },
-  { period: '之后', label: '第 16–19 章：性能、安全、AI 辅助测试与求职' },
+  { period: '已上线', label: '19 章完整教材、工具箱、资料库、术语表与学习进度' },
+  { period: '接下来', label: '章节持续修订、真实案例与练习扩充' },
+  { period: '持续', label: '按反馈修订内容，复核标准与工具更新' },
 ];

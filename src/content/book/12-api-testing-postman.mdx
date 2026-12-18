@@ -1,0 +1,344 @@
+---
+title: 接口测试与 Postman
+---
+import Callout from '../../components/Callout.astro';
+import Problem from '../../components/Problem.astro';
+import Answer from '../../components/Answer.astro';
+
+<Callout type="conclusion">
+接口测试不只是在工具里点「Send」看有没有返回。它要验证请求是否按约定到达服务、响应是否符合协议与业务规则、数据副作用是否正确，以及重复请求或失败重试时系统是否安全。学完本章，你能把需求拆成可执行的接口检查，并在 Postman 中组织成可重复运行的 10 请求订单集合。
+</Callout>
+
+## 12.1 接口与接口测试
+
+**接口（API，Application Programming Interface）**是软件组件之间约定交互的入口。Web 系统常通过 HTTP 接口交换数据：客户端发起请求，服务端处理后返回响应。浏览器、手机 App、另一个后端服务都可以是客户端；接口也不等于页面上的一个按钮，一个页面动作可能触发多个接口。
+
+**接口测试（API testing）**以请求与响应为主要观察对象，验证接口契约、业务规则、权限和数据变化。它通常比完整 UI 流程更快，能更直接地定位服务行为；但它不能替代浏览器端的交互、布局和端到端体验验证。
+
+测试时先找到可核对的接口契约：路径、方法、参数、字段类型、必填条件、认证方式、成功/失败格式、状态变化以及环境限制。来源可以是 OpenAPI 文档、产品规则、开发说明或已确认的请求样例。若文档和实现冲突，记录差异并与团队确认，不要默默把某一边当成正确标准。
+
+<Callout type="definition" title="接口契约（API contract）">
+接口契约是调用方与服务方对请求、响应和行为的约定，例如 `POST /api/orders` 接收商品和地址，成功时返回订单编号，缺少地址时返回约定的错误。测试用例应明确依据哪条契约判定通过。
+</Callout>
+
+## 12.2 HTTP 请求与响应
+
+HTTP（Hypertext Transfer Protocol，超文本传输协议）定义客户端与服务器如何交换请求、响应。一次调用至少包含请求方法、URL、请求头、可选请求体；服务端返回状态码、响应头和可选响应体。
+
+<figure>
+  <div class="figure-scroll">
+    <svg viewBox="0 0 720 192" role="img" aria-label="Postman接口测试从环境配置到校验响应和数据的链路图" style="font-family: var(--font-sans); color: var(--ink)">
+      <defs><marker id="ch12-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor" /></marker></defs>
+      <g fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1.2">
+        <rect x="12" y="42" width="126" height="70" rx="2"/><rect x="198" y="42" width="126" height="70" rx="2"/>
+        <rect x="384" y="42" width="126" height="70" rx="2"/><rect x="570" y="42" width="138" height="70" rx="2"/>
+      </g>
+      <g font-size="13" text-anchor="middle" font-weight="700">
+        <text x="75" y="68">Environment</text><text x="261" y="68">请求</text><text x="447" y="68">服务端响应</text><text x="639" y="68">断言与核对</text>
+      </g>
+      <g font-size="10.5" text-anchor="middle" fill="var(--muted)">
+        <text x="75" y="88">URL · token · 测试数据</text><text x="261" y="88">方法 · Headers · Body</text>
+        <text x="447" y="88">HTTP · 业务码 · JSON</text><text x="639" y="88">字段 · 数据副作用 · 风险</text>
+      </g>
+      <g stroke="var(--seal)" stroke-width="1.4" marker-end="url(#ch12-arrow)">
+        <line x1="140" y1="77" x2="190" y2="77"/><line x1="326" y1="77" x2="376" y2="77"/><line x1="512" y1="77" x2="562" y2="77"/>
+      </g>
+      <text x="360" y="150" text-anchor="middle" font-size="11" fill="var(--muted)">集合与 Runner 负责按顺序、按数据重复执行；测试环境提供隔离的数据与权限</text>
+    </svg>
+  </div>
+  <figcaption>图 12-1　接口测试链路：配置环境、构造请求、观察响应，再验证业务结果</figcaption>
+</figure>
+
+### 12.2.1 常见 HTTP 方法与状态码
+
+| 方法 | 常见用途 | 订单示例 | 测试注意点 |
+| --- | --- | --- | --- |
+| `GET` | 读取资源 | 查询订单详情 | 通常不应改变业务状态；检查查询条件和权限 |
+| `POST` | 创建资源或执行动作 | 创建订单、提交支付 | 重复调用可能产生重复副作用，要按契约验证 |
+| `PUT` | 整体替换资源 | 更新完整收货信息 | 留意未提供字段是否会被清空 |
+| `PATCH` | 局部修改资源 | 更新订单备注 | 验证只改目标字段，其他字段保持不变 |
+| `DELETE` | 删除或撤销资源 | 取消草稿订单 | 实际语义依业务契约，常用软删除或状态迁移 |
+
+方法名只提供约定，不足以单独决定业务结果。比如取消订单可能设计为 `POST /orders/{id}/cancel`，也可能是 `PATCH`；测试依据是服务契约，而非个人偏好。
+
+状态码描述 HTTP 层处理结果，不能独自代表业务成功：
+
+| 状态码 | 常见含义 | 测试观察 |
+| --- | --- | --- |
+| `200 OK` | 请求成功 | 核对响应字段与业务结果 |
+| `201 Created` | 创建成功 | 核对资源标识、创建状态；有些服务会返回 `Location` |
+| `204 No Content` | 成功且无响应正文 | 不要强行解析 JSON |
+| `400 Bad Request` | 请求格式或参数不符合要求 | 核对错误结构、字段定位信息与副作用 |
+| `401 Unauthorized` | 缺少或无效认证凭证 | 检查登录态，不能把它当作普通业务失败 |
+| `403 Forbidden` | 已识别调用方但不允许操作 | 验证权限边界与资源归属 |
+| `404 Not Found` | 资源不存在或不可见 | 依契约区分无此资源和隐藏资源 |
+| `409 Conflict` | 状态冲突或重复冲突 | 检查重复提交、库存、版本冲突等规则 |
+| `429 Too Many Requests` | 请求频率受限 | 按约定核对限流提示与重试策略 |
+| `500` / `503` | 服务端错误或暂不可用 | 保存响应与关联标识，调查是否产生部分副作用 |
+
+HTTP 状态和应用自定义的**业务码**是两层信息。例如 HTTP `200` 中可能返回 `code: "ORDER_LIMIT"` 表示业务拒绝；也可能系统错误时仍返回 `200`。不要仅断言状态码，须依接口约定同时核对业务码、消息和数据状态。
+
+### 12.2.2 REST 与 JSON
+
+**REST（Representational State Transfer）**是一种常见 Web API 设计风格，倾向于用资源路径表达对象、用 HTTP 方法表达操作，例如 `GET /api/orders/ord-123` 查询订单、`POST /api/orders` 创建订单。实际系统可能并非严格 REST；测试时关注清晰且稳定的契约，不因命名风格不同就判为缺陷。
+
+**JSON（JavaScript Object Notation）**是常见的数据交换格式。对象以键值对组织，数组用方括号，字符串必须加双引号；数字、布尔值、`null` 与字符串是不同类型。
+
+```json
+{
+  "items": [
+    { "sku": "BOOK-01", "quantity": 2 }
+  ],
+  "addressId": "addr-test-01",
+  "remark": null
+}
+```
+
+接口中的 `quantity: 2` 和 `quantity: "2"` 类型不同；`remark: null`、字段缺失与 `remark: ""` 也可能有不同业务含义。测试应覆盖契约允许的类型和可空性，不能只看界面显示相似。
+
+## 12.3 请求四要素
+
+一次可复现的 HTTP 请求至少要记录下面四部分：
+
+1. **方法与 URL**：例如 `POST {{baseUrl}}/api/orders`。路径参数标识资源，查询参数常用于筛选、分页或排序；不同参数组合要按契约覆盖。
+2. **Headers（请求头）**：描述内容格式、认证和调用上下文。JSON 请求常设置 `Content-Type: application/json`；认证头的名字和值以系统约定为准，常见形式为 `Authorization: Bearer <token>`。
+3. **Body（请求体）**：通常用于创建或更新资源。校验必填字段、字段类型、长度、范围、枚举和字段间依赖；GET 请求通常不带请求体，若系统另有约定应据文档确认。
+4. **认证信息与前置状态**：Cookie、Token 或 API Key，以及账号角色、资源状态、库存等前置条件。不要把凭证硬编码到共享集合或公开仓库。
+
+### 12.3.1 鉴权基础
+
+**认证（authentication）**回答「你是谁」；**授权（authorization）**回答「你能做什么」。接口测试要覆盖认证缺失、无效和不同权限，但仅在自有或明确授权的测试环境进行。
+
+- **Cookie / Session**：登录后浏览器保存 Cookie；服务端常用 Session（会话）记录登录状态。测试要关注 Cookie 是否按约定发送、过期或退出后是否失效，以及不同账号之间是否串用。Cookie 的 `Secure`、`HttpOnly`、`SameSite` 等属性由服务配置和浏览器策略决定。
+- **Token / JWT**：客户端携带令牌调用接口。JWT（JSON Web Token）常包含经过签名保护的声明；它不是加密保险箱，载荷可能被读取，不能放入密码、密钥等机密。验证令牌过期、缺失、格式无效以及角色权限；不要自行伪造或篡改真实环境令牌。
+- **API Key**：由调用方持有的应用凭证，常通过专用 Header 传递。它用于识别或授权调用，泄露后可能被滥用，应使用测试专用凭证并限制权限，不要贴到截图、日志或共享集合中。
+
+测试认证应验证「未认证拒绝、有效认证按角色访问、无权限操作被拒绝、退出或过期凭证失效」。不要仅验证登录成功，也不要在无授权目标上尝试猜测凭证或绕过访问控制。
+
+<Callout type="warning">
+Postman 的环境变量并不自动保证秘密安全：共享、导出、复制、截图都可能暴露 Token 或 API Key。使用专门的测试账号和最低必要权限；共享集合前删除个人数据与凭证，泄露后按团队流程撤销或轮换。
+</Callout>
+
+## 12.4 用等价类和边界设计参数组合
+
+第 6 章介绍的**等价类（equivalence partitioning）**与**边界值分析（boundary value analysis）**同样适用于 API。等价类把预期行为相同的输入归为一组，每组选代表值；边界分析重点检查允许范围的端点及相邻值。先根据契约划分，再取值，避免机械地排列所有参数。
+
+例如创建订单的数量要求 `1–99`：有效等价类可取 `1、2、50、99` 中少量代表；无效类可取 `0`、负数、`100`、字符串、缺失、`null`。若规则仅是正整数，边界重点为 `0、1`，并补小数、空值、超大数。`1` 和 `99` 是有效边界；`0` 和 `100` 是范围外相邻值。
+
+| 参数 | 合法类与代表值 | 无效类与代表值 | 需要确认的点 |
+| --- | --- | --- | --- |
+| `quantity` | 整数 1–99：1、50、99 | 缺失、0、-1、1.5、100、`"2"` | 字符串数字是否自动转换？ |
+| `addressId` | 当前用户有效地址 ID | 缺失、空字符串、不存在、他人地址 | 他人资源返回 403 还是 404？ |
+| `remark` | 可选文本，长度范围内 | 超长、错误类型、非法字符 | 空值与 `null` 是否等价？ |
+| `sku` | 在售且有库存的商品 | 不存在、下架、库存不足 | 失败时是否创建订单记录？ |
+
+每个请求体中多个字段会产生组合。优先覆盖会改变业务分支的组合，例如「有效商品 + 有库存」「有效商品 + 无库存」「商品无效 + 缺少地址」。正交组合等方法可减少用例数量，但不应跳过高风险依赖关系：`quantity=0` 与 `sku` 不存在同时出现时，服务可能只返回首个校验错误；是否要求固定错误优先级要由契约决定。
+
+<Callout type="example" title="12.1 订单金额的边界组合">
+假设订单满 100 元可用优惠券，且计算口径是商品小计。至少检查 `99.99` 不可用、`100.00` 可用、`100.01` 可用；再分别核对优惠券已过期、用户无权使用、商品不参与活动等条件。测试金额使用明确的小数表示，结果核对以业务规定的货币精度和舍入规则为准。
+</Callout>
+
+## 12.5 响应断言：从协议到数据
+
+**断言（assertion）**是将实际结果与明确预期进行比较的检查。一个实用的验证层次是：
+
+1. **HTTP 层**：状态码、响应时间阈值（有明确要求时）、必要的响应头和内容类型。
+2. **业务层**：业务码、错误码、成功标记以及错误提示是否符合契约。
+3. **字段层**：关键字段存在、值正确、类型正确、数组数量或格式合理；不要只断言响应非空。
+4. **副作用层**：订单、库存、金额、日志或状态是否正确改变，失败时是否未产生不应有的改变。
+
+Postman 的 **Tests** 脚本在收到响应后执行。`pm.test` 定义一个可报告的检查，`pm.expect` 用 Chai 风格语法表达预期。以下假设接口响应为 `{ "code": "OK", "data": { "id": "...", "status": "CREATED" } }`：
+
+```javascript
+pm.test('返回 201 Created', () => {
+  pm.response.to.have.status(201);
+});
+
+pm.test('响应为 JSON 且包含订单标识', () => {
+  pm.response.to.be.json;
+  const body = pm.response.json();
+  pm.expect(body.code).to.eql('OK');
+  pm.expect(body.data).to.be.an('object');
+  pm.expect(body.data.id).to.be.a('string').and.not.empty;
+  pm.expect(body.data.status).to.eql('CREATED');
+  pm.environment.set('orderId', body.data.id);
+});
+```
+
+断言应该准确反映需求，不要为了让测试「变绿」把预期放宽成 `body` 存在或响应码在任意 `2xx`。若接口约定返回 `200` 而非 `201`，使用实际契约。验证错误时也要确认失败没有副作用，例如库存不减少、订单不新增。若有只读且授权的数据库访问，可按第 11 章方法查询订单及库存；不要把数据库校验误写成 API 响应必然能证明的事情。
+
+<Callout type="note">
+响应字段的存在、数据库记录存在和业务状态正确是不同断言。`id` 返回了，不等于订单已正确落库；一条记录存在，也不等于库存只扣了一次。按风险挑选独立证据，并注意异步任务可能存在短暂延迟。
+</Callout>
+
+## 12.6 幂等、重试与并发
+
+**幂等性（idempotency）**指同一操作重复执行多次，最终效果与执行一次相同。HTTP `GET` 按语义应是安全的读取，`PUT`、`DELETE`通常设计为幂等；但具体实现仍要验证。`POST` 常用于创建，通常不天然幂等：网络超时后用户重试，可能生成两个订单。
+
+有些系统用**幂等键（Idempotency-Key）**识别同一业务操作。客户端为同一次提交生成唯一键；重试时复用该键，服务应按契约返回原结果或可解释的冲突，而不是重复扣款或创建资源。键的有效期、作用范围、并发请求如何处理均属于契约。不要把不同业务操作误用成同一个键。
+
+测试方案可按顺序验证：提交一次成功；同一键、相同请求体再提交；同一键、不同请求体再提交；并发发送相同键；首次请求超时后使用相同键重试。检查订单数量、扣款或库存副作用只发生一次。若环境无支付沙箱，不要触发真实扣款；使用团队提供的模拟支付服务。
+
+<Callout type="warning">
+不要通过对生产订单接口反复点击来「测并发」。并发验证必须使用获准的测试环境、隔离账号和可清理数据，事先约定速率与数据回收方式。幂等键不是绕过限流或安全控制的工具。
+</Callout>
+
+## 12.7 Mock 与测试环境数据
+
+**Mock（模拟对象/模拟服务）**用受控响应代替真实依赖，常用于模拟支付成功、库存不足、下游超时等难以稳定复现的情况。Mock 能验证调用方如何处理这些响应，却不能证明真实下游服务集成正确。关键路径仍需在授权的集成环境补充真实联调。
+
+Postman 可通过 Mock Server 基于示例响应模拟接口；也可让开发环境连接专门的沙箱服务。需记录 Mock 场景、响应状态和数据来源，避免把 Mock 成功误报为真实服务通过。数据方面应采用测试专用账号、明确前置条件和可清理的唯一数据标识；避免使用真实个人信息或生产凭证。每轮执行前检查库存、订单状态和账号权限，确保用例可重复且相互隔离。
+
+## 12.8 用 Postman 组织可重复执行的集合
+
+Postman **Collection（集合）**用于组织一组请求及共享脚本、说明和认证配置；**Environment（环境）**用于切换 Base URL、测试账号、Token 等环境值；变量让请求体和脚本复用同一数据。常见变量有环境变量、集合变量和局部变量：优先把易变环境配置放入 Environment，把跨请求产生的订单号等放入集合或环境变量；避免在 URL、脚本中散落硬编码值。
+
+先创建环境 `QA-Sandbox`，设置：
+
+| 变量 | 示例值 | 用途 |
+| --- | --- | --- |
+| `baseUrl` | `https://qa-api.example.test` | 授权测试环境根地址，替换成团队提供的地址 |
+| `token` | （本地设置为秘密） | 测试账号凭证 |
+| `skuId` | `SKU-TEST-01` | 沙箱商品标识 |
+| `addressId` | `ADDR-TEST-01` | 当前测试账号地址 |
+| `runId` | 每轮开始时生成 | 标记本轮测试数据，便于清理与排查 |
+| `orderId` | 第 4 项写入环境变量 | 后续查询、取消订单使用 |
+| `idempotencyKey` | 每轮开始时生成 | 同一次提交及其重试复用 |
+
+`.example.test` 是示例域名，不是可访问的目标；将请求发往系统所有者明确提供的授权测试环境。环境变量值只应包含必要数据。Postman 可把敏感值标记为秘密，但导出、运行器日志与共享仍需审查。
+
+在 Collection 中设置共同认证（若全部请求采用同一方式），单独请求可继承；请求的 Headers 中按服务契约发送，例如 `Authorization: Bearer {{token}}`。检查最终请求预览，确认 URL、变量解析和请求体正确。不要把 Bearer Token 贴进教程、问题单或仓库。
+
+### 12.8.1 订单集合：规划 10 个请求
+
+下面的路径和响应字段是教学示例，须替换成实际环境契约。请求按依赖顺序运行；若某个请求用于验证失败路径，后续步骤需有独立测试数据或在 Runner 中调整顺序。
+
+| 顺序 | 请求名 | 方法与路径 | 主要验证 / 数据 |
+| --- | --- | --- | --- |
+| 1 | 查询当前用户 | `GET /api/me` | 有效 Token 返回当前测试账号，不泄露其他账号资料 |
+| 2 | 查询商品 | `GET /api/products/{{skuId}}` | 商品存在、可售，价格与库存字段类型正确 |
+| 3 | 查询收货地址 | `GET /api/addresses/{{addressId}}` | 地址归属当前账号；仅测试数据 |
+| 4 | 创建订单（有效） | `POST /api/orders` | 成功状态、业务码、订单 ID 和初始状态；保存 `orderId` |
+| 5 | 查询订单详情 | `GET /api/orders/{{orderId}}` | 创建结果可读，商品、数量和金额匹配 |
+| 6 | 创建订单（缺少地址） | `POST /api/orders` | 参数错误；无订单新增、无库存扣减 |
+| 7 | 创建订单（数量边界） | `POST /api/orders` | `quantity: 0` 或契约规定的边界被拒绝 |
+| 8 | 使用同幂等键重试创建 | `POST /api/orders` | 与第 4 项复用同一键；检查不重复建单 |
+| 9 | 取消测试订单 | `POST /api/orders/{{orderId}}/cancel` | 状态迁移符合规则，库存恢复规则正确 |
+| 10 | 再次查询订单 | `GET /api/orders/{{orderId}}` | 确认最终状态、金额与可见性 |
+
+建议第 4 项的请求体为：
+
+```json
+{
+  "items": [{ "skuId": "{{skuId}}", "quantity": 1 }],
+  "addressId": "{{addressId}}",
+  "remark": "qa-run-{{runId}}"
+}
+```
+
+`runId` 和 `idempotencyKey` 统一存放在**环境变量**中，避免与环境变量表里的同名项冲突（Postman 中同名环境变量优先级高于集合变量，残留旧集合变量会让 `{{orderId}}` 解析到错误的值）。在每轮开始时——即第 1 项「查询当前用户」的 Pre-request Script——重新生成 `runId` 与幂等键并清空上一轮的 `orderId`：
+
+```javascript
+// 第 1 项「查询当前用户」的 Pre-request Script
+pm.environment.set('runId', pm.variables.replaceIn('{{$guid}}'));
+pm.environment.set('idempotencyKey', pm.variables.replaceIn('{{$guid}}'));
+pm.environment.unset('orderId');
+```
+
+整轮运行中不要重复生成幂等键：第 4、8 项必须共用同一个键；只有开始新一轮下单时才生成新键。若手动只重跑第 4 项，应保留当前键用于重试；若要新建一笔订单，先运行第 1 项，或用 Runner 从第 1 项开始完整跑一轮。
+
+在第 4、8 项的 Headers 配置 `Idempotency-Key: {{idempotencyKey}}`，两项共享同一键与相同请求体。真实 Header 名称以接口文档为准。发送前脚本也可设置时间戳或生成独立测试数据，但不要用随机值破坏预期边界，也不要自动创建不可清理的海量数据。
+
+第 4 项 Tests 示例：
+
+```javascript
+pm.test('创建订单返回 201', () => {
+  pm.response.to.have.status(201);
+});
+
+pm.test('业务成功且订单状态正确', () => {
+  const body = pm.response.json();
+  pm.expect(body.code).to.eql('OK');
+  pm.expect(body.data.id).to.be.a('string').and.not.empty;
+  pm.expect(body.data.status).to.eql('CREATED');
+  pm.environment.set('orderId', body.data.id);
+});
+```
+
+第 6 项可以检查错误业务码及没有产生副作用（如需确认数据库状态，使用获准的只读 SQL 核对）：
+
+```javascript
+pm.test('缺少地址被拒绝且错误可识别', () => {
+  pm.expect(pm.response.code).to.be.oneOf([400, 422]);
+  const body = pm.response.json();
+  pm.expect(body.code).to.eql('ADDRESS_REQUIRED');
+});
+```
+
+如果实际契约只接受一个状态码，应断言该码而非列表。第 8 项测试最终订单号与第 4 项相同、订单数量未增加；仅比较响应字段不足以证明没有重复副作用，必要时在隔离数据中查询记录。Postman 脚本只检查接口可观测结果，不能绕过真实的数据库、库存或支付核验。
+
+### 12.8.2 Runner、数据驱动与 Newman
+
+Collection Runner（集合运行器）可以按集合顺序重复运行请求，并查看每个请求的 Tests 结果。运行前确认当前选中的 Environment、起始与结束请求、请求间变量依赖和数据清理方法。先手动单步运行一轮，再用小批量验证顺序；失败时看请求/响应详情和脚本报错，不要只看汇总的通过率。
+
+数据文件可为每轮提供不同输入，例如 CSV 中的 `quantity`、`caseName`，或 JSON 数组中的测试行。数据驱动适合重复同一请求结构验证多组等价类；每行应有明确预期，非法输入不能都默认期待成功。批量运行会创建或修改数据，应先估算数量并在沙箱确认不会调用真实支付、短信或邮件服务。
+
+**Newman**是 Postman Collection 的命令行运行器，可将集合接入 CI（持续集成）流水线。团队通常把集合、非敏感配置和运行命令纳入版本控制；凭证通过 CI 的秘密变量提供，报告保留测试结果但避免输出秘密。流水线还应能控制环境、网络访问、数据初始化和清理。集合成功只说明这些接口断言在当前环境通过，不等同于完整回归或生产质量保证。
+
+## 12.9 本章实操：完成 10 个请求的订单集合
+
+在团队授权的沙箱环境创建一个 Collection，例如 `订单 API - QA`，配套 `QA-Sandbox` Environment。按表格建立 10 个请求，按接口契约替换示例 URL、字段名、状态码和业务码；准备一组专用测试账号、商品与地址。为关键请求加入 Tests，为订单创建与查询配置变量，并记录失败请求的预期副作用。
+
+**交付物**应包含集合、环境变量名清单（不包含秘密值）、每个请求的用途与前置条件、断言结果，以及至少一轮 Runner 执行摘要。分享前导出并审查集合：移除 Token、个人地址、Cookie、真实订单号和生产 URL。建议产出摘要如下：
+
+| 项目 | 示例产出 |
+| --- | --- |
+| Collection | `订单 API - QA`，含 10 个有序请求 |
+| Environment | `QA-Sandbox`，含 `baseUrl`、`token`、`skuId`、`addressId` |
+| 断言 | 10 个请求均有对应结果检查；错误请求确认没有不应有的副作用 |
+| 执行记录 | Runner 日期、环境名称、通过/失败数、失败请求与原因 |
+| 安全审查 | 导出文件中无真实凭证与个人信息；确认所有 URL 均为授权沙箱 |
+
+完成标准不是「十个请求都绿了」，而是每个请求都有明确目的、可控数据、可判定预期，失败路径也验证状态与副作用。
+
+## 本章小结
+
+- API 是组件间的交互约定；接口测试验证协议、业务规则、权限和数据副作用。
+- HTTP 请求由方法与 URL、Headers、Body、认证与前置状态共同决定；HTTP 状态码不等于业务码。
+- REST 常以资源组织路径，JSON 的类型、缺失、空值和 `null` 可能有不同含义。
+- 等价类和边界值可直接用于接口参数；组合测试优先覆盖关键依赖与高风险分支。
+- 断言应从 HTTP 状态深入到业务码、字段类型、数据库与副作用；超时、重试、并发要考虑幂等性。
+- Postman 用 Collection 组织请求、Environment 管理环境、变量传递数据，Tests 验证结果，Runner 批量执行；Newman 可用于 CI。
+- Mock 适合控制依赖响应，但不能替代真实集成验证；测试账号、数据与凭证必须隔离并脱敏。
+
+**关键词**：接口测试 · HTTP · REST · JSON · 鉴权 · 等价类 · 边界值 · 断言 · 幂等性 · Postman
+
+## 练习题
+
+<Problem n="12.1">一个创建订单接口返回 HTTP 200，正文为 `{ "code": "STOCK_NOT_ENOUGH", "message": "库存不足" }`。同事看到 200 就报告「创建成功」。指出这种判断的问题，并写出至少 3 项应核对的预期。</Problem>
+<Answer>
+HTTP 200 说明 HTTP 层请求得到了成功响应，不自动表示业务创建成功。应依据接口契约检查业务码是否为库存不足、响应结构与错误信息是否符合约定、是否没有新增订单，以及库存是否没有被错误扣减。若接口规定库存不足应返回 409，则还要记录状态码与契约不符。检查副作用时用隔离测试数据，必要时通过授权的只读数据库查询确认。
+</Answer>
+
+<Problem n="12.2">某接口要求 `quantity` 是 1 至 20 的整数。请使用等价类与边界值，给出至少 6 个代表输入，并说明预期分类。</Problem>
+<Answer>
+合法类为 1–20 的整数，可选 `1`、`10`、`20`；无效类可选缺失、`0`、`21`、`-1`、`1.5`、字符串 `"2"`、`null`。其中 `1` 与 `20` 是合法边界，`0` 与 `21` 是范围外相邻值。每个输入的状态码和错误码要按契约判定；若契约允许字符串数字转换，则 `"2"` 应按该规则判断，而不是预先假定失败。
+</Answer>
+
+<Problem n="12.3">创建订单请求超时，客户端不知道服务端是否已完成处理。说明为何直接重新发送可能有风险，并设计一个幂等性验证方案。</Problem>
+<Answer>
+请求可能已经在服务端成功处理，只是响应未到达；重新发送非幂等的创建操作可能生成第二笔订单或重复扣减库存。若系统支持幂等键，在隔离沙箱首次请求时记录唯一键，模拟响应超时后用相同请求体和相同键重试，核对服务返回同一业务结果、订单只创建一次、库存只变化一次；再用同一键配不同请求体验证冲突处理，并以并发相同键检查竞态。新业务操作使用新键；不要在生产环境或真实支付上试验。
+</Answer>
+
+<Problem n="12.4">你要把一个使用个人 Token 的 Postman 集合交给同事，并在 CI 中运行。列出交付前的安全与可重复性检查。</Problem>
+<Answer>
+删除导出文件、示例、截图和日志中的个人 Token、Cookie、个人地址、真实订单标识及生产 URL；通过环境变量或 CI 秘密存储提供测试凭证，不提交凭证值。使用最低权限的专用测试账号和授权沙箱。检查集合依赖的 Environment 变量是否有说明、请求顺序及变量传递是否明确、数据每轮是否隔离、测试失败是否能给出原因、运行后是否需要清理数据。先用小批量运行验证，不触发真实支付、短信或邮件，CI 报告也不得回显秘密。
+</Answer>
+
+## 参考来源
+
+- Postman Learning Center： [Write scripts to test API response data](https://learning.postman.com/docs/tests-and-scripts/write-scripts/test-scripts/)、[Organize requests in collections](https://learning.postman.com/docs/collections/collections-overview/)、[Use environments](https://learning.postman.com/docs/sending-requests/variables/managing-environments/)、[Collection Runner](https://learning.postman.com/docs/collections/running-collections/intro-to-collection-runner/)。
+- Newman 官方仓库与命令行说明：[postmanlabs/newman](https://github.com/postmanlabs/newman)。
+- IETF RFC 9110，HTTP Semantics：[rfc-editor.org/rfc/rfc9110](https://www.rfc-editor.org/rfc/rfc9110)。
+- IETF RFC 8259，The JavaScript Object Notation (JSON) Data Interchange Format：[rfc-editor.org/rfc/rfc8259](https://www.rfc-editor.org/rfc/rfc8259)。
+- 本章接口、路径、字段与响应均为教学示例；最近修订：2026-12-19。

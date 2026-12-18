@@ -9056,6 +9056,385 @@ h4 {
 }
 
 /* ============================================================
+   Volume switching & cross-volume navigation
+   ============================================================ */
+
+.volume-switch {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 1.1rem 0 1.7rem;
+}
+
+.volume-switch-link {
+  display: flex;
+  align-items: center;
+  gap: 0.62rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    border-color var(--dur-fast, 180ms) var(--ease-out, ease),
+    background-color var(--dur-fast, 180ms) var(--ease-out, ease),
+    transform var(--dur-fast, 180ms) var(--ease-out, ease);
+}
+
+.volume-switch-link:hover {
+  border-color: var(--line-strong);
+  background: var(--paper-2);
+  transform: translateY(-1px);
+}
+
+.volume-switch-link[aria-current="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.volume-switch-index {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 0.5rem;
+  background: var(--paper-2);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.volume-switch-link[aria-current="true"] .volume-switch-index {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.volume-switch-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.volume-switch-text strong {
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.volume-switch-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.73rem;
+  color: var(--muted);
+}
+
+.map-volume {
+  scroll-margin-top: 5.8rem;
+}
+
+.volume-pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding-top: 0.95rem;
+  border-top: 1px solid var(--line);
+}
+
+.volume-pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  padding: 0.72rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.45;
+  transition:
+    border-color var(--dur-fast, 180ms) var(--ease-out, ease),
+    transform var(--dur-fast, 180ms) var(--ease-out, ease),
+    background-color var(--dur-fast, 180ms) var(--ease-out, ease);
+}
+
+.volume-pager-link:hover {
+  border-color: var(--accent);
+  background: var(--paper-2);
+  transform: translateY(-1px);
+}
+
+.volume-pager-link small {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.volume-pager-link.next {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.chapter-volumes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin: 0 0 0.95rem;
+}
+
+.chapter-volumes a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  padding: 0.55rem 0.68rem;
+  border: 1px solid var(--line);
+  border-radius: 0.72rem;
+  background: var(--surface);
+  color: var(--ink-2);
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.4;
+  transition:
+    border-color var(--dur-fast, 180ms) var(--ease-out, ease),
+    color var(--dur-fast, 180ms) var(--ease-out, ease),
+    background-color var(--dur-fast, 180ms) var(--ease-out, ease);
+}
+
+.chapter-volumes a:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.chapter-volumes a small {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.chapter-volumes a.current {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.chapter-volumes a.current small {
+  color: var(--accent-2);
+}
+
+@media (max-width: 880px) {
+  .volume-switch {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .volume-pager {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .volume-pager-link.next {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .chapter-volumes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ============================================================
+   Local learning progress
+   ============================================================ */
+
+.chapter-learning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.9rem;
+  margin-top: 0.75rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: var(--paper-2);
+  font-size: 0.79rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.learn-done-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.28rem 0.65rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast, 180ms) var(--ease-out, ease),
+    background-color var(--dur-fast, 180ms) var(--ease-out, ease),
+    color var(--dur-fast, 180ms) var(--ease-out, ease);
+}
+
+.learn-done-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.learn-done-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.learn-done-btn.is-done {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.learn-done-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.02rem;
+  height: 1.02rem;
+  border: 1.5px solid currentColor;
+  border-radius: 0.3rem;
+  font-size: 0.68rem;
+  line-height: 1;
+  opacity: 0.45;
+}
+
+.learn-done-btn.is-done .learn-done-mark {
+  opacity: 1;
+}
+
+.learn-summary {
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.learn-hint,
+.learn-progress-note {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.side-chapters a.is-done .n {
+  font-size: 0;
+}
+
+.side-chapters a.is-done .n::before {
+  content: "✓";
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.side-chapters a.current.is-done .n::before {
+  color: var(--vol-ink);
+}
+
+.learn-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 1rem;
+  margin: 0 0 1.6rem;
+  padding: 0.85rem 1.05rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+.learn-progress-head {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  font-size: 0.86rem;
+  color: var(--ink-2);
+}
+
+.learn-progress-head span {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.learn-progress-track {
+  flex: 1 1 8rem;
+  min-width: 6rem;
+  height: 0.48rem;
+  border-radius: 999px;
+  background: var(--paper-3);
+  overflow: hidden;
+}
+
+.learn-progress-track i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width var(--dur-base, 230ms) var(--ease-out, ease);
+}
+
+.learn-progress-reset {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.learn-progress-reset:hover {
+  border-color: var(--line-strong);
+  color: var(--ink-2);
+}
+
+.badge-done {
+  background: var(--accent-soft);
+  color: var(--accent-2);
+  border-color: transparent;
+}
+
+.map-chapters .map-chapter.is-done {
+  border-color: var(--accent);
+}
+
+.map-chapter.is-done .chapter-cover {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.hero-learning {
+  margin: 0.65rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ============================================================
    Collapsible volume cards
    ============================================================ */
 

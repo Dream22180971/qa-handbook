@@ -92,7 +92,7 @@ import Answer from '../../components/Answer.astro';
 
 ## 部署
 
-`astro.config.mjs` 中的 `site` 为 `https://qa.seanwalter.cn`（`src/config.ts` 同步配置）。构建产物为纯静态目录 `dist/`，可部署到 Vercel、Cloudflare Pages 或任意静态托管。若更换域名，需同时更新这两处配置后重新构建。
+`astro.config.mjs` 中的 `site` 为 `https://qatest.seanwalter.cn`（`src/config.ts` 同步配置）。构建产物为纯静态目录 `dist/`，可部署到 Vercel、Cloudflare Pages 或任意静态托管。若更换域名，需同时更新这两处配置后重新构建。
 
 ## 线上部署
 
@@ -100,4 +100,4 @@ import Answer from '../../components/Answer.astro';
 
 - 线上地址：`https://qa-handbook-site.seanwalter.workers.dev`
 - 重新部署：`npm run build && npx wrangler deploy`（使用仓库根目录的 `wrangler.jsonc`，项目名 `qa-handbook-site`）
-- 自定义域名 `qa.seanwalter.cn` 需在域名 DNS 处完成解析后绑定；当前默认 canonical 与站点配置为 `https://qa.seanwalter.cn`。
+- 自定义域名 `qatest.seanwalter.cn` 需在域名 DNS 处完成解析后绑定；当前默认 canonical 与站点配置为 `https://qatest.seanwalter.cn`。

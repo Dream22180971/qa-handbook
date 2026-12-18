@@ -114,6 +114,142 @@
     });
   }
 
+  /* ---------- 学习进度（保存在当前浏览器） ---------- */
+  interface LearningLast {
+    slug: string;
+    number: number;
+    title: string;
+    href: string;
+    at: number;
+  }
+  interface LearningProgress {
+    completed: string[];
+    lastVisited: LearningLast | null;
+  }
+  const LEARNING_KEY = 'qa-learning-progress';
+  const emptyProgress = (): LearningProgress => ({ completed: [], lastVisited: null });
+  const readLearning = (): LearningProgress => {
+    try {
+      const raw = window.localStorage.getItem(LEARNING_KEY);
+      if (!raw) return emptyProgress();
+      const parsed = JSON.parse(raw) as Partial<LearningProgress>;
+      const completed = Array.isArray(parsed.completed)
+        ? Array.from(new Set(parsed.completed.filter((item): item is string => typeof item === 'string')))
+        : [];
+      const last = parsed.lastVisited;
+      const lastVisited: LearningLast | null =
+        last && typeof last.slug === 'string' && typeof last.href === 'string' && last.href.startsWith('/learn/')
+          ? {
+              slug: last.slug,
+              number: Number(last.number) || 0,
+              title: String(last.title || ''),
+              href: last.href,
+              at: Number(last.at) || 0,
+            }
+          : null;
+      return { completed, lastVisited };
+    } catch {
+      return emptyProgress();
+    }
+  };
+  const writeLearning = (progress: LearningProgress) => {
+    try {
+      window.localStorage.setItem(LEARNING_KEY, JSON.stringify(progress));
+    } catch {
+      // 私密模式/禁用存储时忽略
+    }
+  };
+  const learningState = readLearning();
+
+  const learningChapter = document.querySelector<HTMLElement>('[data-learning-chapter]');
+  if (learningChapter) {
+    const slug = learningChapter.dataset.slug || '';
+    const number = Number(learningChapter.dataset.number || 0);
+    const title = learningChapter.dataset.title || '';
+    const href = learningChapter.dataset.href || '';
+    const total = Number(learningChapter.dataset.total || 0);
+    if (slug && href) {
+      learningState.lastVisited = { slug, number, title, href, at: Date.now() };
+      writeLearning(learningState);
+    }
+    const doneBtn = learningChapter.querySelector<HTMLButtonElement>('[data-learn-done]');
+    const doneText = learningChapter.querySelector<HTMLElement>('[data-learn-done-text]');
+    const summary = learningChapter.querySelector<HTMLElement>('[data-learn-summary]');
+    const renderChapterProgress = () => {
+      const isDone = !!slug && learningState.completed.includes(slug);
+      if (doneBtn) {
+        doneBtn.classList.toggle('is-done', isDone);
+        doneBtn.setAttribute('aria-pressed', String(isDone));
+        doneBtn.title = isDone ? '取消已学完标记' : '标记为已学完';
+      }
+      if (doneText) doneText.textContent = isDone ? '已学完，点击可取消' : '标记本章已学完';
+      if (summary) summary.textContent = `本机进度：已学完 ${learningState.completed.length} / ${total} 章`;
+      document.querySelectorAll<HTMLAnchorElement>('.side-chapters a[data-chapter-slug]').forEach((link) => {
+        link.classList.toggle('is-done', learningState.completed.includes(link.dataset.chapterSlug || ''));
+      });
+    };
+    renderChapterProgress();
+    doneBtn?.addEventListener('click', () => {
+      if (!slug) return;
+      if (learningState.completed.includes(slug)) {
+        learningState.completed = learningState.completed.filter((item) => item !== slug);
+      } else {
+        learningState.completed = [...learningState.completed, slug];
+      }
+      writeLearning(learningState);
+      renderChapterProgress();
+    });
+  }
+
+  const learnOverview = document.querySelector<HTMLElement>('[data-learn-overview]');
+  if (learnOverview) {
+    const total = Number(learnOverview.dataset.total || 0);
+    const text = learnOverview.querySelector<HTMLElement>('[data-learn-progress-text]');
+    const fill = learnOverview.querySelector<HTMLElement>('[data-learn-progress-fill]');
+    const reset = learnOverview.querySelector<HTMLButtonElement>('[data-learn-reset]');
+    const renderOverview = (progress: LearningProgress) => {
+      const count = progress.completed.length;
+      if (text) text.textContent = `已学完 ${count} / ${total} 章`;
+      if (fill) fill.style.width = `${total > 0 ? Math.min(100, Math.round((count / total) * 100)) : 0}%`;
+      if (reset) reset.hidden = count === 0;
+      document.querySelectorAll<HTMLElement>('.map-chapter[data-slug]').forEach((card) => {
+        const done = progress.completed.includes(card.dataset.slug || '');
+        card.classList.toggle('is-done', done);
+        card.querySelectorAll<HTMLElement>('[data-progress-done]').forEach((badge) => {
+          badge.hidden = !done;
+        });
+      });
+    };
+    renderOverview(learningState);
+    reset?.addEventListener('click', () => {
+      if (!window.confirm('清除当前浏览器中记录的学习进度？')) return;
+      const cleared: LearningProgress = { completed: [], lastVisited: null };
+      writeLearning(cleared);
+      renderOverview(cleared);
+    });
+  }
+
+  const heroStart = document.getElementById('hero-start') as HTMLAnchorElement | null;
+  const heroLearning = document.getElementById('hero-learning');
+  if (heroStart || heroLearning) {
+    const last = learningState.lastVisited;
+    const count = learningState.completed.length;
+    if (heroStart && last) {
+      heroStart.href = last.href;
+      heroStart.textContent = `继续学习：第 ${last.number} 章 →`;
+      heroStart.title = last.title;
+    }
+    if (heroLearning) {
+      const total = Number(heroLearning.dataset.total || 0);
+      if (last || count > 0) {
+        const parts = [`已学完 ${count} / ${total} 章`];
+        if (last) parts.push(`上次读到第 ${last.number} 章《${last.title}》`);
+        heroLearning.textContent = `本机学习进度：${parts.join(' · ')}`;
+        heroLearning.hidden = false;
+      }
+    }
+  }
+
   /* ---------- 滚动渐显 ---------- */
   if (!prefersReduced && 'IntersectionObserver' in window) {
     const targets = Array.from(

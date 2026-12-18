@@ -1,0 +1,576 @@
+---
+title: 数据库与 SQL 验证
+---
+import Callout from '../../components/Callout.astro';
+import Problem from '../../components/Problem.astro';
+import Answer from '../../components/Answer.astro';
+
+<Callout type="conclusion">
+页面提示「下单成功」只是用户侧结果，测试还要确认**订单是否真正写入、关键字段是否正确、状态流转是否符合规则、库存是否按预期变化**。SQL（Structured Query Language，结构化查询语言）让测试人员直接向数据库提问。先练习只读查询，再在隔离环境和授权范围内验证修改；涉及事务与数据清理时，安全边界比写出一条语句更重要。
+</Callout>
+
+## 11.1 数据库里存的是什么
+
+数据库（Database）是有组织地保存和管理数据的软件系统。关系型数据库（Relational Database）把数据放在由行和列组成的表中，表之间可通过键关联。测试人员不必管理数据库服务器，但应能看懂业务对象如何落表，使用查询验证功能结果。
+
+| 概念 | 含义 | 订单示例 |
+| --- | --- | --- |
+| 表（table） | 按结构组织的一类数据集合 | `orders` 保存订单，`order_items` 保存订单商品明细 |
+| 行 / 记录（row） | 表中的一条数据 | `order_id=9001` 的订单 |
+| 列 / 字段（column） | 一类属性及其数据类型 | `status` 状态、`created_at` 创建时间 |
+| 主键（primary key） | 在表中唯一标识一行的字段或字段组合 | `orders.id` 唯一标识订单 |
+| 外键（foreign key） | 引用另一表键值、维护关联关系的约束 | `order_items.order_id` 引用 `orders.id` |
+| 索引（index） | 帮助数据库更快定位数据的结构 | `orders.user_id` 上的索引可加速按用户查单 |
+| 约束（constraint） | 数据必须满足的规则 | `NOT NULL`、`UNIQUE`、外键约束 |
+
+主键保证记录身份，通常不允许重复或为空；外键表达关联并可限制悬空引用。索引是查询辅助结构，可能提升查找速度，但会占空间并增加写入维护成本。测试时关注数据约束与业务规则是否一致；不应仅凭「有索引」断定查询一定快。
+
+下面的关系示意图使用本章演练的表。一个用户可以有多笔订单，一笔订单可以包含多条明细；每条明细指向一个商品。订单状态变更和库存扣减是相互关联但不同表中的事实，验证时应分别查询。
+
+<figure>
+  <div class="figure-scroll">
+    <svg viewBox="0 0 720 282" role="img" aria-label="users、orders、order_items、products 表之间的键关系以及订单状态流转" style="font-family: var(--font-sans); color: var(--ink)">
+      <defs>
+        <marker id="ch11-db-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="currentColor" />
+        </marker>
+      </defs>
+      <g fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1.2">
+        <rect x="18" y="32" width="142" height="82" rx="2" />
+        <rect x="202" y="32" width="164" height="112" rx="2" />
+        <rect x="408" y="32" width="176" height="112" rx="2" />
+        <rect x="610" y="32" width="100" height="82" rx="2" />
+      </g>
+      <g font-size="12" font-weight="700" style="font-family: var(--font-serif)">
+        <text x="89" y="54" text-anchor="middle">users</text>
+        <text x="284" y="54" text-anchor="middle">orders</text>
+        <text x="496" y="54" text-anchor="middle">order_items</text>
+        <text x="660" y="54" text-anchor="middle">products</text>
+      </g>
+      <g font-size="10" fill="var(--muted)">
+        <text x="30" y="76">PK id</text><text x="30" y="96">email</text>
+        <text x="214" y="76">PK id</text><text x="214" y="96">FK user_id</text><text x="214" y="116">status · total_amount</text>
+        <text x="420" y="76">PK id</text><text x="420" y="96">FK order_id · product_id</text><text x="420" y="116">quantity · unit_price</text>
+        <text x="620" y="76">PK id</text><text x="620" y="96">stock_quantity</text>
+      </g>
+      <g stroke="var(--seal)" stroke-width="1.4" fill="none" marker-end="url(#ch11-db-arrow)">
+        <line x1="162" y1="82" x2="196" y2="82" />
+        <line x1="368" y1="88" x2="402" y2="88" />
+        <line x1="588" y1="88" x2="604" y2="88" />
+      </g>
+      <g font-size="9.5" fill="var(--muted)">
+        <text x="179" y="73" text-anchor="middle">user_id</text>
+        <text x="385" y="78" text-anchor="middle">order_id</text>
+        <text x="596" y="75" text-anchor="middle">product_id</text>
+      </g>
+      <rect x="202" y="188" width="164" height="52" rx="2" fill="var(--paper-2)" stroke="var(--accent)" stroke-width="1.4" />
+      <text x="284" y="208" text-anchor="middle" font-size="11" font-weight="700">订单状态（orders.status）</text>
+      <text x="284" y="226" text-anchor="middle" font-size="10" fill="var(--muted)">待支付 → 已支付；取消依规则</text>
+      <path d="M284 148 L284 182" stroke="var(--accent)" stroke-width="1.3" fill="none" marker-end="url(#ch11-db-arrow)" />
+      <rect x="408" y="188" width="176" height="52" rx="2" fill="var(--paper-2)" stroke="var(--accent)" stroke-width="1.4" />
+      <text x="496" y="208" text-anchor="middle" font-size="11" font-weight="700">库存（products.stock_quantity）</text>
+      <text x="496" y="226" text-anchor="middle" font-size="10" fill="var(--muted)">下单扣减；取消是否回补依业务规则</text>
+      <path d="M496 148 L496 182" stroke="var(--accent)" stroke-width="1.3" fill="none" marker-end="url(#ch11-db-arrow)" />
+      <text x="360" y="270" text-anchor="middle" font-size="10" fill="var(--muted)">外键关联解释记录如何相连；业务状态和库存结果仍需各自核验</text>
+    </svg>
+  </div>
+  <figcaption>图 11-1　订单相关表及状态、库存验证关系：由主键和外键追踪同一笔业务记录</figcaption>
+</figure>
+
+## 11.2 安全边界：查询优先，修改需授权
+
+数据库操作风险并不相同。读取数据通常不会改业务状态，但可能泄露隐私；插入、更新和删除会改变数据，甚至影响其他测试人员或共享环境。
+
+| 操作类别 | 常见语句 | 风险与建议 |
+| --- | --- | --- |
+| 只读查询 | `SELECT` | 尽量限定主键、用户和时间范围；不要批量导出敏感数据 |
+| 写入 | `INSERT` | 可能触发业务副作用、唯一约束或下游任务；在隔离数据集验证 |
+| 更新 | `UPDATE` | 条件遗漏会影响多行；修改前先用同一 `WHERE` 执行 `SELECT` |
+| 删除 | `DELETE` | 可能破坏共享测试数据或关联数据；优先使用团队提供的清理流程 |
+| 结构变更 | `CREATE`、`ALTER`、`DROP` | 影响表结构和其他人；初学者不得在共享库自行操作 |
+
+建议使用团队提供的**只读账号**查询测试数据；生产库访问应遵守组织审批和最小权限策略。不要将账号密码写入 SQL 文件、截图或命令历史。连接错误时不要把口令粘贴到聊天，也不要为了方便改用管理员账号。
+
+<Callout type="warning">
+`UPDATE` 或 `DELETE` 若漏掉 `WHERE`，可能修改或删除整张表的数据。修改前先确认当前连接的库、环境、目标主键和影响行数；先用只读 `SELECT` 验证条件。只在明确隔离、获准的测试环境中执行写操作，生产环境不得用本章语句试验。
+</Callout>
+
+## 11.3 SELECT：读取、筛选与排序
+
+`SELECT` 读取数据，`FROM` 指定表，`WHERE` 过滤行。查询只列需要的字段比 `SELECT *` 更清晰，也减少不必要的数据暴露。比较运算符包括 `=`、`<>`（不等于）、`>`、`>=`、`<`、`<=`；不同数据库细节可能略有差异。
+
+```sql
+-- 只读取一个测试订单需要核对的字段
+SELECT id, user_id, status, total_amount, created_at
+FROM orders
+WHERE id = 9001;
+```
+
+`ORDER BY` 排序，省略方向时常见数据库（PostgreSQL、MySQL、SQLite 等）默认按升序排列；建议始终明确写 `ASC`（升序）或 `DESC`（降序）。`NULL` 值排在前面还是后面、文本如何排序可能因数据库和排序规则不同。`LIMIT` 限制返回行数；部分数据库使用不同的分页语法。
+
+```sql
+-- 查询某个测试用户最近创建的 10 笔订单
+SELECT id, status, total_amount, created_at
+FROM orders
+WHERE user_id = 501
+ORDER BY created_at DESC, id DESC
+LIMIT 10;
+```
+
+按多个字段排序时，后续字段用于前一字段相同的情况。时间查询最好使用半开区间：`>= 起始时刻 AND < 下一边界`，避免把一天最后一秒、微秒精度或时区换算遗漏。
+
+```sql
+-- 以数据库保存的时间及时区规则为准
+SELECT id, status, created_at
+FROM orders
+WHERE created_at >= '2026-12-19 00:00:00'
+  AND created_at <  '2026-12-20 00:00:00'
+ORDER BY created_at ASC;
+```
+
+### 11.3.1 NULL、默认值与筛选陷阱
+
+`NULL` 表示未知、缺失或不适用，不等于数字 `0`、空字符串 `''` 或字符串 `'NULL'`。与 `NULL` 比较不能写 `= NULL`，应使用 `IS NULL` 或 `IS NOT NULL`。例如：
+
+```sql
+SELECT id, paid_at
+FROM orders
+WHERE paid_at IS NULL;
+```
+
+`COALESCE(value, fallback)` 可在查询结果中把 `NULL` 显示为替代值，但这只改变查询呈现，不会写回数据库。字段默认值通常在插入时省略字段或使用 `DEFAULT` 时生效；显式插入 `NULL` 是否使用默认值取决于数据库和约束，不能想当然。
+
+```sql
+-- 找出尚未支付的订单，不把 NULL 当成空字符串
+SELECT id, status, paid_at
+FROM orders
+WHERE paid_at IS NULL;
+```
+
+## 11.4 聚合与分组
+
+聚合函数把多行汇总为一个统计结果：`COUNT` 计数，`SUM` 求和，`AVG` 求平均，`MIN` / `MAX` 求最小/最大。`GROUP BY` 按字段分组；`HAVING` 筛选分组后的结果，`WHERE` 则在分组之前筛选明细行。
+
+```sql
+-- 统计每种状态的订单数量和订单金额合计
+SELECT status,
+       COUNT(*) AS order_count,
+       SUM(total_amount) AS amount_sum
+FROM orders
+WHERE created_at >= '2026-12-19 00:00:00'
+  AND created_at <  '2026-12-20 00:00:00'
+GROUP BY status
+HAVING COUNT(*) >= 1
+ORDER BY order_count DESC;
+```
+
+`COUNT(*)` 统计行数；`COUNT(column)` 通常不计该列为 `NULL` 的行。`SUM`、`AVG` 等函数面对 `NULL` 时一般忽略空值，但具体表达式行为应核对目标数据库。测试报表应说清楚统计口径，例如「统计所有状态的订单」还是「只统计已支付订单」，并检查筛选条件是否一致。
+
+## 11.5 JOIN 与子查询
+
+`JOIN` 根据关联条件把不同表的列组合起来。`INNER JOIN` 只返回两侧均匹配的记录；`LEFT JOIN` 保留左表所有记录，右表未匹配时右侧字段为 `NULL`。关联条件应使用主键/外键或确认过的业务键，避免多对多关系意外重复计数。
+
+```sql
+-- 查询订单及其所属测试用户的邮箱
+SELECT o.id AS order_id, o.status, o.total_amount, u.email
+FROM orders AS o
+INNER JOIN users AS u ON u.id = o.user_id
+WHERE o.id = 9001;
+```
+
+使用 `LEFT JOIN` 找出没有订单明细的订单（异常数据排查示例）：
+
+```sql
+SELECT o.id, o.status
+FROM orders AS o
+LEFT JOIN order_items AS i ON i.order_id = o.id
+WHERE i.id IS NULL;
+```
+
+如果对 `LEFT JOIN` 的右表条件写在 `WHERE` 中，有时会把未匹配行过滤掉，效果接近 `INNER JOIN`。例如要保留所有订单、只关联某个商品的明细，可把商品条件放在 `ON` 子句中；是否如此取决于查询目标。
+
+子查询（subquery）是在另一查询内部执行的查询。它可以用于集合筛选、计算或是否存在关联行。下面以 `IN` 找出有已支付订单的用户：
+
+```sql
+SELECT id, email
+FROM users
+WHERE id IN (
+  SELECT user_id
+  FROM orders
+  WHERE status = 'PAID'
+);
+```
+
+使用 `EXISTS` 表达「至少存在一条关联记录」也很常见；具体性能要结合数据库执行计划，不要仅凭语法判断快慢。
+
+```sql
+SELECT u.id, u.email
+FROM users AS u
+WHERE EXISTS (
+  SELECT 1
+  FROM orders AS o
+  WHERE o.user_id = u.id
+    AND o.status = 'PAID'
+);
+```
+
+## 11.6 写入、更新、删除与事务
+
+以下 `INSERT`、`UPDATE`、`DELETE` 只是解释语法的示例。执行写操作前必须确认使用的是隔离的测试库和获准账号。尤其不要把示例主键或连接信息直接套用到真实项目。
+
+```sql
+-- 明确列出字段，避免表结构增加字段后依赖隐式列顺序
+INSERT INTO orders (id, user_id, status, total_amount, created_at)
+VALUES (9001, 501, 'PENDING', 49.90, CURRENT_TIMESTAMP);
+
+-- 用唯一主键限定范围；执行前先 SELECT 确认目标行
+UPDATE orders
+SET status = 'PAID'
+WHERE id = 9001;
+
+-- 删除测试数据前先核对关联关系和影响行数
+DELETE FROM orders
+WHERE id = 9001;
+```
+
+`UPDATE` / `DELETE` 的 `WHERE` 条件要尽量精确。若条件为空会作用于全表；即使有 `WHERE`，也要考虑关联表、审计记录、触发器或异步任务等副作用。数据清理优先使用项目提供的测试数据工厂、清理接口或专用脚本，并保留必要的追踪记录。
+
+事务（transaction）把多条数据库操作组成一个工作单元。`BEGIN` 开始事务；`COMMIT` 确认提交；`ROLLBACK` 撤销当前事务内尚未提交的更改。事务是否可回滚、自动提交设置、DDL 是否隐式提交等行为依数据库而异；不要假设所有操作都能撤销。
+
+```sql
+-- 在隔离的测试连接中演示可回滚的数据变更
+BEGIN;
+UPDATE products
+SET stock_quantity = stock_quantity - 1
+WHERE id = 101 AND stock_quantity >= 1;
+SELECT id, stock_quantity
+FROM products
+WHERE id = 101;
+ROLLBACK;
+-- 回滚后再次 SELECT，确认该事务内的库存修改未保留
+```
+
+上例 `UPDATE` 影响 0 行可能表示商品不存在或库存不足，测试需检查影响行数并区分条件。某些数据库/客户端采用自动提交或需要特定语法启动事务；提交后再执行 `ROLLBACK` 无法恢复已提交的数据。
+
+<Callout type="warning">
+事务不是通用「撤销按钮」。提交的更改通常无法通过 `ROLLBACK` 撤销；数据库客户端断开时事务处理也因系统配置而异。先在测试库验证事务行为，必要时用一次性数据和经过评审的清理步骤，不要把生产数据当练习素材。
+</Callout>
+
+### 11.6.1 幂等性与测试数据清理
+
+幂等（idempotent）是指对同一操作重复执行，最终效果与执行一次相同。接口重试、SQL 种子数据脚本和清理任务都要考虑幂等性：重复运行是否新增重复记录、覆盖别人的测试数据、或删除错误对象？
+
+- 为每轮测试使用独立且可识别的测试账号、订单号或批次标记；避免用共享的固定记录做破坏性测试。
+- 插入前可只读检查测试键是否已存在；需要重跑时按团队规定进行清理或使用隔离的唯一标识。
+- 清理时以唯一标识和环境为边界，先执行对应 `SELECT` 核对命中行，再由有权限者执行批准的清理流程。
+- 记录初始化数据的版本、创建时间和归属；测试完成后检查是否留下需要清理的记录。
+
+`INSERT ... ON CONFLICT`、`INSERT IGNORE` 等「冲突时处理」语法因数据库而异，而且可能掩盖本应发现的重复数据问题。只有需求与测试目的明确时才使用，不能为让脚本「不报错」随意吞掉约束错误。
+
+## 11.7 数据质量容易漏掉的边界
+
+### 金额精度
+
+金额应使用业务规定的定点数类型或最小货币单位，而不是直接依赖二进制浮点数精度。数据库中可能以 `DECIMAL(p,s)` 记录金额，例如 `DECIMAL(12,2)`；这里的 `p` 表示总有效位数，`s` 表示小数位数。测试应覆盖最小、最大、边界舍入、折扣与退款，并确认数据库值、接口响应和页面展示采用一致的精度规则。
+
+```sql
+-- 仅用于查看订单金额和明细金额的差异，不直接修改
+SELECT o.id,
+       o.total_amount,
+       SUM(i.quantity * i.unit_price) AS item_total
+FROM orders AS o
+JOIN order_items AS i ON i.order_id = o.id
+WHERE o.id = 9001
+GROUP BY o.id, o.total_amount;
+```
+
+如果有运费、优惠、税费或积分抵扣，商品明细合计不一定等于订单总额；核对时应依据业务公式而不是把差异直接判为缺陷。
+
+### 时间、字符集与唯一约束
+
+时间字段可能存 UTC、带时区时间或本地时间；`CURRENT_TIMESTAMP` 的结果也受数据库时区和会话设置影响。核验时同时记录显示时区和精度，跨时区测试要确认接口、数据库和日志如何转换。
+
+字符集影响可存储和比较的文本。测试可覆盖中文、表情符号、混合语言、大小写、重音字符和长文本；对排序、长度限制和唯一性（例如邮箱大小写是否视为相同）应以产品规则与数据库配置为准。
+
+唯一约束可阻止重复键值，如订单业务号或用户邮箱。注意 `NULL` 在唯一约束中的行为因数据库而异。验证重复提交时应检查：应用响应是否合理、数据库是否生成重复业务记录，以及并发场景是否依靠数据库约束兜底。
+
+## 11.8 完整演练：验证订单入库、状态与库存
+
+本演练用一组简化表结构说明核验思路，SQL 接近 PostgreSQL 风格；不同数据库的类型、主键自增、时间函数和事务语法可能不同。实际项目要按数据字典、接口契约和业务规则调整。**建表和写入只允许在个人隔离的临时测试库或团队批准的沙箱执行，不要在共享库或生产环境建表。**
+
+### 第一步：准备简化数据结构
+
+`users` 保存用户；`products` 保存商品库存；`orders` 保存订单头信息；`order_items` 保存订单明细。主键标识每条记录，外键维护表间关联，`CHECK` / `NOT NULL` / `UNIQUE` 约束保护数据完整性。
+
+```sql
+-- 以下 DDL 只在个人隔离测试库中执行；共享或生产环境禁止照抄
+CREATE TABLE users (
+  id INTEGER PRIMARY KEY,
+  email VARCHAR(200) NOT NULL UNIQUE
+);
+
+CREATE TABLE products (
+  id INTEGER PRIMARY KEY,
+  sku VARCHAR(40) NOT NULL UNIQUE,
+  name VARCHAR(200) NOT NULL,
+  stock_quantity INTEGER NOT NULL CHECK (stock_quantity >= 0),
+  unit_price DECIMAL(12, 2) NOT NULL CHECK (unit_price >= 0)
+);
+
+CREATE TABLE orders (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  status VARCHAR(20) NOT NULL,
+  total_amount DECIMAL(12, 2) NOT NULL CHECK (total_amount >= 0),
+  created_at TIMESTAMP NOT NULL,
+  paid_at TIMESTAMP NULL
+);
+
+CREATE TABLE order_items (
+  id INTEGER PRIMARY KEY,
+  order_id INTEGER NOT NULL REFERENCES orders(id),
+  product_id INTEGER NOT NULL REFERENCES products(id),
+  quantity INTEGER NOT NULL CHECK (quantity > 0),
+  unit_price DECIMAL(12, 2) NOT NULL CHECK (unit_price >= 0)
+);
+```
+
+数据库也应对允许状态和状态变更策略作约束，但状态集合和迁移规则因业务而异。样例未添加枚举或触发器，避免假装存在跨项目统一的订单规则。
+
+### 第二步：初始化唯一标记的测试数据
+
+只在当前隔离库中插入本轮使用的测试用户和商品。商品 SKU、订单编号采用本次独有标识，避免与其他测试数据冲突。若脚本要重复运行，应先设计安全、明确的清理流程，而不是随意 `DELETE`。
+
+```sql
+INSERT INTO users (id, email)
+VALUES (501, 'qa-order-501@example.test');
+
+INSERT INTO products (id, sku, name, stock_quantity, unit_price)
+VALUES (101, 'QA-SKU-ORDER-01', '测试商品', 10, 49.90);
+
+-- 初始化后先只读核对测试数据
+SELECT id, email FROM users WHERE id = 501;
+SELECT id, sku, stock_quantity, unit_price
+FROM products
+WHERE id = 101;
+```
+
+`example.test` 是示例域名形式，不代表真实账号。真实项目应使用团队提供的测试数据与标识规则。若插入报唯一键错误，先查明是否已有同一轮数据，不要改成忽略冲突后继续。
+
+### 第三步：按业务约定产生订单
+
+假定业务流程是在下单时创建 `PENDING`（待支付）订单，并对商品预占/扣减库存；另一种系统可能在支付成功时才扣库存。必须以需求和系统设计为准。本例假设订单号 `9001`、用户 `501` 购买一件商品 `101`，初始库存 10；订单创建后库存为 9。
+
+```sql
+-- 仅在个人隔离测试库中演练
+BEGIN;
+
+INSERT INTO orders (id, user_id, status, total_amount, created_at)
+VALUES (9001, 501, 'PENDING', 49.90, CURRENT_TIMESTAMP);
+
+INSERT INTO order_items (id, order_id, product_id, quantity, unit_price)
+VALUES (19001, 9001, 101, 1, 49.90);
+
+-- 与订单写入在同一事务中扣减；库存不足时影响 0 行
+UPDATE products
+SET stock_quantity = stock_quantity - 1
+WHERE id = 101 AND stock_quantity >= 1;
+
+-- 检查订单、明细和库存；实际应用还需检查 UPDATE 影响行数
+SELECT id, user_id, status, total_amount
+FROM orders WHERE id = 9001;
+SELECT id, order_id, product_id, quantity, unit_price
+FROM order_items WHERE order_id = 9001;
+SELECT id, sku, stock_quantity
+FROM products WHERE id = 101;
+```
+
+这里要检查的不只是 SQL 能执行：订单和明细是否各一行、关联 ID 是否正确、金额是否符合业务计算、库存是否恰好减少一件、库存不能为负。如果更新影响 0 行，业务应按库存不足流程中止创建或回滚；不能留下订单和库存状态不一致的数据。
+
+### 第四步：提交或回滚演练数据
+
+为了验证回滚，先在未提交事务中观察数据，再执行 `ROLLBACK`，然后重新查询确认本次写入未保留。在此教学演练中，为便于后续再次验证，先回滚整个事务：
+
+```sql
+ROLLBACK;
+
+-- 回滚后只读确认本次订单和明细不存在、库存恢复为 10
+SELECT id, status, total_amount FROM orders WHERE id = 9001;
+SELECT id FROM order_items WHERE order_id = 9001;
+SELECT id, stock_quantity FROM products WHERE id = 101;
+```
+
+若 `ROLLBACK` 后查询仍见订单，可能是事务已自动提交、连接/数据库不支持预期方式、或查询连到了不同会话/环境；应先确认数据库客户端和连接设置。不能为了让结果符合预期继续执行删除语句。
+
+要验证提交后的状态流转，应在隔离测试数据上再次执行经过确认的订单创建流程并 `COMMIT`，再检查状态。示意更新如下：
+
+```sql
+-- 仅为独立测试事务示意；真实状态必须由应用流程驱动
+BEGIN;
+UPDATE orders
+SET status = 'PAID'
+WHERE id = 9001 AND status = 'PENDING';
+-- 检查受影响行数为 1，并在当前事务中查询状态
+SELECT id, status FROM orders WHERE id = 9001;
+COMMIT;
+```
+
+在真实端到端测试中，状态通常由支付接口或应用服务更新。优先通过被测业务流程触发，再用只读 SQL 核对；不要直接改库制造「已支付」，否则无法验证接口和状态机逻辑。
+
+### 第五步：分别验证订单、状态和库存
+
+执行正式业务流程后，用一条只读关联查询检查订单头、明细、商品和用户是否一致。以下查询假设业务号映射为订单 `id=9001`：
+
+```sql
+SELECT o.id AS order_id,
+       o.status,
+       o.total_amount,
+       o.created_at,
+       u.email,
+       i.product_id,
+       i.quantity,
+       i.unit_price,
+       p.sku,
+       p.stock_quantity
+FROM orders AS o
+JOIN users AS u ON u.id = o.user_id
+JOIN order_items AS i ON i.order_id = o.id
+JOIN products AS p ON p.id = i.product_id
+WHERE o.id = 9001;
+```
+
+将查询结果与需求和接口响应逐项对照：
+
+| 校验对象 | 预期如何确定 | 要核对的内容 |
+| --- | --- | --- |
+| 订单是否落库 | 下单接口成功且返回该订单标识 | `orders` 中恰有目标订单，用户、状态、金额正确 |
+| 明细是否完整 | 请求中的商品与数量 | `order_items` 商品、数量、单价与订单关联正确 |
+| 金额是否一致 | 商品价、数量、折扣、运费等业务公式 | 数据库精度与业务口径一致，不以简单相乘替代规则 |
+| 库存变化 | 需求定义何时扣减或预占 | 商品库存变化量与购买数量、并发规则相符 |
+| 状态流转 | 业务状态机和接口触发步骤 | 待支付、已支付、已取消等状态按顺序变化 |
+| 重复请求 | 接口幂等规则与唯一业务号 | 同一请求重试不会意外生成两笔订单或重复扣库存 |
+| 取消/退款 | 取消时库存、金额和状态规则 | 是否回补库存、退款记录与订单状态一致 |
+
+一个结果正确，不代表整条链路都正确。例如状态变成 `PAID` 但库存未按规则更新，仍需根据业务约定判断；订单行存在但明细为空，也可能是部分写入或查询条件错误。将数据库证据与 API 响应、日志和需求规则相互印证。
+
+## 11.9 本章实操：用 SQL 验证订单入库和状态流转
+
+**交付物**：一份「订单数据核验记录」，包含使用的测试环境、脱敏后的订单标识、查询 SQL、查询结果摘要、状态和库存预期、差异说明，以及事务回滚或清理方式。
+
+在团队隔离的测试数据库中完成：
+
+1. 阅读数据字典或表结构，确认订单、明细、商品、用户表及主外键关系；确认使用只读账号还是获准写入的隔离库。
+2. 通过被测接口按业务流程创建订单，记录返回的订单号、测试用户、商品 SKU、数量、时间和期望状态；不要先直接改数据库造结果。
+3. 用 `SELECT ... WHERE` 按唯一订单号查询订单头，再通过 `JOIN` 查询用户、明细与商品；检查行数、主外键、状态、金额和时间字段。
+4. 按业务规则验证库存扣减或预占；必要时在支付、取消或退款流程后再次查询状态与库存变化。
+5. 对单独授权的临时数据做事务回滚演示；确认回滚行为后再退出。已提交或共享数据按团队清理流程处理，不自行删除。
+6. 输出差异时写明查询时间、数据库环境和筛选条件；脱敏用户信息，不附连接口令或无关数据。
+
+示例产出：
+
+```text
+环境：个人隔离 QA 数据库；只核验测试订单 9001
+流程：调用下单接口一次，响应成功并返回订单号 9001
+订单：orders 中 1 行，user_id=501，status=PENDING，total_amount=49.90
+明细：order_items 中 1 行，product_id=101，quantity=1，unit_price=49.90
+库存：下单前 10，下单后 9（符合本项目「下单时预占」规则）
+状态：支付流程后由接口更新为 PAID；数据库查询结果一致
+事务：回滚示例在独立会话执行，回滚后临时数据未保留
+结论：订单、明细、状态和库存符合本次规则；未检查生产数据
+```
+
+## 本章小结
+
+- 关系型数据库以表、行、列保存数据；主键标识记录，外键表达关联，索引帮助查找，约束保护完整性。
+- 用 `SELECT`、`WHERE`、`ORDER BY`、`LIMIT` 定位数据；用聚合、`GROUP BY`、`HAVING`、`JOIN` 和子查询核对业务关联。
+- `NULL` 不等于 0 或空字符串；金额、时间、字符集与唯一约束都需要按业务规则和数据库行为验证。
+- `INSERT`、`UPDATE`、`DELETE` 会修改数据；先确认环境与权限，先用只读查询核对范围，测试数据要隔离并可追踪。
+- 事务的 `BEGIN`、`COMMIT`、`ROLLBACK` 有数据库和客户端差异；提交后通常不能回滚，不可把事务当作通用撤销功能。
+- 订单核验要分别查订单头、明细、状态和库存，并与接口响应、业务规则相互印证。
+
+**关键词**：SQL · 主键 · 外键 · 索引 · 事务 · NULL · JOIN · 订单验证
+
+## 练习题
+
+<Problem n="11.1">
+
+`orders` 表有 `id`、`user_id`、`status`、`total_amount`、`created_at`、`paid_at` 字段。请写 SQL 查询用户 501 在 2026-12-19 创建的最近 5 笔订单，并筛选尚未支付的记录。说明如何处理 `paid_at` 为空。
+
+</Problem>
+<Answer>
+如果需求是「只返回尚未支付的订单」，可将空值条件纳入筛选：
+
+```sql
+SELECT id, user_id, status, total_amount, created_at, paid_at
+FROM orders
+WHERE user_id = 501
+  AND created_at >= '2026-12-19 00:00:00'
+  AND created_at <  '2026-12-20 00:00:00'
+  AND paid_at IS NULL
+ORDER BY created_at DESC, id DESC
+LIMIT 5;
+```
+
+时间范围采用半开区间，避免边界精度遗漏。`paid_at IS NULL` 用于查空值，不能写 `paid_at = NULL`。如果业务用 `status` 而不是 `paid_at` 判定支付状态，应以状态字段为准，并确认取消订单等状态是否也会让 `paid_at` 为空。
+</Answer>
+
+<Problem n="11.2">
+
+请用 `LEFT JOIN` 找出没有任何订单明细的订单。为什么在这个查询中右表的主键列适合检查 `IS NULL`？
+
+</Problem>
+<Answer>
+
+```sql
+SELECT o.id, o.status, o.created_at
+FROM orders AS o
+LEFT JOIN order_items AS i ON i.order_id = o.id
+WHERE i.id IS NULL;
+```
+
+`LEFT JOIN` 保留左侧所有订单；没有匹配明细时，右侧字段被补为 `NULL`。`i.id` 是明细表主键，真实存在的明细行不可能主键为空，因此 `i.id IS NULL` 表示没有匹配到明细。本题使用等值连接 `i.order_id = o.id`，右表 `order_id` 为 `NULL` 的行同样不会匹配成功；不过检查非空主键更通用，也不依赖连接键是否可为空。
+</Answer>
+
+<Problem n="11.3">
+
+某测试人员打算执行 `UPDATE orders SET status = 'PAID';` 来准备支付成功数据。指出风险，并给出更安全的验证思路。
+
+</Problem>
+<Answer>
+
+这条语句没有 `WHERE`，会尝试把 `orders` 全表记录改成 `PAID`，破坏其他测试数据，甚至触发业务副作用。即使限定了某个 ID，直接改库也不能证明支付接口、状态机和金额校验正确。
+
+优先在隔离测试环境调用被测支付流程，再使用只读 `SELECT` 按唯一订单号查询状态。若确实需要验证 SQL 更新逻辑，只能使用获准的隔离库和专用测试记录；先用相同条件 `SELECT` 确认目标行与数量，再在事务内执行，检查受影响行数和结果，未提交前按规则回滚。
+</Answer>
+
+<Problem n="11.4">
+
+订单 `9001` 的明细为商品 `101`、数量 2，单价 15.50；需求约定下单时扣减库存，初始库存 8。请写出只读 SQL 查询验证订单、明细与当前库存，并说明为什么不能只看订单状态。
+
+</Problem>
+<Answer>
+
+```sql
+SELECT o.id AS order_id,
+       o.status,
+       o.total_amount,
+       i.product_id,
+       i.quantity,
+       i.unit_price,
+       p.stock_quantity
+FROM orders AS o
+JOIN order_items AS i ON i.order_id = o.id
+JOIN products AS p ON p.id = i.product_id
+WHERE o.id = 9001
+  AND i.product_id = 101;
+```
+
+结果应与需求核对：明细数量为 2、单价为 15.50，若没有折扣/运费等因素，总价应按业务规则为 31.00；库存应为 6。实际订单总额需按完整费用规则计算，不能忽略优惠或税费。只看 `status` 无法发现明细缺失、商品关联错误、金额不一致或库存未扣减；另外若该系统在支付时才扣库存，则预期要按实际业务规则调整。
+</Answer>
+
+## 参考来源
+
+- PostgreSQL 官方文档：SQL 命令、数据类型、约束与事务，[postgresql.org/docs](https://www.postgresql.org/docs/current/)。本章示例在需要时采用 PostgreSQL 风格，不代表所有数据库语法一致。
+- MySQL 官方参考手册：SQL 语法、数据类型、事务与约束，[dev.mysql.com/doc/refman/8.4/en/](https://dev.mysql.com/doc/refman/8.4/en/)。
+- SQLite 官方文档：SQL 语法与事务，[sqlite.org/lang.html](https://www.sqlite.org/lang.html)、[sqlite.org/lang_transaction.html](https://www.sqlite.org/lang_transaction.html)。
+- 本章的用户、订单、商品和金额均为虚构教学示例；真实字段、状态、精度、隔离级别和库存规则以项目数据字典及业务约定为准。最近修订：2026-12-19。

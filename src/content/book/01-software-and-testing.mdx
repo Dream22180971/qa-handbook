@@ -9,6 +9,16 @@ import Answer from '../../components/Answer.astro';
 软件测试不是「开发做完之后帮忙点一点」，而是在软件从想法到上线的整个过程中，**用系统化的方法发现缺陷、评估质量风险**，并帮助团队判断能不能交付。测试工程师不是开发的对手，而是质量信息的提供者。读完本章，你应当能说清测试在研发流程里的位置，以及这个岗位需要哪些能力；术语可随时查[术语表](/glossary/)。
 </Callout>
 
+<Callout type="note" title="开篇真实案例：8 台服务器里漏了 1 台">
+2012 年 8 月 1 日，美国交易公司 Knight Capital 上线新的交易程序时，8 台服务器中有 7 台更新成功，另有 1 台仍在运行旧代码。新旧程序交互后，在约 45 分钟内发出了大量错误订单，造成数亿美元损失；美国证券交易委员会（SEC）后来的公开处罚文件记录了这一事故。
+
+如果只把软件看成「新写出来的代码」，就很容易漏掉：**部署是否一致、旧版本是否兼容、异常时能否回滚、有没有熔断和监控**。软件由代码、配置、数据、运行环境和协作流程共同组成；测试要验证的是整条链路在正常、边界和异常情况下的表现。
+
+另一个真实案例是 1999 年 NASA 的火星气候探测者号（Mars Climate Orbiter）：地面软件使用英制单位，导航软件使用公制单位，接口单位不一致导致任务失败。软件不只是代码，还包括数据、单位和接口契约。
+
+**想一想**：如果你是 Knight Capital 的上线测试负责人，上线前会补哪三个检查点？
+</Callout>
+
 ## 1.1 软件是怎么做出来的
 
 ### 1.1.1 从想法到上线：一个版本的生命周期
@@ -340,4 +350,6 @@ import Answer from '../../components/Answer.astro';
 - ISTQB® Certified Tester Foundation Level (CTFL) Syllabus 公开大纲与术语表 — [istqb.org](https://www.istqb.org/)
 - ISO/IEC/IEEE 29119-1:2022 *Software and systems engineering — Software testing — Part 1: General concepts*
 - 本章为通用知识整理，不引用未核实的行业统计数字；条款细节以官方文件为准。
-- 最近修订：2026-12-18
+- U.S. Securities and Exchange Commission (SEC), *Knight Capital Agrees to Pay $12 Million Penalty to Settle Charges Relating to Compliance Failures*, 2013 — [SEC 公开处罚文件](https://www.sec.gov/litigation/admin/2013/34-70694.pdf)
+- NASA, *Mars Climate Orbiter Mishap Investigation Board Phase I Report*, 1999 — [NASA LLIS 事故经验记录](https://llis.nasa.gov/lesson/740)
+- 最近修订：2026-12-19

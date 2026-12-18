@@ -62,7 +62,7 @@ import { RESOURCES } from '../data/resources';
 
     <h2>现在更新到哪里了</h2>
     <ul>
-      <li>教材：已发布 {PUBLISHED_CHAPTERS.length} / {CHAPTERS.length} 章（{PUBLISHED_CHAPTERS.map((c) => `第${c.number}章`).join('、')}），后续章节按计划更新，可在<a href="/learn/">教材地图</a>查看完整路线。</li>
+      <li>教材：已发布 {PUBLISHED_CHAPTERS.length} / {CHAPTERS.length} 章（{PUBLISHED_CHAPTERS.map((c) => `第${c.number}章`).join('、')}）{CHAPTERS.length - PUBLISHED_CHAPTERS.length > 0 ? '，后续章节按计划更新' : '，全书已完整上线'}，可在<a href="/learn/">教材地图</a>查看完整路线。</li>
       <li>工具箱：{TOOLS.length} 个工具，全部在你的浏览器本地运行，不调用外部接口、不上传输入数据。</li>
       <li>资料：{RESOURCES.length} 份可下载模板、测试数据与配置示例。</li>
       <li>术语表：{GLOSSARY.length} 条，中英对照并关联章节。</li>

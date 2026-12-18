@@ -13,6 +13,8 @@ import {
 } from '../../data/chapters';
 import { ROADMAP } from '../../data/changelog';
 
+const remainingChapters = CHAPTERS.length - PUBLISHED_CHAPTERS.length;
+
 const faqs = [
   {
     q: '零基础从哪里开始？',
@@ -26,10 +28,15 @@ const faqs = [
     q: '这里和技术博客 seanwalter.cn 有什么区别？',
     a: '技术博客记录个人实践、观点和时效性专题；这里专注体系化教材与学习配套，按先修顺序从零讲起，方便你系统学一遍。两边会互相链接，但正文不重复。',
   },
-  {
-    q: '为什么有些章节显示「编写中」？',
-    a: `教材按 ${VOLUMES.length} 卷 ${CHAPTERS.length} 章计划逐章更新，尚未发布的章节只在目录中标出计划，不提供占位内容。已发布的章节会标注最近修订日期，标准或工具变化时进行复核。`,
-  },
+  remainingChapters > 0
+    ? {
+        q: '为什么有些章节显示「编写中」？',
+        a: `教材按 ${VOLUMES.length} 卷 ${CHAPTERS.length} 章计划逐章更新，尚未发布的章节只在目录中标出计划，不提供占位内容。已发布的章节会标注最近修订日期，标准或工具变化时进行复核。`,
+      }
+    : {
+        q: '教材更新后如何确认内容是不是最新？',
+        a: `全书 ${CHAPTERS.length} 章已完整发布，后续修订会记录在更新记录中；每章页脚标注最近修订日期，参考来源或工具发生变化时会进行复核。`,
+      },
 ];
 
 const jsonLd = [
@@ -58,10 +65,20 @@ const jsonLd = [
 <PageLayout
   title="教材地图"
   eyebrow={`Curriculum · ${VOLUMES.length} 卷 ${CHAPTERS.length} 章`}
-  lead={`面向零基础与转岗读者的软件测试知识库学习路线：${CHAPTERS.length} 章分 ${VOLUMES.length} 卷，从「先看懂」到「学会做」再到「再深入」。当前已发布 ${PUBLISHED_CHAPTERS.length} 章，其余章节按计划更新。`}
+  lead={`面向零基础与转岗读者的软件测试知识库学习路线：${CHAPTERS.length} 章分 ${VOLUMES.length} 卷，从「先看懂」到「学会做」再到「再深入」。当前已发布 ${PUBLISHED_CHAPTERS.length} 章${remainingChapters > 0 ? '，其余章节按计划更新。' : '，全书已完整上线。'}`}
   description={`软件测试入门手册教材地图：软件测试知识库的${VOLUMES.length} 卷 ${CHAPTERS.length} 章学习路线，按先看懂、学会做、再深入三层组织，含章节简介、学时、交付物与新手常见问题。`}
   jsonLd={jsonLd}
 >
+  <div class="learn-progress" data-learn-overview data-total={PUBLISHED_CHAPTERS.length}>
+    <div class="learn-progress-head">
+      <strong>我的学习进度</strong>
+      <span data-learn-progress-text>已学完 0 / {PUBLISHED_CHAPTERS.length} 章</span>
+    </div>
+    <span class="learn-progress-track" aria-hidden="true"><i data-learn-progress-fill></i></span>
+    <button type="button" class="learn-progress-reset" data-learn-reset hidden>清除本机进度</button>
+    <span class="learn-progress-note">进度仅保存在当前浏览器，不上传</span>
+  </div>
+
   <figure class="learn-roadmap">
     <RoadmapPlate />
     <figcaption>{VOLUMES.length} 卷 {CHAPTERS.length} 章学习路线：按先修顺序递进，每卷标出阅读层级、已发布章节与代表章节。</figcaption>
@@ -86,12 +103,26 @@ const jsonLd = [
     当前显示「先看懂」层级：认识软件测试的基本概念与常识，不要求基础。
   </p>
 
-  {VOLUMES.map((volume) => {
+  <nav class="volume-switch" aria-label="按卷切换教材">
+    {VOLUMES.map((volume, index) => (
+      <a class="volume-switch-link" href={`#volume-${volume.id}`} data-volume-link={volume.id}>
+        <span class="volume-switch-index">{String(index + 1).padStart(2, '0')}</span>
+        <span class="volume-switch-text">
+          <strong>{volume.numeral}</strong>
+          <small>{volume.name} · {chaptersOfVolume(volume.id).length} 章</small>
+        </span>
+      </a>
+    ))}
+  </nav>
+
+  {VOLUMES.map((volume, volumeIndex) => {
     const chapters = chaptersOfVolume(volume.id);
     const publishedCount = chapters.filter((c) => c.published).length;
     const percent = Math.round((publishedCount / chapters.length) * 100);
+    const prevVolume = VOLUMES[volumeIndex - 1];
+    const nextVolume = VOLUMES[volumeIndex + 1];
     return (
-      <section class="map-volume" data-volume={volume.id}>
+      <section class="map-volume" id={`volume-${volume.id}`} data-volume={volume.id}>
         <div class="map-volume-head">
           <div>
             <h2>{volume.numeral} · {volume.name}</h2>
@@ -103,7 +134,7 @@ const jsonLd = [
         </div>
         <ol class="map-chapters">
           {chapters.map((c) => (
-            <li class:list={['map-chapter', { 'is-pending': !c.published }]} data-level={c.level}>
+            <li class:list={['map-chapter', { 'is-pending': !c.published }]} data-level={c.level} data-slug={c.published ? c.slug : undefined}>
               <ChapterCover chapter={c} volume={volume} />
               <div class="map-chapter-body">
                 <h3>
@@ -118,7 +149,10 @@ const jsonLd = [
                 <div class="map-badges">
                   <span class={`badge badge-${c.level}`}>{LEVELS[c.level].label}</span>
                   {c.published ? (
-                    <span class="badge badge-published">可阅读</span>
+                    <>
+                      <span class="badge badge-published">可阅读</span>
+                      <span class="badge badge-done" data-progress-done hidden>已学完</span>
+                    </>
                   ) : (
                     <span class="badge badge-pending">编写中</span>
                   )}
@@ -127,6 +161,25 @@ const jsonLd = [
             </li>
           ))}
         </ol>
+        <nav class="volume-pager" aria-label={`${volume.numeral}切换`}>
+          {prevVolume ? (
+            <a class="volume-pager-link" href={`#volume-${prevVolume.id}`} data-volume-link={prevVolume.id}>
+              <small>← 上一卷</small>
+              <span>{prevVolume.numeral} · {prevVolume.name}</span>
+            </a>
+          ) : <span />}
+          {nextVolume ? (
+            <a class="volume-pager-link next" href={`#volume-${nextVolume.id}`} data-volume-link={nextVolume.id}>
+              <small>下一卷 →</small>
+              <span>{nextVolume.numeral} · {nextVolume.name}</span>
+            </a>
+          ) : (
+            <a class="volume-pager-link next" href="#top">
+              <small>已完成全部四卷</small>
+              <span>回到页面顶部 ↑</span>
+            </a>
+          )}
+        </nav>
       </section>
     );
   })}
@@ -181,11 +234,71 @@ const jsonLd = [
           note.textContent = `当前显示${labels[tier]}，共 ${visible} 章。切换上方层级可查看其余章节；零基础建议先学完「先看懂」。`;
         }
       }
+      syncActiveVolume();
+    }
+
+    const volumeLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-volume-link]'));
+    const volumeTabs = Array.from(document.querySelectorAll<HTMLAnchorElement>('.volume-switch-link'));
+
+    function setActiveVolume(id: string) {
+      for (const link of volumeLinks) {
+        if (link.dataset.volumeLink === id) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      }
+    }
+
+    function goToVolume(id: string) {
+      const target = document.getElementById(`volume-${id}`);
+      if (!target) return;
+      if (target.hidden) applyTier('all');
+      setActiveVolume(id);
+    }
+
+    for (const link of volumeLinks) {
+      link.addEventListener('click', () => {
+        const id = link.dataset.volumeLink || '';
+        if (id) goToVolume(id);
+      });
     }
 
     for (const btn of buttons) {
       btn.addEventListener('click', () => applyTier(btn.dataset.tier || 'all'));
     }
+
+    function syncActiveVolume() {
+      const activeTab = volumeTabs.find((tab) => tab.getAttribute('aria-current') === 'true');
+      const activeId = activeTab?.dataset.volumeLink || '';
+      const target = activeId ? document.getElementById(`volume-${activeId}`) : null;
+      if (target && target.hidden) {
+        const firstVisible = volumes.find((vol) => !vol.hidden);
+        setActiveVolume(firstVisible?.dataset.volume || '');
+      }
+    }
+
     applyTier('basic');
+    const hashId = window.location.hash.match(/^#volume-(\d+)$/)?.[1];
+    if (hashId) {
+      goToVolume(hashId);
+    } else {
+      const firstVisible = volumes.find((vol) => !vol.hidden);
+      setActiveVolume(firstVisible?.dataset.volume || '1');
+    }
+    window.addEventListener('hashchange', () => {
+      const id = window.location.hash.match(/^#volume-(\d+)$/)?.[1];
+      if (id) goToVolume(id);
+    });
+
+    if ('IntersectionObserver' in window) {
+      const spill = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+          if (visible) setActiveVolume((visible.target as HTMLElement).dataset.volume || '');
+        },
+        { rootMargin: '-24% 0px -58% 0px', threshold: [0.02, 0.15, 0.4] },
+      );
+      for (const vol of volumes) spill.observe(vol);
+    }
   </script>
 </PageLayout>

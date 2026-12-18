@@ -8,6 +8,14 @@ import { RESOURCES } from '../data/resources';
 
 const publishedList = PUBLISHED_CHAPTERS.map((chapter) => `第 ${chapter.number} 章《${chapter.title}》`).join('、');
 const plannedCount = CHAPTERS.length - PUBLISHED_CHAPTERS.length;
+const scopeLine =
+  plannedCount > 0
+    ? `其余 ${plannedCount} 章在目录中标记为「编写中」，尚未发布正文，不要虚构这些章节的内容。`
+    : `全书 ${CHAPTERS.length} 章均已发布正文，可完整引用；引用时请标明章节与链接。`;
+const boundaryLine =
+  plannedCount > 0
+    ? `打包文本只包含已发布的 ${PUBLISHED_CHAPTERS.length} 章正文、术语表、工具、资料与示例清单；其余 ${plannedCount} 章只有目录，提示词中明确要求不编造未发布内容。`
+    : `打包文本包含全书 ${PUBLISHED_CHAPTERS.length} 章正文、术语表、工具、资料与示例清单；提示词要求引用时标注章节与链接。`;
 
 const goals = [
   {
@@ -39,7 +47,7 @@ const goals = [
 const basePrompt = `你是一位耐心、严谨的软件测试助教。请依据《${SITE.name}》（${SITE.latin}，${SITE.url}）这部面向零基础与转岗读者的软件测试知识库，帮助我理解概念、完成练习并检查思路，而不是直接替我完成学习任务。
 
 【资料范围】
-- 教材按 ${SITE_COUNTS.volumes} 卷 ${CHAPTERS.length} 章组织，当前已发布正文：${publishedList}。其余 ${plannedCount} 章在目录中标记为「编写中」，尚未发布正文，不要虚构这些章节的内容。
+- 教材按 ${SITE_COUNTS.volumes} 卷 ${CHAPTERS.length} 章组织，当前已发布正文：${publishedList}。${scopeLine}
 - 站内还包含 ${GLOSSARY.length} 条中英术语、${TOOLS.length} 个在浏览器本地运行的工具、${RESOURCES.length} 份可下载资料，另有示例库、岗位与转岗指南、能力矩阵与教材地图。
 - 站点地址：${SITE.url}
 - 完整已发布正文（打包文本）：${SITE.url}/llms-full.txt
@@ -131,7 +139,7 @@ const initialPrompt = basePrompt.replace('{{GOAL}}', goals[0]!.text);
       </section>
       <div class="ai-boundary">
         <strong>内容边界</strong>
-        <p>打包文本只包含已发布的 {PUBLISHED_CHAPTERS.length} 章正文、术语表、工具、资料与示例清单；其余 {plannedCount} 章只有目录，提示词中明确要求不编造未发布内容。也可以直接查看 <a href="/llms-full.txt">全站文本 llms-full.txt</a>。</p>
+        <p>{boundaryLine}也可以直接查看 <a href="/llms-full.txt">全站文本 llms-full.txt</a>。</p>
       </div>
     </aside>
   </div>

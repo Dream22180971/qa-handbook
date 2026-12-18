@@ -23,12 +23,15 @@ export const GET: APIRoute = () => {
     lines.push(`- [第${chapter.number}章 ${chapter.title}](${abs(chapterHref(chapter))})：${chapter.description}（${LEVELS[chapter.level].label}，约 ${chapter.hours} 学时，先修：${chapter.prereqs.length ? chapter.prereqs.map((n) => `第${n}章`).join('、') : '无'}）`);
   }
   lines.push('');
-  lines.push('## 教材编写计划');
-  lines.push('');
-  for (const volume of VOLUMES) {
-    const all = chaptersOfVolume(volume.id);
-    const planned = all.filter((c) => !c.published);
-    if (planned.length === 0) continue;
+  const plannedVolumes = VOLUMES.map((volume) => ({
+    volume,
+    planned: chaptersOfVolume(volume.id).filter((c) => !c.published),
+  })).filter((item) => item.planned.length > 0);
+  if (plannedVolumes.length > 0) {
+    lines.push('## 教材编写计划');
+    lines.push('');
+  }
+  for (const { volume, planned } of plannedVolumes) {
     lines.push(`### ${volume.numeral} ${volume.name}`);
     lines.push('');
     lines.push(volume.lead);
