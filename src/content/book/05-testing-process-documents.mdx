@@ -303,6 +303,12 @@ import Answer from '../../components/Answer.astro';
 可以得出的结论取决于已测试的范围，例如：输入测试环境约定验证码时登录接口和会话建立是否工作；页面成功路径与基本错误提示是否符合需求；认证服务与测试环境依赖是否可用。不能据此得出生产短信投递成功率、供应商延迟与稳定性；不能证明生产限流/风控配置与测试环境一致；也不能证明真实验证码的生成、绑定、过期和防重放逻辑已验证，除非测试环境确实覆盖了这些实现。报告要列出固定验证码这一差异，并为未覆盖能力安排沙箱或受控验证。
 </Answer>
 
+## 延伸阅读
+
+下面是技术博客里与本主题相关的实践记录，用来补充测试流程和文档落地时的真实做法。
+
+- [测试质量体系从0到1：策略制定到落地执行的全流程](https://seanwalter.cn/blog/quality-system-from-zero)：从风险、策略到自动化和质量度量，讲团队怎样把测试从“救火”变成可运转的流程。
+
 ## 参考来源
 
 - ISTQB，Certified Tester Foundation Level (CTFL) 认证与大纲入口：测试过程、风险、测试监控与报告等通用知识。https://www.istqb.org/certifications/certified-tester-foundation-level

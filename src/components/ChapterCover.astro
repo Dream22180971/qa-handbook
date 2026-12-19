@@ -14,7 +14,7 @@ const { chapter, volume, variant = 'card', headingLevel = 'span', class: classNa
 const number = String(chapter.number).padStart(2, '0');
 const pending = !chapter.published;
 const isBanner = headingLevel === 'h1';
-const palette = ((Math.max(1, chapter.volume) - 1) % 4) + 1;
+const palette = ((Math.max(1, chapter.volume) - 1) % 5) + 1;
 ---
 
 <div

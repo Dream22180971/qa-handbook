@@ -92,12 +92,12 @@ import Answer from '../../components/Answer.astro';
 
 ## 部署
 
-`astro.config.mjs` 中的 `site` 为 `https://qatest.seanwalter.cn`（`src/config.ts` 同步配置）。构建产物为纯静态目录 `dist/`，可部署到 Vercel、Cloudflare Pages 或任意静态托管。若更换域名，需同时更新这两处配置后重新构建。
+`astro.config.mjs` 中的 `site` 为 `https://qatest.seanwalter.cn`（`src/config.ts` 同步配置）。构建产物为纯静态目录 `dist/`。当前正式站点部署在 Cloudflare Pages 项目 `qatest-handbook`，阿里云云解析添加了 `qatest` CNAME → `qatest-handbook.pages.dev`；备用地址为 Cloudflare Workers 静态资源 `qa-handbook-site.seanwalter.workers.dev`。
 
 ## 线上部署
 
-当前线上静态站点由 Cloudflare Workers Static Assets 托管：
+当前线上静态站点由 Cloudflare Pages 托管，Cloudflare Workers Static Assets 作为备用：
 
-- 线上地址：`https://qa-handbook-site.seanwalter.workers.dev`
-- 重新部署：`npm run build && npx wrangler deploy`（使用仓库根目录的 `wrangler.jsonc`，项目名 `qa-handbook-site`）
-- 自定义域名 `qatest.seanwalter.cn` 需在域名 DNS 处完成解析后绑定；当前默认 canonical 与站点配置为 `https://qatest.seanwalter.cn`。
+- 正式地址：`https://qatest.seanwalter.cn`（Cloudflare Pages 项目 `qatest-handbook`，已验证 active）
+- 备用地址：`https://qa-handbook-site.seanwalter.workers.dev`（Cloudflare Worker 静态资源；`npm run build` 后 `npx wrangler deploy` 使用仓库根目录 `wrangler.jsonc`）
+- DNS：阿里云云解析 `qatest` CNAME → `qatest-handbook.pages.dev`；canonical、OG、sitemap 与配置均使用 `https://qatest.seanwalter.cn`

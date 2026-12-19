@@ -81,6 +81,9 @@
   --vol4: #b17a1c;
   --vol4-soft: #faf2e2;
   --vol4-ink: #8a5c10;
+  --vol5: #7d4bb3;
+  --vol5-soft: #f3edfb;
+  --vol5-ink: #5b338c;
 
   --vol: var(--accent);
   --vol-soft: var(--accent-soft);
@@ -177,6 +180,9 @@
   --vol4: #e0b35c;
   --vol4-soft: rgba(224, 179, 92, 0.15);
   --vol4-ink: #efc981;
+  --vol5: #c8a2f2;
+  --vol5-soft: rgba(200, 162, 242, 0.15);
+  --vol5-ink: #d9c0f8;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -285,6 +291,12 @@
   --vol: var(--vol4);
   --vol-soft: var(--vol4-soft);
   --vol-ink: var(--vol4-ink);
+}
+
+[data-volume="5"] {
+  --vol: var(--vol5);
+  --vol-soft: var(--vol5-soft);
+  --vol-ink: var(--vol5-ink);
 }
 
 [data-tone="1"] {
@@ -6588,8 +6600,8 @@ h4 {
 
 .roadmap-track {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.35rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
 }
 
 .roadmap-node {
@@ -9061,7 +9073,7 @@ h4 {
 
 .volume-switch {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
   gap: 0.65rem;
   margin: 1.1rem 0 1.7rem;
 }
@@ -9186,7 +9198,7 @@ h4 {
 
 .chapter-volumes {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.55rem;
   margin: 0 0 0.95rem;
 }
@@ -9632,6 +9644,12 @@ h4 {
   --cover-line: rgba(241, 207, 168, 0.24);
 }
 
+.chapter-cover--vol5 {
+  --cover-bg: #342451;
+  --cover-accent: #d9c0f8;
+  --cover-line: rgba(221, 203, 248, 0.24);
+}
+
 .chapter-cover-pattern {
   position: absolute;
   inset: 0 0 0 auto;
@@ -9680,6 +9698,18 @@ h4 {
     transparent 0 17px,
     var(--cover-line) 17px 19px
   );
+}
+
+.chapter-cover--vol5 .chapter-cover-pattern {
+  background-image:
+    repeating-linear-gradient(45deg, transparent 0 15px, var(--cover-line) 15px 16px),
+    repeating-linear-gradient(-45deg, transparent 0 15px, var(--cover-line) 15px 16px);
+}
+
+@media (min-width: 701px) {
+  .volume-toc .volume-block:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 .chapter-cover-inner {

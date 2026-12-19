@@ -351,6 +351,12 @@ import Answer from '../../components/Answer.astro';
 将笼统意见改成指出对象、具体缺口、影响和动作，例如：「TC-LOGIN-03 只验证退出后页面跳转，没有验证直接访问受保护接口；这可能漏掉会话仍有效的权限风险。请增加接口/数据不可访问断言，建议维持 P0，因为退出失效属于核心访问控制。」如果认为优先级不合理，写明影响和依据，并请测试负责人/产品按团队口径复核。涉及业务规则歧义（例如验证码重发是否让旧码失效）应由产品/需求负责人确认；测试作者记录问题 ID、责任人、截止时间，在结论明确前不把个人假设写成固定预期。
 </Answer>
 
+## 延伸阅读
+
+下面是技术博客里与本主题相关的实践记录，补充用例评审和人工筛选的具体过程。
+
+- [AI生成了100条测试用例，我是如何人工审核并筛出有效用例的](https://seanwalter.cn/blog/ai-generated-test-cases-human-review)：展示怎样按规则基线审核候选用例，分出重复、臆造预期、步骤不全等问题的处理方式。
+
 ## 参考来源
 
 - ISTQB，Certified Tester Foundation Level (CTFL) 认证/大纲入口：测试分析、设计、监控与报告的基础知识。https://www.istqb.org/certifications/certified-tester-foundation-level

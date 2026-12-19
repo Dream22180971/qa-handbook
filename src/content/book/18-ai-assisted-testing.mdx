@@ -361,6 +361,15 @@ AI 生成了一段 Pytest 脚本，命令运行成功且所有用例通过。是
 约束示例：“只依据输入需求，不推断‘符合资格’的定义；每条候选测试点引用对应原文；未定义的资格边界、活动时段、重复领取和超时策略单独列为未知并标记待确认；不得补造接口、字段或错误码。”纳入测试资产时，记录需求编号和版本、输入范围、生成工具及用途、测试点编号与来源、人工审查人/日期、接受/修改/拒绝/待确认决定和理由。规则确认后更新需求链接及用例版本，执行时补充环境、命令、结果和缺陷链接。
 </Answer>
 
+## 延伸阅读
+
+下面是技术博客里与本主题相关的实践记录，补充 AI 辅助测试的演进、人工审核和实际能力边界。
+
+- [AI+测试的三个阶段：Prompt→Skill→Agent（2026版）](https://seanwalter.cn/blog/ai-testing-three-stages-2026)：从直接写提示词，到技能和上下文，再到 Agent 执行的分阶段理解。
+- [AI生成了100条测试用例，我是如何人工审核并筛出有效用例的](https://seanwalter.cn/blog/ai-generated-test-cases-human-review)：看作者怎样逐条核对 AI 用例并筛掉不可用项。
+- [AI Agent 真能当 QA 工程师吗？从一次零配置实测看清能力边界](https://seanwalter.cn/blog/ai-agent-qa-engineer-verification-framework)：从一次实测看 AI 做测试时缺什么、哪些结果不能直接信。
+- [AI如何重塑测试工作：从辅助工具到自动化体系的构建](https://seanwalter.cn/blog/ai-testing-automation-system)：了解 AI 在测试各环节的应用全景。
+
 ## 参考来源
 
 - OpenAI，《Prompt engineering》文档（提示词设计指南；不同产品的数据处理政策应另行核对）：[platform.openai.com/docs/guides/prompt-engineering](https://platform.openai.com/docs/guides/prompt-engineering)

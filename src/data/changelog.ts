@@ -7,6 +7,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v1.1',
+    date: '2026-12-19',
+    title: '新增第五卷《AI 原生测试工程》（第 20–25 章）',
+    items: [
+      '新增第五卷：从 AI 辅助到 AI 原生测试、测试资产化与追溯、测试 Agent 工程积木、多 Agent 协作/门禁/证据链、Agent 评测/数据环境/成本、落地路线与作品集',
+      '新增 6 章正文、图示、实操与练习题；全书扩展到 5 卷 25 章，导航、路线图、封面配色、搜索与 AI 教学提示词自动适配',
+      '第五卷按读者视角重写为通俗讲解，补齐九阶段闭环、六种协作方式、人机分工与未来演进',
+      '17 章新增「延伸阅读」，共 41 处链接指向技术博客的 23 篇相关文章，正文不复制博客内容',
+      'AI 工程章节基于脱敏后的方法体系编写，不包含任何真实客户、内部系统、账号或成本数据',
+      '站点正式域名绑定 qatest.seanwalter.cn（Cloudflare Pages + 阿里云 DNS CNAME）并验证 200',
+    ],
+  },
+  {
     version: 'v1.0',
     date: '2026-12-19',
     title: '19 章教材全部发布，学习进度与 qatest.seanwalter.cn 域名上线',
@@ -45,7 +58,7 @@ export const CHANGELOG: ChangelogEntry[] = [
 ];
 
 export const ROADMAP = [
-  { period: '已上线', label: '19 章完整教材、工具箱、资料库、术语表与学习进度' },
-  { period: '接下来', label: '章节持续修订、真实案例与练习扩充' },
-  { period: '持续', label: '按反馈修订内容，复核标准与工具更新' },
+  { period: '已上线', label: '5 卷 25 章完整教材、工具箱、资料库、术语表与学习进度' },
+  { period: '接下来', label: '章节持续修订、AI 评测样例与实践案例扩充' },
+  { period: '持续', label: '按反馈修订内容，复核标准、模型与工具更新' },
 ];

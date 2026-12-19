@@ -247,6 +247,12 @@ Network 的 **Timing** 面板展示请求生命周期中的耗时阶段。不同
 审查 Cookie/Set-Cookie、Authorization Token、密码及登录正文、手机号/邮箱/姓名/地址、账号 ID 与订单号、查询参数中的个人信息、内部域名和响应正文。安全替代是用授权沙箱与虚构账号重新抓取，只保留最小时间段和必要请求，移除凭证及个人字段；若无法可靠脱敏，不上传 HAR，只写请求方法、脱敏路径、状态码、错误摘要和复现步骤，并通过批准的内部渠道分享。
 </Answer>
 
+## 延伸阅读
+
+下面是技术博客里与本主题相关的实践记录，展示遇到“网站打不开”时怎样分层排查网络问题。
+
+- [网站打不开，但服务器没挂：分层排查，定位到单个 IP 被封锁](https://seanwalter.cn/blog/site-unreachable-single-ip-block)：从域名解析、站点存活、本机连通到单个 IP 访问逐层缩小范围。
+
 ## 参考来源
 
 - Chrome for Developers：DevTools Network reference，[developer.chrome.com/docs/devtools/network/reference/](https://developer.chrome.com/docs/devtools/network/reference/)。

@@ -335,6 +335,12 @@ HTTP 200 说明 HTTP 层请求得到了成功响应，不自动表示业务创�
 删除导出文件、示例、截图和日志中的个人 Token、Cookie、个人地址、真实订单标识及生产 URL；通过环境变量或 CI 秘密存储提供测试凭证，不提交凭证值。使用最低权限的专用测试账号和授权沙箱。检查集合依赖的 Environment 变量是否有说明、请求顺序及变量传递是否明确、数据每轮是否隔离、测试失败是否能给出原因、运行后是否需要清理数据。先用小批量运行验证，不触发真实支付、短信或邮件，CI 报告也不得回显秘密。
 </Answer>
 
+## 延伸阅读
+
+下面是技术博客里与本主题相关的实践记录，补充 HTTP 上传下载场景的接口链路和验证重点。
+
+- [什么是 OBS 桶？从测试角度看文件上传与下载](https://seanwalter.cn/blog/obs-file-upload-download-http)：按业务后端、对象存储、签名链接的流程，讲上传、下载、权限和完整性怎么验。
+
 ## 参考来源
 
 - Postman Learning Center： [Write scripts to test API response data](https://learning.postman.com/docs/tests-and-scripts/write-scripts/test-scripts/)、[Organize requests in collections](https://learning.postman.com/docs/collections/collections-overview/)、[Use environments](https://learning.postman.com/docs/sending-requests/variables/managing-environments/)、[Collection Runner](https://learning.postman.com/docs/collections/running-collections/intro-to-collection-runner/)。
