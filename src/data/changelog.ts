@@ -7,6 +7,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v1.4',
+    date: '2026-12-19',
+    title: '自测题扩充、合法安全靶场与 Word 模板',
+    items: [
+      '首页互动自测从 4 题扩展到 8 题，补充预期来源、风险与覆盖、AI 用例人工复核、缺陷复现与证据等核心原则',
+      '第 17 章新增「合法练习靶场推荐」：Web Security Academy、OWASP Juice Shop、DVWA、WebGoat 的用途、使用方式与练习边界，并给出建议练习顺序',
+      '测试计划、测试用例、缺陷报告、测试报告四份模板增加 Word（.docx）版本，资料列表与阅读页均可下载 Markdown / Word / Excel',
+      '新增 scripts/build-resource-docx.py，可按 Markdown 模板重新生成排版好的 Word 文件',
+    ],
+  },
+  {
     version: 'v1.3',
     date: '2026-12-19',
     title: '资料中心升级：在线阅读、复制、下载与切换',

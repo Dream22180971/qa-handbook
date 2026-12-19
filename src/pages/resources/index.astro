@@ -26,7 +26,7 @@ const readableCount = RESOURCES.filter((r) => readerKindOf(r) !== null).length;
   title="资料中心"
   eyebrow={`Resources · ${RESOURCES.length} 份资料 · ${readableCount} 份可在线阅读`}
   lead="把测试规范、AI 教学提示词、测试流程 Skill、文档模板与示例数据集中在一处：先在线阅读和复制，需要时再下载；所有可读资料都支持切换、复制全文和下载原文件。"
-  description="软件测试资料中心：在线阅读、复制和下载测试提示词工程实战、AI 教学提示词、测试流程通用 Skill、测试用例编写规范、黑盒交付测试作战手册、探索式测试 Charter、通用测试点与风险清单，以及测试计划、用例、缺陷、报告模板、测试数据与配置示例。"
+  description="软件测试资料中心：在线阅读、复制和下载测试提示词工程实战、AI 教学提示词、测试流程通用 Skill、测试用例编写规范、黑盒交付测试作战手册、探索式测试 Charter、通用测试点与风险清单，以及测试计划、用例、缺陷、报告模板（Markdown / Word / Excel）、测试数据与配置示例。"
   jsonLd={[jsonLd]}
 >
   <figure class="plate">
@@ -35,7 +35,7 @@ const readableCount = RESOURCES.filter((r) => readerKindOf(r) !== null).length;
         {[
           { n: '01', t: '选择资料', s: '在线阅读 / 分类切换', x: 8 },
           { n: '02', t: '先读再改', s: '确认边界与适用前提', x: 186 },
-          { n: '03', t: '复制或下载', s: 'Markdown / Excel / ZIP', x: 364 },
+          { n: '03', t: '复制或下载', s: 'Markdown / Word / Excel / ZIP', x: 364 },
           { n: '04', t: '裁剪与评审', s: '补规则、团队评审后使用', x: 542 },
         ].map((step, i) => (
           <g>

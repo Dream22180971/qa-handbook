@@ -10,7 +10,7 @@
 - 能力矩阵：`/skills/`（4 级 × 6 维 + 三条发展路径）
 - 术语表：`/glossary/`（46 条，中英对照，可实时筛选）
 - 工具箱：`/tools/`（10 个浏览器本地工具）
-- 资料下载：`/resources/`（9 份模板/测试数据/CI 配置，含 4 份 Markdown + Excel 文档模板）
+- 资料中心：`/resources/`（16 份规范、提示词、模板、测试数据与配置，均可在线阅读、复制、下载和切换；4 份文档模板提供 Markdown + Word + Excel，`python scripts/build-resource-docx.py` 可从 Markdown 重新生成 Word）
 - 站内搜索：`/search/`
 - SEO/GEO：sitemap、JSON-LD、`llms.txt`、`robots.txt`
 
