@@ -3,6 +3,7 @@ import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteWidgets from '../components/SiteWidgets.astro';
+import BookmarkHint from '../components/BookmarkHint.astro';
 import { SITE } from '../config';
 import { OG_IMAGE, breadcrumbJsonLd } from '../utils/seo';
 
@@ -81,5 +82,6 @@ const schemas = crumbs ? [...jsonLd, crumbs] : jsonLd;
     <main id="main"><slot /></main>
     <SiteFooter />
     <SiteWidgets />
+    <BookmarkHint />
   </body>
 </html>

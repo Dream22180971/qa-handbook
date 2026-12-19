@@ -1,0 +1,200 @@
+---
+const titleId = 'bookmark-hint-title';
+---
+
+<aside
+  class="bookmark-hint"
+  id="bookmark-hint"
+  data-bookmark-hint
+  aria-labelledby={titleId}
+  hidden
+>
+  <button class="bookmark-hint-close" type="button" data-bookmark-close aria-label="关闭收藏提示">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  </button>
+  <div class="bookmark-hint-main" data-bookmark-hint-main>
+    <span class="bookmark-hint-icon" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3.6L6 21V4.5Z" />
+      </svg>
+    </span>
+    <div class="bookmark-hint-copy">
+      <p class="bookmark-hint-kicker">如果这本手册帮到了你</p>
+      <p class="bookmark-hint-title" id={titleId}>觉得好用？点个收藏吧</p>
+      <p class="bookmark-hint-text">收藏后下次更好找，也能随时回来继续学。</p>
+    </div>
+    <div class="bookmark-hint-actions">
+      <button class="btn btn-small bookmark-hint-primary" type="button" data-bookmark-action>收藏本站</button>
+      <span class="bookmark-hint-tip">电脑可按 <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>D</kbd></span>
+    </div>
+  </div>
+
+  <div class="bookmark-hint-detail" data-bookmark-hint-detail hidden>
+    <p class="bookmark-hint-kicker">把本站加入收藏</p>
+    <p class="bookmark-hint-title">下次回来，直接点开</p>
+    <ul class="bookmark-hint-steps">
+      <li><span>电脑</span><span>按 <kbd>Ctrl</kbd> + <kbd>D</kbd>（Mac 按 <kbd>⌘</kbd> + <kbd>D</kbd>）</span></li>
+      <li><span>手机</span><span>浏览器菜单 → 收藏 / 加入书签</span></li>
+    </ul>
+    <div class="bookmark-hint-actions bookmark-hint-actions--detail">
+      <button class="btn btn-small bookmark-hint-primary" type="button" data-bookmark-copy>复制本站链接</button>
+      <button class="bookmark-hint-linkbtn" type="button" data-bookmark-done>我已收藏</button>
+    </div>
+  </div>
+</aside>
+
+<script>
+  const hint = document.querySelector<HTMLElement>('[data-bookmark-hint]');
+  if (hint) {
+    const KEY = 'qa-bookmark-hint-v1';
+    const DAY = 24 * 60 * 60 * 1000;
+    const main = hint.querySelector<HTMLElement>('[data-bookmark-hint-main]');
+    const detail = hint.querySelector<HTMLElement>('[data-bookmark-hint-detail]');
+    const actionBtn = hint.querySelector<HTMLButtonElement>('[data-bookmark-action]');
+    const copyBtn = hint.querySelector<HTMLButtonElement>('[data-bookmark-copy]');
+    const doneBtn = hint.querySelector<HTMLButtonElement>('[data-bookmark-done]');
+    const closeBtns = Array.from(hint.querySelectorAll<HTMLButtonElement>('[data-bookmark-close]'));
+
+    const standalone = window.matchMedia('(display-mode: standalone)').matches;
+    if (standalone || /^\/404(\.html)?\/?$/.test(window.location.pathname)) {
+      // 已安装为应用或 404 页不打扰
+    } else {
+      const readNext = (): number => {
+        try {
+          const raw = window.localStorage.getItem(KEY);
+          if (!raw) return 0;
+          const parsed = JSON.parse(raw) as { nextAt?: unknown };
+          return typeof parsed.nextAt === 'number' ? parsed.nextAt : 0;
+        } catch {
+          return 0;
+        }
+      };
+      const setNext = (days: number) => {
+        try {
+          window.localStorage.setItem(KEY, JSON.stringify({ nextAt: Date.now() + days * DAY }));
+        } catch {
+          // 私密模式或禁用存储时忽略
+        }
+      };
+
+      if (readNext() <= Date.now()) {
+        let shown = false;
+        let engaged = false;
+        let scheduled = false;
+        let openTimer: number | undefined;
+        let fallbackTimer: number | undefined;
+        let revealedAt = 0;
+
+        const dismiss = (days: number) => {
+          setNext(days);
+          hint.classList.remove('is-visible');
+          window.setTimeout(() => {
+            hint.hidden = true;
+          }, 280);
+          if (hint.contains(document.activeElement) && document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+          }
+        };
+
+        const show = () => {
+          if (shown || document.visibilityState !== 'visible') return;
+          const active = document.activeElement;
+          if (
+            active instanceof HTMLElement &&
+            (active.matches('input, textarea, select') || active.isContentEditable)
+          ) {
+            openTimer = window.setTimeout(show, 3000);
+            return;
+          }
+          shown = true;
+          revealedAt = Date.now();
+          setNext(7);
+          hint.hidden = false;
+          window.requestAnimationFrame(() => hint.classList.add('is-visible'));
+        };
+
+        const scheduleShow = (delay: number) => {
+          if (shown || scheduled) return;
+          scheduled = true;
+          openTimer = window.setTimeout(() => {
+            scheduled = false;
+            if (document.visibilityState === 'visible') show();
+            else openTimer = window.setTimeout(show, 4000);
+          }, delay);
+        };
+
+        const engage = () => {
+          if (engaged || shown) return;
+          engaged = true;
+          scheduleShow(4500);
+        };
+
+        const syncVisibility = () => {
+          if (shown) return;
+          if (document.visibilityState === 'hidden' && openTimer) {
+            window.clearTimeout(openTimer);
+            openTimer = undefined;
+            scheduled = false;
+          }
+        };
+
+        const onScroll = () => {
+          if (window.scrollY > 320) {
+            engage();
+            window.removeEventListener('scroll', onScroll);
+          }
+        };
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        document.addEventListener('click', (event) => {
+          const target = event.target;
+          if (target instanceof Element && target.closest('main button, main a, main summary, main [role="tab"]')) {
+            engage();
+          }
+        });
+        document.addEventListener('visibilitychange', syncVisibility);
+        if (window.scrollY > 320) engage();
+        fallbackTimer = window.setTimeout(engage, 14000);
+
+        actionBtn?.addEventListener('click', () => {
+          if (!main || !detail) return;
+          main.hidden = true;
+          detail.hidden = false;
+          hint.setAttribute('aria-label', '收藏本站方法');
+          copyBtn?.focus();
+        });
+
+        closeBtns.forEach((button) => {
+          button.addEventListener('click', () => dismiss(30));
+        });
+        doneBtn?.addEventListener('click', () => dismiss(30));
+
+        copyBtn?.addEventListener('click', async () => {
+          const url = `${window.location.origin}/`;
+          try {
+            await navigator.clipboard.writeText(url);
+            copyBtn.textContent = '已复制本站链接';
+          } catch {
+            copyBtn.textContent = '请手动复制地址栏';
+          }
+          window.setTimeout(() => {
+            if (shown) copyBtn.textContent = '复制本站链接';
+          }, 2400);
+        });
+
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && shown && hint.contains(document.activeElement)) {
+            dismiss(30);
+          }
+        });
+
+        window.addEventListener('pagehide', () => {
+          if (fallbackTimer) window.clearTimeout(fallbackTimer);
+          if (openTimer && !revealedAt) window.clearTimeout(openTimer);
+        });
+      }
+    }
+  }
+</script>

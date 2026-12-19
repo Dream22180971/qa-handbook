@@ -773,6 +773,221 @@ textarea {
   flex: none;
 }
 
+.bookmark-hint {
+  position: fixed;
+  left: clamp(0.75rem, 2vw, 1.6rem);
+  bottom: clamp(0.9rem, 2vw, 1.75rem);
+  z-index: 70;
+  width: min(23.5rem, calc(100vw - 1.5rem));
+  padding: 0.95rem 1rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 0.95rem;
+  box-shadow: var(--shadow-lg);
+  color: var(--ink);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity 0.24s ease, transform 0.24s ease, visibility 0.24s ease;
+}
+
+.bookmark-hint[hidden] {
+  display: none;
+}
+
+.bookmark-hint.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.bookmark-hint-main {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.55rem 0.7rem;
+  align-items: start;
+}
+
+.bookmark-hint-detail {
+  display: block;
+}
+
+.bookmark-hint-detail[hidden],
+.bookmark-hint-main[hidden] {
+  display: none;
+}
+
+.bookmark-hint-icon {
+  display: grid;
+  place-items: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  margin-top: 0.12rem;
+  border-radius: 0.65rem;
+  background: var(--lime);
+  color: #111512;
+}
+
+.bookmark-hint-copy {
+  min-width: 0;
+  padding-right: 1.35rem;
+}
+
+.bookmark-hint-kicker {
+  margin: 0 0 0.12rem;
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.bookmark-hint-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.bookmark-hint-text {
+  margin: 0.22rem 0 0;
+  font-size: 0.79rem;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+.bookmark-hint-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.bookmark-hint-close:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.bookmark-hint-actions {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.7rem;
+  margin-top: 0.15rem;
+}
+
+.bookmark-hint-actions--detail {
+  grid-column: auto;
+  margin-top: 0.75rem;
+}
+
+.bookmark-hint .bookmark-hint-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.bookmark-hint .bookmark-hint-primary:hover {
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+  color: var(--accent-contrast);
+}
+
+.bookmark-hint-tip {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--muted);
+}
+
+.bookmark-hint kbd {
+  display: inline-block;
+  padding: 0.05rem 0.32rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.32rem;
+  background: var(--paper-2);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.bookmark-hint-detail {
+  padding-right: 1.35rem;
+}
+
+.bookmark-hint-steps {
+  list-style: none;
+  display: grid;
+  gap: 0.42rem;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  font-size: 0.81rem;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+.bookmark-hint-steps li {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  gap: 0.6rem;
+}
+
+.bookmark-hint-steps li > span:first-child {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.bookmark-hint-linkbtn {
+  padding: 0.2rem 0.1rem;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  color: var(--muted);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.bookmark-hint-linkbtn:hover {
+  color: var(--ink);
+}
+
+@media (max-width: 700px) {
+  .bookmark-hint {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 4.6rem;
+    width: auto;
+    padding: 0.85rem 0.9rem 0.8rem;
+  }
+
+  .bookmark-hint-main {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bookmark-hint {
+    transition: none;
+  }
+}
+
 @keyframes heartPop {
   0% {
     transform: scale(1);
