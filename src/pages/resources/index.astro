@@ -6,6 +6,7 @@ import { SITE } from '../../config';
 
 const categoryIcons: Record<string, string> = { 规范与指南: 'book', 文档模板: 'doc', 测试数据: 'data', 配置模板: 'gear' };
 const categoryIds: Record<string, string> = { 规范与指南: 'guides', 文档模板: 'templates', 测试数据: 'data', 配置模板: 'config' };
+const categoryTones: Record<string, string> = { 规范与指南: '1', 文档模板: '4', 测试数据: '2', 配置模板: '3' };
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -73,7 +74,7 @@ const readableCount = RESOURCES.filter((r) => readerKindOf(r) !== null).length;
     const items = RESOURCES.filter((r) => r.category === category);
     if (items.length === 0) return null;
     return (
-      <section class="tool-group" id={`cat-${categoryIds[category]}`}>
+      <section class="tool-group" id={`cat-${categoryIds[category]}`} data-tone={categoryTones[category] || '1'}>
         <div class="tool-group-head">
           <span class="group-icon"><Icon name={categoryIcons[category] || 'doc'} /></span>
           <h2>{category}</h2>

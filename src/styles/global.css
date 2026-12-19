@@ -12107,3 +12107,280 @@ h3 {
   color: var(--ink-2);
 }
 
+/* ============================================================
+   内页卡片配色：分类色条、同色图标与步骤浅底
+   ============================================================ */
+
+/* 工具 / 资料：分类色只放在色条与图标上，正文保持白底 */
+
+.tool-group[data-tone] .group-icon {
+  background: var(--tone-soft);
+  color: var(--tone-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 32%, transparent);
+}
+
+.tool-group[data-tone] .tool-row,
+.tool-group[data-tone] .resource-row {
+  border-top: 3px solid var(--tone);
+}
+
+.tool-group[data-tone] .tool-row:hover {
+  border-color: color-mix(in srgb, var(--tone) 44%, var(--line));
+  border-top-color: var(--tone);
+}
+
+.tool-group[data-tone] .tool-row-icon {
+  background: var(--tone-soft);
+  color: var(--tone-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 26%, transparent);
+}
+
+/* 术语表：阅读层级色条 */
+
+.glossary-item {
+  position: relative;
+  overflow: hidden;
+}
+
+.glossary-item::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--gloss-tone, var(--line));
+}
+
+.glossary-item[data-level="basic"] {
+  --gloss-tone: var(--vol1);
+}
+
+.glossary-item[data-level="practice"] {
+  --gloss-tone: var(--vol2);
+}
+
+.glossary-item[data-level="advanced"] {
+  --gloss-tone: var(--vol3);
+}
+
+/* 示例库：按章节着色顶部细条与文件信息 */
+
+.example-card[data-chapter="1"] {
+  --example-tone: var(--vol1);
+  --example-ink: var(--vol1-ink);
+}
+
+.example-card[data-chapter="2"] {
+  --example-tone: var(--vol2);
+  --example-ink: var(--vol2-ink);
+}
+
+.example-card[data-chapter="3"] {
+  --example-tone: var(--vol3);
+  --example-ink: var(--vol3-ink);
+}
+
+.example-card[data-chapter="4"] {
+  --example-tone: var(--vol4);
+  --example-ink: var(--vol4-ink);
+}
+
+.example-card[data-chapter] {
+  border-top: 3px solid var(--example-tone, var(--line));
+}
+
+.example-card[data-chapter] .example-head .eyebrow {
+  color: var(--example-ink, var(--muted));
+}
+
+/* 更新记录：左侧时间轴色条与同色版本徽章 */
+
+.entry[data-tone] {
+  border-left: 3px solid var(--tone);
+}
+
+.entry[data-tone] .entry-version {
+  background: var(--tone-soft);
+  color: var(--tone-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 32%, transparent);
+}
+
+/* 联系与支持：入口卡片使用浅底与同色标签 */
+
+.support-card[data-tone] {
+  background: var(--tone-soft);
+  border-color: color-mix(in srgb, var(--tone) 30%, var(--line));
+  border-top: 3px solid var(--tone);
+}
+
+.support-card[data-tone] .side-eyebrow {
+  background: var(--surface);
+  color: var(--tone-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 34%, transparent);
+}
+
+.support-card[data-tone] .tool-hint {
+  background: color-mix(in srgb, var(--surface) 76%, transparent);
+}
+
+/* 关于页：四项概览全部使用浅色底 */
+
+.about-fact:nth-child(1) {
+  background: var(--vol3-soft);
+}
+
+/* AI 教学提示词：右侧说明卡片使用浅底与同色编号 */
+
+.ai-step-card[data-tone] {
+  background: var(--tone-soft);
+  border-color: color-mix(in srgb, var(--tone) 32%, var(--line));
+  border-top: 3px solid var(--tone);
+}
+
+.ai-step-card[data-tone] .ai-step-num {
+  color: var(--tone-ink);
+}
+
+/* 岗位与转岗：时间线浅底步骤，其余密集卡片保持白底加色条 */
+
+.career-intro p:nth-child(2) {
+  background: var(--vol1-soft);
+}
+
+.timeline li:nth-child(3n + 1) {
+  --tl-tone: var(--lime-deep);
+  --tl-soft: var(--lime-soft);
+  --tl-ink: var(--vol8-ink);
+}
+
+.timeline li:nth-child(3n + 2) {
+  --tl-tone: var(--vol1);
+  --tl-soft: var(--vol1-soft);
+  --tl-ink: var(--vol1-ink);
+}
+
+.timeline li:nth-child(3n + 3) {
+  --tl-tone: var(--vol2);
+  --tl-soft: var(--vol2-soft);
+  --tl-ink: var(--vol2-ink);
+}
+
+.timeline li {
+  border-color: color-mix(in srgb, var(--tl-tone, var(--line)) 30%, var(--line));
+  border-top: 3px solid var(--tl-tone, var(--line));
+  background: var(--tl-soft, var(--surface));
+}
+
+.timeline li:hover {
+  border-color: color-mix(in srgb, var(--tl-tone, var(--line)) 52%, var(--line));
+  border-top-color: var(--tl-tone, var(--line));
+}
+
+.timeline .stage {
+  background: var(--surface);
+  color: var(--tl-ink, var(--muted));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tl-tone, var(--line)) 28%, transparent);
+}
+
+.timeline li:nth-child(3n + 1) .tl-icon {
+  background: var(--lime);
+  color: #111512;
+}
+
+.timeline li:nth-child(3n + 2) .tl-icon {
+  background: var(--vol1);
+  color: var(--surface);
+}
+
+.timeline li:nth-child(3n + 3) .tl-icon {
+  background: var(--vol2);
+  color: var(--surface);
+}
+
+.role-card {
+  border-top: 3px solid var(--role-tone, var(--line));
+}
+
+.role-card:nth-child(3n + 1) {
+  --role-tone: var(--lime-deep);
+}
+
+.role-card:nth-child(3n + 2) {
+  --role-tone: var(--vol1);
+}
+
+.role-card:nth-child(3n + 3) {
+  --role-tone: var(--vol2);
+}
+
+.role-card:hover {
+  border-top-color: var(--role-tone, var(--line));
+}
+
+.switch-card {
+  border-top: 3px solid var(--sw-tone, var(--line));
+}
+
+.switch-card:nth-child(odd) {
+  --sw-tone: var(--lime-deep);
+}
+
+.switch-card:nth-child(even) {
+  --sw-tone: var(--vol1);
+}
+
+.switch-card:nth-child(even) .switch-icon {
+  background: var(--vol1-soft);
+  color: var(--vol1-ink);
+}
+
+.jd-list li {
+  border-top: 3px solid var(--jd-tone, var(--line));
+}
+
+.jd-list li:nth-child(4n + 1) {
+  --jd-tone: var(--lime-deep);
+  --jd-soft: var(--lime-soft);
+  --jd-ink: var(--vol8-ink);
+}
+
+.jd-list li:nth-child(4n + 2) {
+  --jd-tone: var(--vol1);
+  --jd-soft: var(--vol1-soft);
+  --jd-ink: var(--vol1-ink);
+}
+
+.jd-list li:nth-child(4n + 3) {
+  --jd-tone: var(--vol2);
+  --jd-soft: var(--vol2-soft);
+  --jd-ink: var(--vol2-ink);
+}
+
+.jd-list li:nth-child(4n + 4) {
+  --jd-tone: var(--vol3);
+  --jd-soft: var(--vol3-soft);
+  --jd-ink: var(--vol3-ink);
+}
+
+.jd-list li::before {
+  background: var(--jd-soft, var(--lime));
+  color: var(--jd-ink, #111512);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--jd-tone, var(--line)) 30%, transparent);
+}
+
+/* 能力矩阵：路径图标与顶部色条同色 */
+
+.path-col:nth-child(1) .path-col-icon {
+  background: var(--vol1-soft);
+  color: var(--vol1-ink);
+}
+
+.path-col:nth-child(2) .path-col-icon {
+  background: var(--vol3-soft);
+  color: var(--vol3-ink);
+}
+
+.path-col:nth-child(3) .path-col-icon {
+  background: var(--vol4-soft);
+  color: var(--vol4-ink);
+}
+

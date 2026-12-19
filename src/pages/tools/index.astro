@@ -4,6 +4,8 @@ import Icon from '../../components/Icon.astro';
 import { TOOLS, TOOL_GROUPS } from '../../data/tools';
 import { SITE } from '../../config';
 
+const groupTones = [2, 1, 6, 4, 7, 5];
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
@@ -24,11 +26,11 @@ const jsonLd = {
   description="软件测试本地工具箱：测试数据生成器、边界值用例生成器、JSON 格式化、时间戳转换、编码转换、UUID、正则测试、文本 Diff、JWT 解析、缺陷报告生成器。"
   jsonLd={[jsonLd]}
 >
-  {TOOL_GROUPS.map((group) => {
+  {TOOL_GROUPS.map((group, groupIndex) => {
     const tools = TOOLS.filter((t) => t.group === group);
     if (tools.length === 0) return null;
     return (
-      <section class="tool-group">
+      <section class="tool-group" data-tone={String(groupTones[groupIndex] ?? ((groupIndex % 8) + 1))}>
         <div class="tool-group-head">
           <span class="group-icon"><Icon name="gear" /></span>
           <h2>{group}</h2>

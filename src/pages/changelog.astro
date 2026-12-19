@@ -9,8 +9,8 @@ import { CHANGELOG, ROADMAP } from '../data/changelog';
   description="软件测试入门手册更新记录：教材章节发布、修订与工具更新日志。"
   narrow
 >
-  {CHANGELOG.map((entry) => (
-    <section class="entry" id={entry.version}>
+  {CHANGELOG.map((entry, index) => (
+    <section class="entry" id={entry.version} data-tone={String((index % 8) + 1)}>
       <div class="entry-head">
         <span class="entry-version">{entry.version}</span>
         <h2>{entry.title}</h2>
