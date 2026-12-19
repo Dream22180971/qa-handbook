@@ -42,7 +42,7 @@ const readableCount = RESOURCES.filter((r) => readerKindOf(r) !== null).length;
             <rect x={step.x} y="18" width="162" height="66" rx="2" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.3" />
             <line x1={step.x} y1="18" x2={step.x + 162} y2="18" stroke="var(--accent)" stroke-width="3" />
             <text x={step.x + 12} y="40" font-size="11" fill="var(--seal)" font-weight="700">{step.n}</text>
-            <text x={step.x + 12} y="59" font-size="13.5" font-weight="700" style="font-family: var(--font-serif)">{step.t}</text>
+            <text x={step.x + 12} y="59" font-size="13.5" font-weight="700" fill="var(--ink)" style="font-family: var(--font-serif)">{step.t}</text>
             <text x={step.x + 12} y="75" font-size="10" fill="var(--muted)">{step.s}</text>
             {i < 3 && (
               <g>

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getCollection, getEntry, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import AiPromptWorkbench from '../../components/AiPromptWorkbench.astro';
 import { SITE } from '../../config';
 import {
   RESOURCE_CATEGORIES,
@@ -13,10 +14,10 @@ import {
   type ResourceReaderKind,
 } from '../../data/resources';
 import {
-  AI_TUTOR_GOALS,
-  AI_TUTOR_BASE_PROMPT,
   AI_BOUNDARY_LINE,
-  buildAiTutorPrompt,
+  AI_PROMPT_SCOPE,
+  AI_PROMPT_UPDATED,
+  AI_PROMPT_VERSION,
 } from '../../data/ai-tutor';
 import { buildQaSkillFiles, buildQaSkillPackText } from '../../lib/qa-skill';
 
@@ -86,8 +87,6 @@ const codeLanguage = codeHref.endsWith('.yaml') || codeHref.endsWith('.yml')
         ? 'Dockerfile'
         : '文本';
 
-const aiInitialGoal = AI_TUTOR_GOALS[0]!;
-const aiInitialPrompt = buildAiTutorPrompt(aiInitialGoal.id);
 const skillFiles = kind === 'skill' ? buildQaSkillFiles() : [];
 const skillPackText = kind === 'skill' ? buildQaSkillPackText() : '';
 const initialSkillFile = skillFiles[0];
@@ -96,7 +95,7 @@ const scriptData =
   kind === 'markdown' || kind === 'code'
     ? { kind: 'text', text: raw }
     : kind === 'ai-tutor'
-      ? { kind: 'ai', base: AI_TUTOR_BASE_PROMPT, goals: AI_TUTOR_GOALS }
+      ? { kind: 'none' }
       : { kind: 'skill', files: skillFiles, pack: skillPackText };
 
 const embedJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
@@ -131,9 +130,9 @@ const kindLabel =
 const initialStatus =
   kind === 'markdown' || kind === 'code'
     ? '可复制全文或下载文件；代码块内也可单独复制。'
-    : kind === 'ai-tutor'
-      ? '切换学习目标后，可复制当前提示词或下载 Markdown 文件。'
-      : '切换上方文件标签，可复制当前文件、整套 Skill 或下载 ZIP。';
+    : kind === 'skill'
+      ? '切换上方文件标签，可复制当前文件、整套 Skill 或下载 ZIP。'
+      : '';
 
 const skillTabLabel = (index: number, label: string) =>
   index === 0 ? '入口与规则' : label.replace(/^阶段\s*\d+\s*·\s*/, '');
@@ -209,41 +208,37 @@ const skillTabLabel = (index: number, label: string) =>
           <span>{READABLE_RESOURCES.length} 份资料可在线阅读与切换</span>
         </div>
 
-        <div class="resource-toolbar" role="group" aria-label="资料操作">
-          {(kind === 'markdown' || kind === 'code') && (
-            <>
-              <button type="button" class="btn" id="resource-copy">复制全文</button>
-              {resource.files.map((file) => (
-                <a
-                  class="btn btn-ghost"
-                  href={file.href}
-                  download={file.download === false ? undefined : ''}
-                >
-                  {file.label} {file.download === false ? '→' : '↓'}
-                </a>
-              ))}
-            </>
-          )}
+        {kind !== 'ai-tutor' && (
+          <>
+            <div class="resource-toolbar" role="group" aria-label="资料操作">
+              {(kind === 'markdown' || kind === 'code') && (
+                <>
+                  <button type="button" class="btn" id="resource-copy">复制全文</button>
+                  {resource.files.map((file) => (
+                    <a
+                      class="btn btn-ghost"
+                      href={file.href}
+                      download={file.download === false ? undefined : ''}
+                    >
+                      {file.label} {file.download === false ? '→' : '↓'}
+                    </a>
+                  ))}
+                </>
+              )}
 
-          {kind === 'ai-tutor' && (
-            <>
-              <button type="button" class="btn" id="ai-copy-prompt">复制当前提示词</button>
-              <button type="button" class="btn btn-ghost" id="ai-download-prompt">下载提示词 .md</button>
-              <a class="btn btn-ghost" href="/ai-tutor/">完整 AI 教学页 →</a>
-            </>
-          )}
-
-          {kind === 'skill' && (
-            <>
-              <button type="button" class="btn" id="skill-copy-current">复制当前文件</button>
-              <button type="button" class="btn btn-ghost" id="skill-copy-all">复制整套 Skill</button>
-              <button type="button" class="btn btn-ghost" id="skill-download-current">下载当前文件 .md</button>
-              <a class="btn btn-ghost" href="/resources/qa-workflow-skill.zip" download>下载 Skill 包 ZIP ↓</a>
-              <a class="btn btn-ghost" href="/ai-tutor/">8 阶段互动页 →</a>
-            </>
-          )}
-        </div>
-        <p class="ai-status resource-status" id="resource-status" aria-live="polite">{initialStatus}</p>
+              {kind === 'skill' && (
+                <>
+                  <button type="button" class="btn" id="skill-copy-current">复制当前文件</button>
+                  <button type="button" class="btn btn-ghost" id="skill-copy-all">复制整套 Skill</button>
+                  <button type="button" class="btn btn-ghost" id="skill-download-current">下载当前文件 .md</button>
+                  <a class="btn btn-ghost" href="/resources/qa-workflow-skill.zip" download>下载 Skill 包 ZIP ↓</a>
+                  <a class="btn btn-ghost" href="/ai-tutor/?mode=workflow">8 阶段互动页 →</a>
+                </>
+              )}
+            </div>
+            <p class="ai-status resource-status" id="resource-status" aria-live="polite">{initialStatus}</p>
+          </>
+        )}
       </header>
 
       {kind === 'markdown' && toc.length > 2 && (
@@ -272,30 +267,14 @@ const skillTabLabel = (index: number, label: string) =>
       )}
 
       {kind === 'ai-tutor' && (
-        <section class="resource-ai-reader" aria-labelledby="resource-ai-title">
-          <div class="resource-ai-form">
-            <label for="resource-ai-goal">选择学习目标</label>
-            <select id="resource-ai-goal">
-              {AI_TUTOR_GOALS.map((goal, index) => (
-                <option value={goal.id} selected={index === 0}>{goal.label}</option>
-              ))}
-            </select>
-            <p id="resource-ai-note">{aiInitialGoal.note}</p>
-          </div>
-
-          <div class="ai-preview-head">
-            <h2 id="resource-ai-title">教学提示词预览</h2>
-            <span class="ai-count" id="resource-ai-count">{aiInitialPrompt.length.toLocaleString('zh-CN')} 字符</span>
-          </div>
-          <pre class="ai-preview resource-ai-preview" id="resource-ai-preview" tabindex="0">{aiInitialPrompt}</pre>
-
+        <section class="resource-ai-reader" aria-label="AI 教学提示词与 8 阶段流程">
+          <AiPromptWorkbench variant="reader" />
           <div class="resource-notice">
             <p>
-              这里展示可直接使用的基础教学提示词；需要「提示词 + 已发布正文」或下载完整教学包，请打开
-              <a href="/ai-tutor/">AI 教学提示词互动页</a>。{AI_BOUNDARY_LINE}
+              本页与 <a href="/ai-tutor/">AI 教学提示词页</a> 使用同一份数据与交互组件（版本 {AI_PROMPT_VERSION} · 同步 {AI_PROMPT_SCOPE} · 更新 {AI_PROMPT_UPDATED}），预览、复制与下载内容保持一致。{AI_BOUNDARY_LINE}
             </p>
             <p>
-              只想按测试流程分阶段执行？查看
+              需要按测试流程分阶段执行的 Skill 文件？查看
               <a href="/resources/qa-workflow-skill/">测试流程通用 Skill（8 阶段）</a>，可切换查看 SKILL.md 与 8 个阶段文件。
             </p>
           </div>
@@ -330,7 +309,7 @@ const skillTabLabel = (index: number, label: string) =>
             <p>
               每个标签对应 Skill 包中的一个文件。可以复制单个文件、复制整套内容，或下载 ZIP 包；解压后把
               <code>qa-workflow</code> 目录放入所用 Agent 的 Skills 目录即可。阶段提示词也可在
-              <a href="/ai-tutor/">AI 教学提示词互动页</a> 中切换复制。
+              <a href="/ai-tutor/?mode=workflow">AI 教学提示词互动页</a> 中切换复制。
             </p>
           </div>
         </section>
@@ -361,22 +340,14 @@ const skillTabLabel = (index: number, label: string) =>
 
   <script type="application/json" id="resource-data" is:inline set:html={embedJson(scriptData)}></script>
   <script>
-    interface ReaderGoal {
-      id: string;
-      label: string;
-      note: string;
-      text: string;
-    }
     interface ReaderSkillFile {
       name: string;
       label: string;
       data: string;
     }
     interface ReaderData {
-      kind: 'text' | 'ai' | 'skill';
+      kind: 'text' | 'none' | 'skill';
       text?: string;
-      base?: string;
-      goals?: ReaderGoal[];
       files?: ReaderSkillFile[];
       pack?: string;
     }
@@ -545,60 +516,6 @@ const skillTabLabel = (index: number, label: string) =>
         head.append(lang, button);
         pre.parentNode?.insertBefore(wrapper, pre);
         wrapper.append(head, pre);
-      });
-    }
-
-    /* ---------- AI 教学提示词阅读 ---------- */
-    if (data.kind === 'ai') {
-      const select = document.getElementById('resource-ai-goal') as HTMLSelectElement | null;
-      const note = document.getElementById('resource-ai-note');
-      const preview = document.getElementById('resource-ai-preview');
-      const count = document.getElementById('resource-ai-count');
-      const copyBtn = document.getElementById('ai-copy-prompt') as HTMLButtonElement | null;
-      const downloadBtn = document.getElementById('ai-download-prompt') as HTMLButtonElement | null;
-      const goals = data.goals || [];
-
-      function currentGoal(): ReaderGoal | undefined {
-        return goals.find((goal) => goal.id === select?.value) ?? goals[0];
-      }
-      function buildPrompt(): string {
-        const goal = currentGoal();
-        return (data.base || '').replace('{{GOAL}}', goal?.text ?? '');
-      }
-      function renderPrompt() {
-        const prompt = buildPrompt();
-        const goal = currentGoal();
-        if (preview) preview.textContent = prompt;
-        if (count) count.textContent = `${formatNumber(prompt.length)} 字符`;
-        if (note && goal) note.textContent = goal.note;
-      }
-
-      try {
-        const saved = localStorage.getItem('qa-ai-goal');
-        if (saved && select && goals.some((goal) => goal.id === saved)) select.value = saved;
-      } catch {
-        /* ignore */
-      }
-      renderPrompt();
-
-      select?.addEventListener('change', () => {
-        renderPrompt();
-        try {
-          if (select) localStorage.setItem('qa-ai-goal', select.value);
-        } catch {
-          /* ignore */
-        }
-      });
-
-      copyBtn?.addEventListener('click', () => {
-        const prompt = buildPrompt();
-        void copyWithButton(copyBtn, prompt, `已复制教学提示词（约 ${formatNumber(prompt.length)} 字符）。`);
-      });
-
-      downloadBtn?.addEventListener('click', () => {
-        const prompt = buildPrompt();
-        downloadText('软件测试入门手册-AI教学提示词.md', `${prompt}\n`);
-        setStatus(`已生成并开始下载「软件测试入门手册-AI教学提示词.md」（约 ${Math.ceil(prompt.length / 1024)} KB）。`);
       });
     }
 

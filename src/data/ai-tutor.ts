@@ -4,6 +4,10 @@ import { GLOSSARY } from './glossary';
 import { TOOLS } from './tools';
 import { RESOURCES } from './resources';
 
+export const AI_PROMPT_VERSION = 'v2.0';
+export const AI_PROMPT_UPDATED = '2026-12-19';
+export const AI_PROMPT_SCOPE = `${VOLUMES.length} 卷 ${CHAPTERS.length} 章`;
+
 export interface AiTutorGoal {
   id: string;
   label: string;

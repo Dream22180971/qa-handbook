@@ -68,7 +68,7 @@ export const GET: APIRoute = () => {
   lines.push('## 其他页面');
   lines.push('');
   lines.push(`- [完整教材文本 llms-full.txt](${abs('/llms-full.txt')})：已发布章节全文（图示省略）、术语表、工具、资料与示例清单，便于模型直接引用`);
-  lines.push(`- [AI 教学提示词](${abs('/resources/ai-teaching-prompts/')})：教学提示词可在线阅读、切换学习目标并复制；互动生成器与教学包见 ${abs('/ai-tutor/')}`);
+  lines.push(`- [AI 教学提示词](${abs('/resources/ai-teaching-prompts/')})：统一版本的互动工作台，可切换 4 种学习目标的教学提示词与 8 个测试流程阶段提示词，在线预览、复制或下载；独立入口见 ${abs('/ai-tutor/')}`);
   lines.push(`- [测试流程通用 Skill](${abs('/resources/qa-workflow-skill/')})：在线阅读 SKILL.md 与 8 个阶段 references，支持复制单文件、整套复制和下载 ZIP`);
   lines.push(`- [教材地图](${abs('/learn/')})`);
   lines.push(`- [示例库](${abs('/examples/')})`);

@@ -1,0 +1,714 @@
+---
+import { SITE } from '../config';
+import { CHAPTERS, PUBLISHED_CHAPTERS, VOLUMES } from '../data/chapters';
+import {
+  AI_PROMPT_SCOPE,
+  AI_PROMPT_UPDATED,
+  AI_PROMPT_VERSION,
+  AI_TUTOR_BASE_PROMPT,
+  AI_TUTOR_GOALS,
+  buildAiTutorPrompt,
+} from '../data/ai-tutor';
+import {
+  QA_WORKFLOW_COMMON,
+  QA_WORKFLOW_ROUTER,
+  QA_WORKFLOW_STAGES,
+} from '../data/qa-workflow';
+
+interface Props {
+  variant?: 'page' | 'reader';
+}
+
+const { variant = 'page' } = Astro.props;
+const initialGoal = AI_TUTOR_GOALS[0]!;
+const initialStage = QA_WORKFLOW_STAGES[0]!;
+const initialPrompt = buildAiTutorPrompt(initialGoal.id);
+
+const workbenchData = {
+  siteName: SITE.name,
+  siteUrl: SITE.url,
+  meta: {
+    version: AI_PROMPT_VERSION,
+    updated: AI_PROMPT_UPDATED,
+    scope: AI_PROMPT_SCOPE,
+    bookTotal: CHAPTERS.length,
+    bookPublished: PUBLISHED_CHAPTERS.length,
+    volumes: VOLUMES.length,
+  },
+  basePrompt: AI_TUTOR_BASE_PROMPT,
+  goals: AI_TUTOR_GOALS,
+  workflow: {
+    router: QA_WORKFLOW_ROUTER,
+    common: QA_WORKFLOW_COMMON,
+    stages: QA_WORKFLOW_STAGES,
+  },
+};
+const embeddedData = JSON.stringify(workbenchData).replace(/</g, '\\u003c');
+---
+
+<section class:list={['aiw', `aiw--${variant}`]} data-ai-workbench aria-label="AI 提示词工作台">
+  <div class="aiw-top">
+    <div class="aiw-mode-tabs" role="tablist" aria-label="选择提示词类型">
+      <button
+        type="button"
+        class="aiw-mode-tab"
+        id="aiw-mode-tutor"
+        role="tab"
+        aria-selected="true"
+        aria-controls="aiw-panel-tutor"
+        tabindex="0"
+        data-mode="tutor"
+      >
+        <span class="aiw-mode-num">01</span>
+        <span class="aiw-mode-copy">
+          <strong>教学提示词</strong>
+          <small>让 AI 当助教 · 4 种学习目标</small>
+        </span>
+      </button>
+      <button
+        type="button"
+        class="aiw-mode-tab"
+        id="aiw-mode-workflow"
+        role="tab"
+        aria-selected="false"
+        aria-controls="aiw-panel-workflow"
+        tabindex="-1"
+        data-mode="workflow"
+      >
+        <span class="aiw-mode-num">02</span>
+        <span class="aiw-mode-copy">
+          <strong>8 阶段测试流程</strong>
+          <small>让 AI 执行测试任务 · 按阶段交接</small>
+        </span>
+      </button>
+    </div>
+    <p class="aiw-version" title={`提示词 ${AI_PROMPT_VERSION}，更新于 ${AI_PROMPT_UPDATED}`}>
+      <span class="aiw-version-badge">统一版本 {AI_PROMPT_VERSION}</span>
+      <span>同步教材 {AI_PROMPT_SCOPE} · 更新 {AI_PROMPT_UPDATED}</span>
+    </p>
+  </div>
+
+  <div class="aiw-controls" id="aiw-panel-tutor" role="tabpanel" aria-labelledby="aiw-mode-tutor" data-panel="tutor">
+    <div class="aiw-controls-head">
+      <span class="aiw-kicker">Step 01 · 选择学习目标</span>
+      <h2>你想让 AI 怎么教？</h2>
+    </div>
+    <div class="aiw-goal-grid" role="radiogroup" aria-label="选择学习目标">
+      {AI_TUTOR_GOALS.map((goal, index) => (
+        <button
+          type="button"
+          class="aiw-goal"
+          role="radio"
+          aria-checked={index === 0 ? 'true' : 'false'}
+          tabindex={index === 0 ? '0' : '-1'}
+          data-goal-id={goal.id}
+        >
+          <span class="aiw-goal-num">{String(index + 1).padStart(2, '0')}</span>
+          <strong>{goal.label}</strong>
+          <small>{goal.note}</small>
+        </button>
+      ))}
+    </div>
+    <p class="aiw-goal-note" id="aiw-goal-note">{initialGoal.note}</p>
+  </div>
+
+  <div class="aiw-controls" id="aiw-panel-workflow" role="tabpanel" aria-labelledby="aiw-mode-workflow" data-panel="workflow" hidden>
+    <div class="aiw-controls-head">
+      <span class="aiw-kicker">Step 01 · 选择测试阶段</span>
+      <h2>这次让 AI 做哪一步？</h2>
+    </div>
+    <div class="aiw-stage-tabs" role="group" aria-label="选择测试阶段">
+      {QA_WORKFLOW_STAGES.map((stage, index) => (
+        <button
+          type="button"
+          class="aiw-stage-tab"
+          data-stage-id={stage.id}
+          aria-pressed={index === 0 ? 'true' : 'false'}
+        >
+          <b>{stage.id}</b>
+          <span>{stage.tab}</span>
+        </button>
+      ))}
+    </div>
+    <div class="aiw-stage-brief" aria-live="polite">
+      <p class="aiw-stage-summary" id="aiw-stage-summary">{initialStage.summary}</p>
+      <div class="aiw-stage-meta">
+        <div><span>输入</span><p id="aiw-stage-input">{initialStage.input}</p></div>
+        <div><span>产出</span><p id="aiw-stage-output">{initialStage.output}</p></div>
+        <div><span>结束条件</span><p id="aiw-stage-exit">{initialStage.exit}</p></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="aiw-preview is-collapsed" id="aiw-preview-card" aria-labelledby="aiw-preview-title">
+    <header class="aiw-preview-bar">
+      <div class="aiw-preview-title-wrap">
+        <span class="aiw-preview-kicker" id="aiw-preview-version">当前预览 · 教学提示词</span>
+        <h3 id="aiw-preview-title">零基础系统学习</h3>
+      </div>
+      <div class="aiw-preview-tools">
+        <span class="ai-count" id="aiw-count">{initialPrompt.length.toLocaleString('zh-CN')} 字符</span>
+        <button type="button" class="btn btn-small aiw-copy" id="aiw-copy-current">复制当前内容</button>
+        <button type="button" class="btn btn-ghost btn-small aiw-expand" id="aiw-expand" aria-expanded="false">展开全文</button>
+      </div>
+    </header>
+
+    <div class="aiw-doc-frame">
+      <div class="aiw-doc-wrap" id="aiw-doc-wrap">
+        <div class="aiw-doc" id="aiw-preview" tabindex="0" role="region" aria-label="提示词预览">
+          <pre class="aiw-raw">{initialPrompt}</pre>
+        </div>
+      </div>
+    </div>
+
+    <footer class="aiw-preview-foot">
+      <div class="aiw-foot-actions" data-actions="tutor">
+        <button type="button" class="btn btn-ghost btn-small" id="aiw-copy-full">复制提示词 + 已发布正文</button>
+        <button type="button" class="btn btn-ghost btn-small" id="aiw-download-pack">下载教学包 .md</button>
+      </div>
+      <div class="aiw-foot-actions" data-actions="workflow" hidden>
+        <button type="button" class="btn btn-ghost btn-small" id="aiw-copy-workflow-pack">复制全流程提示词包</button>
+        <button type="button" class="btn btn-ghost btn-small" id="aiw-download-workflow-pack">下载全流程包 .md</button>
+      </div>
+      <p class="aiw-status" id="aiw-status" aria-live="polite">
+        选择后预览会同步更新；顶部「复制当前内容」复制正在查看的提示词，下方按钮用于完整包。
+      </p>
+    </footer>
+  </section>
+
+  <script type="application/json" id="aiw-data" is:inline set:html={embeddedData}></script>
+  <script>
+    interface AiGoal {
+      id: string;
+      label: string;
+      note: string;
+      text: string;
+    }
+
+    interface AiStage {
+      id: string;
+      tab: string;
+      title: string;
+      summary: string;
+      input: string;
+      output: string;
+      exit: string;
+      prompt: string;
+    }
+
+    interface WorkbenchData {
+      siteName: string;
+      siteUrl: string;
+      meta: {
+        version: string;
+        updated: string;
+        scope: string;
+        bookTotal: number;
+        bookPublished: number;
+        volumes: number;
+      };
+      basePrompt: string;
+      goals: AiGoal[];
+      workflow: {
+        router: string;
+        common: string;
+        stages: AiStage[];
+      };
+    }
+
+    type WorkbenchMode = 'tutor' | 'workflow';
+
+    const root = document.querySelector<HTMLElement>('[data-ai-workbench]');
+    const dataEl = document.getElementById('aiw-data');
+    if (root && dataEl) {
+      const data = JSON.parse(dataEl.textContent || '{}') as WorkbenchData;
+      const modeTabs = Array.from(root.querySelectorAll<HTMLButtonElement>('.aiw-mode-tab'));
+      const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-panel]'));
+      const goalButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('.aiw-goal'));
+      const stageButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('.aiw-stage-tab'));
+      const footGroups = Array.from(root.querySelectorAll<HTMLElement>('[data-actions]'));
+      const previewCard = document.getElementById('aiw-preview-card');
+      const docWrap = document.getElementById('aiw-doc-wrap');
+      const preview = document.getElementById('aiw-preview');
+      const previewTitle = document.getElementById('aiw-preview-title');
+      const previewVersion = document.getElementById('aiw-preview-version');
+      const count = document.getElementById('aiw-count');
+      const status = document.getElementById('aiw-status');
+      const expandBtn = document.getElementById('aiw-expand') as HTMLButtonElement | null;
+      const copyCurrentBtn = document.getElementById('aiw-copy-current') as HTMLButtonElement | null;
+      const copyFullBtn = document.getElementById('aiw-copy-full') as HTMLButtonElement | null;
+      const downloadPackBtn = document.getElementById('aiw-download-pack') as HTMLButtonElement | null;
+      const copyWorkflowPackBtn = document.getElementById('aiw-copy-workflow-pack') as HTMLButtonElement | null;
+      const downloadWorkflowPackBtn = document.getElementById('aiw-download-workflow-pack') as HTMLButtonElement | null;
+      const goalNote = document.getElementById('aiw-goal-note');
+      const stageSummary = document.getElementById('aiw-stage-summary');
+      const stageInput = document.getElementById('aiw-stage-input');
+      const stageOutput = document.getElementById('aiw-stage-output');
+      const stageExit = document.getElementById('aiw-stage-exit');
+
+      const goals = data.goals ?? [];
+      const stages = data.workflow?.stages ?? [];
+      let mode: WorkbenchMode = 'tutor';
+      let goalId = goals[0]?.id ?? '';
+      let stageId = stages[0]?.id ?? '';
+      let currentText = '';
+      let expanded = false;
+      let fullTextCache: string | null = null;
+      const feedbackTimers = new WeakMap<HTMLButtonElement, number>();
+
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const hash = window.location.hash.replace('#', '');
+        const queryMode = params.get('mode') || (hash === 'workflow' ? 'workflow' : '');
+        const savedMode = localStorage.getItem('qa-ai-mode');
+        if (queryMode === 'workflow' || queryMode === 'tutor') mode = queryMode;
+        else if (savedMode === 'workflow' || savedMode === 'tutor') mode = savedMode;
+
+        const savedGoal = localStorage.getItem('qa-ai-goal');
+        if (savedGoal && goals.some((goal) => goal.id === savedGoal)) goalId = savedGoal;
+        const savedStage = localStorage.getItem('qa-ai-workflow-stage');
+        if (savedStage && stages.some((stage) => stage.id === savedStage)) stageId = savedStage;
+      } catch {
+        /* localStorage 不可用时使用默认值 */
+      }
+
+      function formatNumber(value: number): string {
+        return value.toLocaleString('zh-CN');
+      }
+
+      function currentGoal(): AiGoal {
+        return goals.find((goal) => goal.id === goalId) ?? goals[0]!;
+      }
+
+      function currentStage(): AiStage {
+        return stages.find((stage) => stage.id === stageId) ?? stages[0]!;
+      }
+
+      function tutorPrompt(): string {
+        return (data.basePrompt || '').replace('{{GOAL}}', currentGoal().text);
+      }
+
+      function stagePrompt(stage: AiStage = currentStage()): string {
+        return `【通用规则】\n${data.workflow.common}\n\n${stage.prompt}`;
+      }
+
+      function setStatus(message: string, isError = false) {
+        if (!status) return;
+        status.textContent = message;
+        status.classList.toggle('is-error', isError);
+      }
+
+      async function copyText(text: string): Promise<void> {
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return;
+          } catch {
+            /* 使用下方回退方案 */
+          }
+        }
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.top = '-2000px';
+        document.body.appendChild(area);
+        area.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch {
+          ok = false;
+        }
+        area.remove();
+        if (!ok) throw new Error('浏览器未允许自动复制');
+      }
+
+      function flashButton(button: HTMLButtonElement, ok: boolean) {
+        if (!button.dataset.label) button.dataset.label = button.textContent?.trim() || '复制';
+        const label = button.dataset.label;
+        const previous = feedbackTimers.get(button);
+        if (previous) window.clearTimeout(previous);
+        button.classList.toggle('is-copied', ok);
+        button.classList.toggle('is-failed', !ok);
+        button.textContent = ok ? '已复制' : '复制失败';
+        button.setAttribute('aria-live', 'polite');
+        const timer = window.setTimeout(() => {
+          button.textContent = label;
+          button.classList.remove('is-copied', 'is-failed');
+        }, 1700);
+        feedbackTimers.set(button, timer);
+      }
+
+      function clearFeedback(button: HTMLButtonElement) {
+        const timer = feedbackTimers.get(button);
+        if (timer) window.clearTimeout(timer);
+        if (button.dataset.label) button.textContent = button.dataset.label;
+        button.classList.remove('is-copied', 'is-failed');
+      }
+
+      async function copyAndReport(button: HTMLButtonElement, text: string, message: string) {
+        try {
+          await copyText(text);
+          flashButton(button, true);
+          setStatus(message);
+        } catch (error) {
+          const reason = error instanceof Error ? error.message : '复制失败';
+          flashButton(button, false);
+          setStatus(`复制失败：${reason}。可以展开预览后手动选中复制。`, true);
+        }
+      }
+
+      function renderStructuredPrompt(target: HTMLElement, text: string) {
+        target.replaceChildren();
+        const lines = text.split(/\r?\n/);
+        let activeList: HTMLOListElement | HTMLUListElement | null = null;
+        let activeListType: 'ol' | 'ul' | null = null;
+        const flushList = () => {
+          activeList = null;
+          activeListType = null;
+        };
+
+        for (const rawLine of lines) {
+          const line = rawLine.replace(/\s+$/, '');
+          if (!line.trim()) {
+            flushList();
+            continue;
+          }
+
+          const headingMatch = line.match(/^#\s+(.+)$/);
+          if (headingMatch) {
+            flushList();
+            const heading = document.createElement('h4');
+            heading.className = 'aiw-doc-h';
+            heading.textContent = headingMatch[1]!;
+            target.append(heading);
+            continue;
+          }
+
+          const sectionMatch = line.match(/^【(.+)】$/);
+          if (sectionMatch) {
+            flushList();
+            const section = document.createElement('h4');
+            section.className = 'aiw-doc-section';
+            section.textContent = `【${sectionMatch[1]}】`;
+            target.append(section);
+            continue;
+          }
+
+          const orderedMatch = line.match(/^(\d+)\.\s+(.+)$/);
+          if (orderedMatch) {
+            if (activeListType !== 'ol') {
+              flushList();
+              const list = document.createElement('ol');
+              list.className = 'aiw-doc-list';
+              target.append(list);
+              activeList = list;
+              activeListType = 'ol';
+            }
+            const item = document.createElement('li');
+            item.textContent = orderedMatch[2]!;
+            activeList?.append(item);
+            continue;
+          }
+
+          const bulletMatch = line.match(/^[-*•]\s+(.+)$/);
+          if (bulletMatch) {
+            if (activeListType !== 'ul') {
+              flushList();
+              const list = document.createElement('ul');
+              list.className = 'aiw-doc-list';
+              target.append(list);
+              activeList = list;
+              activeListType = 'ul';
+            }
+            const item = document.createElement('li');
+            item.textContent = bulletMatch[1]!;
+            activeList?.append(item);
+            continue;
+          }
+
+          flushList();
+          const labelMatch = line.match(/^([^：:\n]{1,14})[：:](.*)$/);
+          if (labelMatch) {
+            const row = document.createElement('p');
+            row.className = 'aiw-doc-line';
+            const label = document.createElement('strong');
+            label.textContent = `${labelMatch[1]}：`;
+            row.append(label);
+            if (labelMatch[2]?.trim()) {
+              const body = document.createElement('span');
+              body.textContent = labelMatch[2].trim();
+              row.append(body);
+            }
+            target.append(row);
+          } else {
+            const paragraph = document.createElement('p');
+            paragraph.className = 'aiw-doc-p';
+            paragraph.textContent = line;
+            target.append(paragraph);
+          }
+        }
+      }
+
+      function syncExpandState() {
+        if (!previewCard || !docWrap || !expandBtn) return;
+        previewCard.classList.toggle('is-collapsed', !expanded);
+
+        if (expanded) {
+          previewCard.classList.remove('is-short');
+          expandBtn.hidden = false;
+          expandBtn.textContent = '收起预览';
+          expandBtn.setAttribute('aria-expanded', 'true');
+          return;
+        }
+
+        previewCard.classList.remove('is-short');
+        const isShort = docWrap.scrollHeight <= docWrap.clientHeight + 4;
+        previewCard.classList.toggle('is-short', isShort);
+        expandBtn.hidden = isShort;
+        expandBtn.textContent = '展开全文';
+        expandBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      function renderPreview() {
+        const goal = currentGoal();
+        const stage = currentStage();
+        const isTutor = mode === 'tutor';
+        currentText = isTutor ? tutorPrompt() : stagePrompt(stage);
+
+        if (preview) renderStructuredPrompt(preview, currentText);
+        if (count) count.textContent = `${formatNumber(currentText.length)} 字符`;
+        if (previewVersion) {
+          previewVersion.textContent = isTutor
+            ? '当前预览 · 教学提示词'
+            : `当前预览 · 阶段提示词（阶段 ${stage.id} / ${stages.length}）`;
+        }
+        if (previewTitle) {
+          previewTitle.textContent = isTutor ? `教学提示词 · ${goal.label}` : stage.title;
+        }
+
+        goalButtons.forEach((button) => {
+          const selected = button.dataset.goalId === goal.id;
+          button.setAttribute('aria-checked', String(selected));
+          button.tabIndex = selected ? 0 : -1;
+        });
+        stageButtons.forEach((button) => {
+          button.setAttribute('aria-pressed', String(button.dataset.stageId === stage.id));
+        });
+        if (goalNote) goalNote.textContent = goal.note;
+        if (stageSummary) stageSummary.textContent = stage.summary;
+        if (stageInput) stageInput.textContent = stage.input;
+        if (stageOutput) stageOutput.textContent = stage.output;
+        if (stageExit) stageExit.textContent = stage.exit;
+
+        expanded = false;
+        if (docWrap) docWrap.scrollTop = 0;
+        window.requestAnimationFrame(syncExpandState);
+      }
+
+      function updateModeUI() {
+        modeTabs.forEach((button) => {
+          const selected = button.dataset.mode === mode;
+          button.setAttribute('aria-selected', String(selected));
+          button.tabIndex = selected ? 0 : -1;
+        });
+        panels.forEach((panel) => {
+          panel.hidden = panel.dataset.panel !== mode;
+        });
+        footGroups.forEach((group) => {
+          group.hidden = group.dataset.actions !== mode;
+        });
+      }
+
+      function selectMode(next: WorkbenchMode, announce = true) {
+        if (next !== 'tutor' && next !== 'workflow') return;
+        if (next === mode) return;
+        mode = next;
+        updateModeUI();
+        renderPreview();
+        try {
+          localStorage.setItem('qa-ai-mode', mode);
+        } catch {
+          /* ignore */
+        }
+        if (announce) {
+          setStatus(
+            mode === 'tutor'
+              ? '当前查看：教学提示词。选择学习目标后，预览与复制内容同步更新。'
+              : '当前查看：8 阶段测试流程。选择一个阶段，每次只让 AI 做这一步。',
+          );
+        }
+      }
+
+      modeTabs.forEach((button) => {
+        button.addEventListener('click', () => {
+          const next = button.dataset.mode as WorkbenchMode | undefined;
+          if (next) selectMode(next);
+        });
+        button.addEventListener('keydown', (event) => {
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+          event.preventDefault();
+          const index = modeTabs.indexOf(button);
+          const next = modeTabs[(index + (event.key === 'ArrowRight' ? 1 : -1) + modeTabs.length) % modeTabs.length];
+          if (!next) return;
+          next.focus();
+          const nextMode = next.dataset.mode as WorkbenchMode | undefined;
+          if (nextMode) selectMode(nextMode);
+        });
+      });
+
+      goalButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const nextId = button.dataset.goalId;
+          if (!nextId || nextId === goalId) return;
+          goalId = nextId;
+          try {
+            localStorage.setItem('qa-ai-goal', goalId);
+          } catch {
+            /* ignore */
+          }
+          renderPreview();
+          const goal = currentGoal();
+          setStatus(`已切换学习目标：${goal.label}。预览与复制内容已同步更新。`);
+        });
+      });
+
+      stageButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const nextId = button.dataset.stageId;
+          if (!nextId || nextId === stageId) return;
+          stageId = nextId;
+          try {
+            localStorage.setItem('qa-ai-workflow-stage', stageId);
+          } catch {
+            /* ignore */
+          }
+          renderPreview();
+          const stage = currentStage();
+          setStatus(`当前阶段：${stage.title}。复制内容会自动附带通用规则。`);
+        });
+      });
+
+      expandBtn?.addEventListener('click', () => {
+        expanded = !expanded;
+        syncExpandState();
+        if (!expanded && docWrap) docWrap.scrollTop = 0;
+      });
+
+      window.addEventListener('resize', () => {
+        if (!expanded) syncExpandState();
+      });
+
+      copyCurrentBtn?.addEventListener('click', () => {
+        const message =
+          mode === 'tutor'
+            ? `已复制教学提示词（约 ${formatNumber(currentText.length)} 字符）。`
+            : `已复制阶段提示词（约 ${formatNumber(currentText.length)} 字符），已附带通用规则。`;
+        void copyAndReport(copyCurrentBtn, currentText, message);
+      });
+
+      async function loadFullText(): Promise<string> {
+        if (fullTextCache !== null) return fullTextCache;
+        const response = await fetch('/llms-full.txt', { headers: { Accept: 'text/plain' } });
+        if (!response.ok) throw new Error(`全站正文读取失败（HTTP ${response.status}）`);
+        fullTextCache = await response.text();
+        return fullTextCache;
+      }
+
+      function buildTutorPack(fullText: string): string {
+        const header = `\n\n---\n\n> 以下为《${data.siteName}》网站打包内容（${data.siteUrl}/llms-full.txt），只包含已发布章节与公开资料。\n> 提示词版本：${data.meta.version} · 更新：${data.meta.updated} · 适用范围：${data.meta.scope}\n\n`;
+        return `${tutorPrompt()}${header}${fullText}`;
+      }
+
+      function buildWorkflowPack(): string {
+        const lines = [
+          '# 软件测试流程提示词包',
+          '',
+          `> 提示词版本：${data.meta.version} · 更新：${data.meta.updated} · 适用范围：${data.meta.scope}`,
+          `> 来自《${data.siteName}》AI 教学提示词：${data.siteUrl}/ai-tutor/`,
+          '> 使用方法：完整流程从阶段 1 开始逐阶段执行，每个阶段确认后再继续；只做单个阶段时，复制该阶段提示词（已包含通用规则）。',
+          '',
+          '## 入口：阶段路由',
+          '',
+          data.workflow.router,
+          '',
+          '## 通用规则',
+          '',
+          data.workflow.common,
+        ];
+        for (const stage of stages) {
+          lines.push('', '---', '', `【通用规则】\n${data.workflow.common}\n\n${stage.prompt}`);
+        }
+        return `${lines.join('\n')}\n`;
+      }
+
+      function downloadFile(filename: string, content: string) {
+        const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      copyFullBtn?.addEventListener('click', async () => {
+        copyFullBtn.disabled = true;
+        clearFeedback(copyFullBtn);
+        setStatus('正在整理提示词与已发布正文…');
+        try {
+          const fullText = await loadFullText();
+          const pack = buildTutorPack(fullText);
+          await copyText(pack);
+          flashButton(copyFullBtn, true);
+          setStatus(`已复制「提示词 + 已发布正文」（共约 ${formatNumber(pack.length)} 字符 / ${Math.ceil(pack.length / 1024)} KB）。`);
+        } catch (error) {
+          const reason = error instanceof Error ? error.message : '生成失败';
+          flashButton(copyFullBtn, false);
+          setStatus(`生成失败：${reason}。可以改用下载教学包，或查看 /llms-full.txt。`, true);
+        } finally {
+          copyFullBtn.disabled = false;
+        }
+      });
+
+      downloadPackBtn?.addEventListener('click', async () => {
+        downloadPackBtn.disabled = true;
+        downloadPackBtn.textContent = '正在生成…';
+        setStatus('正在生成 Markdown 教学包…');
+        try {
+          const fullText = await loadFullText();
+          const pack = buildTutorPack(fullText);
+          downloadFile('软件测试入门手册-AI教学包.md', pack);
+          setStatus(`已生成并开始下载「软件测试入门手册-AI教学包.md」（约 ${Math.ceil(pack.length / 1024)} KB）。`);
+        } catch (error) {
+          const reason = error instanceof Error ? error.message : '生成失败';
+          setStatus(`生成失败：${reason}。请稍后重试。`, true);
+        } finally {
+          downloadPackBtn.disabled = false;
+          downloadPackBtn.textContent = '下载教学包 .md';
+        }
+      });
+
+      copyWorkflowPackBtn?.addEventListener('click', () => {
+        const pack = buildWorkflowPack();
+        void copyAndReport(
+          copyWorkflowPackBtn,
+          pack,
+          `已复制全流程提示词包（入口 + 通用规则 + ${stages.length} 个阶段，约 ${formatNumber(pack.length)} 字符）。`,
+        );
+      });
+
+      downloadWorkflowPackBtn?.addEventListener('click', () => {
+        const pack = buildWorkflowPack();
+        downloadFile('软件测试流程-8阶段提示词包.md', pack);
+        setStatus(`已生成并开始下载「软件测试流程-8阶段提示词包.md」（约 ${Math.ceil(pack.length / 1024)} KB）。`);
+      });
+
+      updateModeUI();
+      renderPreview();
+    }
+  </script>
+</section>

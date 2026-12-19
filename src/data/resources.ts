@@ -26,8 +26,8 @@ export const RESOURCES: Resource[] = [
     id: 'ai-teaching-prompts',
     name: 'AI 教学提示词',
     category: '规范与指南',
-    description: '把手册变成耐心的 AI 助教：选择学习目标生成教学提示词，支持在线阅读、切换目标、复制与下载；完整教学包见互动页。',
-    files: [{ label: '完整 AI 教学页', href: '/ai-tutor/', download: false }],
+    description: '教学提示词（4 种学习目标）与 8 阶段测试流程提示词使用同一份数据和版本：在线切换、查看预览、复制与下载。',
+    files: [{ label: 'AI 教学互动页', href: '/ai-tutor/', download: false }],
     updated: '2026-12-19',
   },
   {
