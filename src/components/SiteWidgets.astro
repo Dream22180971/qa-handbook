@@ -34,72 +34,103 @@
     syncTop();
   }
 
-  /* ---------- 章节访问量与点赞（保存在当前浏览器） ---------- */
+  /* ---------- 章节阅读量与点赞（全站累计，Cloudflare KV） ---------- */
   interface ChapterStat {
     views: number;
     likes: number;
     liked: boolean;
   }
 
-  const numberValue = (value: unknown): number =>
-    typeof value === 'number' && Number.isFinite(value) ? value : 0;
+  const VISITOR_KEY = 'qa-visitor-id';
+  const getVisitorId = (): string => {
+    try {
+      const saved = window.localStorage.getItem(VISITOR_KEY);
+      if (saved && /^[a-zA-Z0-9-]{8,64}$/.test(saved)) return saved;
+      const created =
+        typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+      window.localStorage.setItem(VISITOR_KEY, created);
+      return created;
+    } catch {
+      return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+    }
+  };
 
   const chapterRoot = document.querySelector<HTMLElement>('[data-chapter-stats]');
   if (chapterRoot) {
     const slug = chapterRoot.dataset.slug || window.location.pathname;
-    const STATS_KEY = 'qa-chapter-stats';
-    let all: Record<string, ChapterStat> = {};
-    try {
-      const raw = window.localStorage.getItem(STATS_KEY);
-      const parsed: unknown = raw ? JSON.parse(raw) : null;
-      if (parsed && typeof parsed === 'object') all = parsed as Record<string, ChapterStat>;
-    } catch {
-      // 隐私模式下使用内存状态
-    }
-
-    const previous = all[slug];
-    const stat: ChapterStat = {
-      views: numberValue(previous?.views),
-      likes: numberValue(previous?.likes),
-      liked: Boolean(previous?.liked),
-    };
-    stat.views += 1;
-    all[slug] = stat;
-
-    const save = () => {
-      try {
-        window.localStorage.setItem(STATS_KEY, JSON.stringify(all));
-      } catch {
-        // 忽略持久化失败
-      }
-    };
-    save();
-
+    const visitorId = getVisitorId();
     const viewsEl = chapterRoot.querySelector<HTMLElement>('[data-chapter-views]');
     const likesEl = chapterRoot.querySelector<HTMLElement>('[data-chapter-likes]');
+    const statusEl = chapterRoot.querySelector<HTMLElement>('[data-engage-status]');
     const likeBtn = chapterRoot.querySelector<HTMLButtonElement>('[data-chapter-like]');
     const likeText = chapterRoot.querySelector<HTMLElement>('[data-like-text]');
 
+    let stat: ChapterStat = { views: 0, likes: 0, liked: false };
+    let loaded = false;
+    let pending = false;
+    let status = '全站统计';
+
+    const formatCount = (value: number): string => value.toLocaleString('zh-CN');
+
     const render = () => {
-      if (viewsEl) viewsEl.textContent = String(stat.views);
-      if (likesEl) likesEl.textContent = String(stat.likes);
+      if (viewsEl) viewsEl.textContent = loaded ? formatCount(stat.views) : '—';
+      if (likesEl) likesEl.textContent = loaded ? formatCount(stat.likes) : '—';
+      if (statusEl) statusEl.textContent = status;
       if (likeBtn) {
-        likeBtn.classList.toggle('is-liked', stat.liked);
-        likeBtn.setAttribute('aria-pressed', String(stat.liked));
+        likeBtn.disabled = !loaded || pending;
+        likeBtn.classList.toggle('is-liked', loaded && stat.liked);
+        likeBtn.setAttribute('aria-pressed', String(loaded && stat.liked));
         likeBtn.setAttribute('aria-label', stat.liked ? '取消点赞' : '觉得这章有帮助，点赞');
         likeBtn.title = stat.liked ? '已点赞，再点可取消' : '觉得这章有帮助？点个赞';
       }
       if (likeText) likeText.textContent = stat.liked ? '已点赞' : '点赞';
     };
-    render();
 
-    likeBtn?.addEventListener('click', () => {
-      stat.liked = !stat.liked;
-      stat.likes = Math.max(0, stat.likes + (stat.liked ? 1 : -1));
-      all[slug] = stat;
-      save();
+    const requestStats = async (action: 'view' | 'like' | 'unlike'): Promise<boolean> => {
+      try {
+        const res = await fetch('/api/chapter-stats', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug, action, visitorId }),
+          cache: 'no-store',
+        });
+        if (!res.ok) throw new Error(`stats ${res.status}`);
+        const data: unknown = await res.json();
+        const next = data as Partial<ChapterStat>;
+        if (typeof next.views !== 'number' || typeof next.likes !== 'number') {
+          throw new Error('invalid stats');
+        }
+        stat = { views: next.views, likes: next.likes, liked: Boolean(next.liked) };
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    render();
+    void requestStats('view').then((ok) => {
+      loaded = ok;
+      status = ok ? '全站累计 · 每次打开计 1 次' : '统计暂不可用';
       render();
-      if (stat.liked) {
+    });
+
+    likeBtn?.addEventListener('click', async () => {
+      if (!loaded || pending) return;
+      pending = true;
+      render();
+      const wantLike = !stat.liked;
+      const ok = await requestStats(wantLike ? 'like' : 'unlike');
+      pending = false;
+      if (!ok) {
+        status = '操作未成功，请稍后重试';
+        render();
+        return;
+      }
+      status = '全站累计 · 每次打开计 1 次';
+      render();
+      if (wantLike && stat.liked) {
         likeBtn.classList.remove('is-popping');
         void likeBtn.offsetWidth;
         likeBtn.classList.add('is-popping');

@@ -127,20 +127,20 @@ const feedbackUrl = `${SITE.newFeedbackIssueUrl}?title=${encodeURIComponent(feed
           <span class="learn-hint">进度仅保存在当前浏览器</span>
         </div>
         <div class="chapter-engage" data-chapter-stats data-slug={chapter.slug}>
-          <span class="engage-view" title="本机访问次数">
+          <span class="engage-view" title="全站阅读量（每次打开或刷新计 1 次）">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z" />
               <circle cx="12" cy="12" r="3" />
             </svg>
-            访问 <b data-chapter-views>0</b>
+            阅读 <b data-chapter-views>—</b>
           </span>
-          <span class="engage-hint">统计保存在当前浏览器</span>
-          <button type="button" class="engage-like" data-chapter-like aria-pressed="false">
+          <span class="engage-hint" data-engage-status>全站统计</span>
+          <button type="button" class="engage-like" data-chapter-like aria-pressed="false" disabled>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 20.5s-7.5-4.6-9.6-9.2C1 8.2 3.1 5 6.3 5c2 0 3.7 1.1 4.7 2.7h2c1-1.6 2.7-2.7 4.7-2.7 3.2 0 5.3 3.2 3.9 6.3-2.1 4.6-9.6 9.2-9.6 9.2z" />
             </svg>
             <span data-like-text>点赞</span>
-            <b data-chapter-likes>0</b>
+            <b data-chapter-likes>—</b>
           </button>
         </div>
         <details class="mobile-toc">

@@ -7634,10 +7634,16 @@ h4 {
   transition: color 0.16s ease, fill 0.16s ease, transform 0.2s ease;
 }
 
-.engage-like:hover {
+.engage-like:hover:not(:disabled) {
   border-color: var(--seal);
   color: var(--seal-ink);
   transform: translateY(-1px);
+}
+
+.engage-like:disabled {
+  opacity: 0.55;
+  cursor: wait;
+  transform: none;
 }
 
 .engage-like:hover svg {
