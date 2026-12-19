@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/cases.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteWidgets from '../components/SiteWidgets.astro';
@@ -83,5 +84,11 @@ const schemas = crumbs ? [...jsonLd, crumbs] : jsonLd;
     <SiteFooter />
     <SiteWidgets />
     <BookmarkHint />
+    <script
+      is:inline
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token":"17581992aa694908b2cf5fcf2b6c97d2"}'
+    ></script>
   </body>
 </html>

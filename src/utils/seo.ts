@@ -19,6 +19,7 @@ const SECTION_MAP: Record<string, string> = {
   '/about/': '关于这本手册',
   '/support/': '联系与支持',
   '/ai-tutor/': 'AI 教学提示词',
+  '/cases/': '实战案例',
 };
 
 export function breadcrumbJsonLd(pathname: string, pageName: string): Record<string, unknown> | null {

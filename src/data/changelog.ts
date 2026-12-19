@@ -7,6 +7,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v2.1',
+    date: '2026-12-20',
+    title: '新增脱敏实战案例、访问统计与站外分发入口',
+    items: [
+      '新增 3 份实战案例页：单人三端全流程测试（883 条用例、700+ 缺陷编号）、第三方渠道数据透传反假通过、QA Agent 协作与证据门禁；每篇附数据口径、适用边界与可复用检查表',
+      '首页新增实战案例区块；导航、教材地图、关于页、页脚与 20 个相关章节页脚加入案例入口；站内搜索、sitemap、llms.txt 与 llms-full.txt 同步收录',
+      '接入 Cloudflare Web Analytics 汇总访问统计（不关联账号，不设置跨站追踪 Cookie）；关于页补充统计与隐私说明',
+      '部署脚本集成 IndexNow 提交；正式部署后同步更新 Pages、备用 Worker 与 sitemap 地址',
+    ],
+  },
+  {
     version: 'v2.0',
     date: '2026-12-19',
     title: '教材扩展为 8 卷 41 章：AI 产品评测与安全、测试开发与后端工程、客户端与质量专项',

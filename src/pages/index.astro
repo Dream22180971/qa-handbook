@@ -4,6 +4,7 @@ import MastheadArt from '../components/MastheadArt.astro';
 import VolumeArt from '../components/VolumeArt.astro';
 import QuizArt from '../components/QuizArt.astro';
 import Icon from '../components/Icon.astro';
+import CaseCard from '../components/CaseCard.astro';
 import { SITE, LEVELS } from '../config';
 import {
   VOLUMES,
@@ -16,6 +17,7 @@ import { GLOSSARY } from '../data/glossary';
 import { TOOLS } from '../data/tools';
 import { RESOURCES } from '../data/resources';
 import { CHANGELOG } from '../data/changelog';
+import { CASES } from '../data/cases';
 
 const latest = CHANGELOG[0];
 
@@ -379,6 +381,19 @@ const quiz = [
         </div>
         <a class="btn" href="/ai-tutor/">查看 AI 教学提示词 →</a>
       </div>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-heading"><span class="section-kicker">Cases · 脱敏实战复盘</span><h2>真实项目里，这些方法怎么用</h2></div>
+        <a href="/cases/">全部 {CASES.length} 份案例 →</a>
+      </div>
+      <div class="case-grid case-grid-home">
+        {CASES.map((study) => <CaseCard study={study} compact />)}
+      </div>
+      <p class="case-home-note">每个案例都写清数据口径、误判过程与适用边界；客户、人员和内部系统已脱敏。</p>
     </div>
   </section>
 

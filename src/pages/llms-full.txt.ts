@@ -6,6 +6,7 @@ import { GLOSSARY } from '../data/glossary';
 import { TOOLS } from '../data/tools';
 import { RESOURCES, readerHref, readerKindOf } from '../data/resources';
 import { EXAMPLES } from '../data/examples';
+import { CASES } from '../data/cases';
 
 function mdxToPlain(source: string): string {
   return source
@@ -95,6 +96,21 @@ export const GET: APIRoute = async () => {
   out.push('');
   out.push('---');
   out.push('');
+  out.push('# 附：实战案例（脱敏项目复盘）');
+  out.push('');
+  for (const item of CASES) {
+    out.push(`## ${item.title}`);
+    out.push('');
+    out.push(`- 案例定位：${item.label}`);
+    out.push(`- 原文链接：${abs(`/cases/${item.slug}/`)}`);
+    out.push(`- 摘要：${item.description}`);
+    out.push(`- 关键数据：${item.metrics.map((metric) => `${metric.label} ${metric.value}`).join('；')}`);
+    out.push(`- 相关章节：${item.relatedChapters.map((n) => `第${n}章`).join('、')}`);
+    out.push(`- 适用边界：${item.boundary}`);
+    out.push('');
+  }
+  out.push('---');
+  out.push('');
   out.push('# 附：站点栏目');
   out.push('');
   out.push(`- 教材地图：${abs('/learn/')}`);
@@ -104,6 +120,7 @@ export const GET: APIRoute = async () => {
   out.push(`- 工具箱：${abs('/tools/')}`);
   out.push(`- 资料下载：${abs('/resources/')}`);
   out.push(`- 示例库：${abs('/examples/')}`);
+  out.push(`- 实战案例：${abs('/cases/')}`);
   out.push(`- 更新记录：${abs('/changelog/')}`);
   out.push(`- 关于这本手册与参考来源：${abs('/about/')}`);
   out.push(`- 联系与支持：${abs('/support/')}`);

@@ -12,6 +12,7 @@ import {
   CHAPTERS,
 } from '../../data/chapters';
 import { ROADMAP } from '../../data/changelog';
+import { CASES } from '../../data/cases';
 
 const remainingChapters = CHAPTERS.length - PUBLISHED_CHAPTERS.length;
 
@@ -183,6 +184,15 @@ const jsonLd = [
       </section>
     );
   })}
+
+  <div class="case-link-band">
+    <div>
+      <span class="section-kicker">Casebook · 实战案例</span>
+      <h2>学完方法，看看真实项目里怎么做</h2>
+      <p>{CASES.length} 份脱敏项目复盘：单人全流程测试、第三方渠道数据透传、QA Agent 协作。每个案例附数据口径、误判复盘、适用边界和可直接带走的检查清单。</p>
+    </div>
+    <a class="btn" href="/cases/">查看实战案例 →</a>
+  </div>
 
   <div class="faq-block">
     <p class="side-eyebrow" style="display:inline-block">更新计划</p>

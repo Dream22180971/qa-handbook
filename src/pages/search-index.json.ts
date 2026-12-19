@@ -5,6 +5,7 @@ import { GLOSSARY } from '../data/glossary';
 import { TOOLS } from '../data/tools';
 import { RESOURCES, readerHref, readerKindOf } from '../data/resources';
 import { SITE } from '../config';
+import { CASES } from '../data/cases';
 
 function stripMdx(source: string): string {
   return source
@@ -61,6 +62,15 @@ export const GET: APIRoute = async () => {
     });
   }
 
+  for (const item of CASES) {
+    items.push({
+      type: '实战案例',
+      title: item.title,
+      url: `/cases/${item.slug}/`,
+      text: `${item.label} ${item.tags.join(' ')} ${item.description} ${item.metrics.map((metric) => `${metric.label} ${metric.value}`).join(' ')} ${item.takeaways.join(' ')}`,
+    });
+  }
+
   items.push(
     {
       type: '页面',
@@ -103,6 +113,12 @@ export const GET: APIRoute = async () => {
       title: '示例库',
       url: '/examples/',
       text: '代码示例 Python SQL Gherkin 登录缺陷 订单查询 优惠券测试点 错误缺陷失效',
+    },
+    {
+      type: '页面',
+      title: '实战案例',
+      url: '/cases/',
+      text: '软件测试实战案例 脱敏项目复盘 单人全流程 需求追踪 第三方渠道 数据透传 假通过 QA Agent AI测试协作 检查表',
     },
   );
 

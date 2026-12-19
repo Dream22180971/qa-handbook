@@ -2,7 +2,7 @@
 
 面向零基础到中级测试工程师的软件测试教材与资料站：八卷四十一章，配套在线阅读资料、示例、本地工具箱、可下载模板、术语表、能力矩阵与岗位转岗指南。学术纸面风格，全站静态公开、可索引。
 
-## 当前版本（v2.0）
+## 当前版本（v2.1）
 
 - 教材：8 卷 41 章（`/learn/`），含学习目标、正文、图示、练习题与参考答案、参考来源
 - 示例库：`/examples/`（4 个按章索引的代码示例）
@@ -11,14 +11,17 @@
 - 术语表：`/glossary/`（46 条，中英对照，可实时筛选）
 - 工具箱：`/tools/`（10 个浏览器本地工具）
 - 资料中心：`/resources/`（18 份规范、检查清单、提示词、模板、测试数据与配置，均可在线阅读、复制、下载和切换；4 份文档模板提供 Markdown + Word + Excel，`python scripts/build-resource-docx.py` 可从 Markdown 重新生成 Word）
-- 站内搜索：`/search/`
-- SEO/GEO：sitemap、JSON-LD、`llms.txt`、`robots.txt`
+- 实战案例：`/cases/`（3 份脱敏项目复盘：单人全流程测试、第三方渠道数据透传反假通过、QA Agent 协作与证据门禁；附数据口径、适用边界与检查表，关联 20 个章节页脚）
+- 访问统计：Cloudflare Web Analytics 汇总统计（不关联账号、不用于跨站画像）；章节阅读/点赞由 Worker + KV 累计，初始基线 1024
+- 站内搜索：`/search/`（含 41 章、18 份资料、10 个工具、46 条术语与 3 份案例）
+- SEO/GEO：sitemap、JSON-LD、`llms.txt`、`llms-full.txt`、`robots.txt`、IndexNow
 
 ## 技术栈
 
 - Astro 5 + MDX（静态输出）
 - 自托管 Noto Serif SC 字体（`@fontsource/noto-serif-sc`，不依赖 Google Fonts）
-- 工具页使用原生 TypeScript 脚本，纯浏览器本地运行，无后端、无账号
+- 工具页使用原生 TypeScript 脚本，纯浏览器本地运行，无账号系统；Worker 提供章节统计接口
+@@
 
 ## 本地开发
 
@@ -27,7 +30,8 @@ npm install
 npm run dev      # http://localhost:4321
 npm run check    # astro check
 npm run build    # 输出到 dist/
-npm run preview  # 预览构建产物
+ npm run preview  # 预览构建产物
+ npm run deploy   # check + build + Cloudflare Pages + 备用 Worker + IndexNow
 ```
 
 ## 目录结构

@@ -1,0 +1,30 @@
+---
+import type { CaseStudy } from '../data/cases';
+
+interface Props {
+  study: CaseStudy;
+  compact?: boolean;
+}
+
+const { study, compact = false } = Astro.props;
+---
+
+<article class:list={['case-card', `tone-${study.tone}`, { 'case-card-compact': compact }]}>
+  <a class="case-card-link" href={`/cases/${study.slug}/`}>
+    <span class="case-card-label">{study.label}</span>
+    <h3>{study.title}</h3>
+    <p class="case-card-desc">{study.description}</p>
+    <dl class="case-card-metrics" aria-label="案例关键数字">
+      {study.metrics.slice(0, compact ? 2 : 4).map((metric) => (
+        <div>
+          <dt>{metric.value}</dt>
+          <dd>{metric.label}</dd>
+        </div>
+      ))}
+    </dl>
+    <div class="case-card-foot">
+      <span class="case-card-tags">{study.tags.join(' · ')}</span>
+      <span class="case-card-more">阅读复盘 <time datetime={study.updated}>{study.readMinutes} 分钟 →</time></span>
+    </div>
+  </a>
+</article>

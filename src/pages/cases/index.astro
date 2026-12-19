@@ -1,0 +1,62 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import CaseCard from '../../components/CaseCard.astro';
+import { CASES } from '../../data/cases';
+import { SITE } from '../../config';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `实战案例 · ${SITE.name}`,
+    url: `${SITE.url}/cases/`,
+    inLanguage: 'zh-CN',
+    description: '基于真实项目复盘整理的软件测试实战案例，覆盖单人全流程、第三方渠道数据透传和 AI / Agent 测试协作，附可复用检查表与适用边界。',
+    hasPart: CASES.map((item) => ({
+      '@type': 'Article',
+      headline: item.title,
+      url: `${SITE.url}/cases/${item.slug}/`,
+      description: item.description,
+      dateModified: item.updated,
+    })),
+  },
+];
+---
+
+<PageLayout
+  title="实战案例"
+  eyebrow={`Casebook · ${CASES.length} 份脱敏项目复盘`}
+  lead="不看宣传口径，直接看项目怎么测、证据从哪来、哪里曾经误判。三份案例均来自真实项目或项目实验，客户、人员和内部系统信息已脱敏。"
+  description="软件测试实战案例：单人全流程测试、第三方渠道数据透传反假通过、AI Agent 测试协作的脱敏项目复盘，附真实数据口径、可复用检查表与相关教材章节。"
+  jsonLd={jsonLd}
+>
+  <div class="cases-page">
+    <div class="cases-proof" aria-label="案例说明">
+      <span><strong>真实项目</strong> 2026 年 11–12 月执行记录与复盘</span>
+      <span><strong>数据可追溯</strong> 标明口径、阶段与脱敏边界</span>
+      <span><strong>方法可复用</strong> 每个案例附可直接带走的检查清单</span>
+    </div>
+
+    <div class="case-grid">
+      {CASES.map((study) => <CaseCard study={study} />)}
+    </div>
+
+    <div class="case-page-notes prose-like">
+      <h2>怎么读这些案例</h2>
+      <p>
+        先看每篇开头的「难点」和「关键数字」，再看作者在哪里发现误判、怎样改流程、最后沉淀了什么检查表。案例只说明一个项目在特定范围和口径下的做法，不是行业基准或效果保证；原始内部记录、客户名称、第三方平台名称不会公开。
+      </p>
+      <p>
+        如果你正在学习教材，可以从每篇页面右侧的「相关章节」回到对应知识点，再拿本页最后的问题清单检查自己的项目。涉及第三方渠道、生产环境或 AI Agent 的验证，只在获得授权的隔离环境或只读范围内进行。
+      </p>
+      <p class="case-ai-note">
+        说明：案例由肖恩提供脱敏项目素材与口径，AI 协助整理成文，经本人核对后发布。
+      </p>
+    </div>
+
+    <div class="case-page-actions">
+      <a class="btn" href="/learn/">按 8 卷 41 章学习 →</a>
+      <a class="btn btn-ghost" href="/support/#feedback">发现错漏，提交反馈</a>
+    </div>
+  </div>
+</PageLayout>

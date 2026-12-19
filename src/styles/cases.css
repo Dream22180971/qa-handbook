@@ -1,0 +1,666 @@
+/* ---------- 实战案例与案例入口 ---------- */
+
+.case-card,
+.case-detail {
+  --case-tone: var(--vol3);
+  --case-tone-soft: var(--vol3-soft);
+  --case-tone-ink: var(--vol3-ink);
+}
+
+.case-card.tone-vol2,
+.case-detail.tone-vol2 {
+  --case-tone: var(--vol2);
+  --case-tone-soft: var(--vol2-soft);
+  --case-tone-ink: var(--vol2-ink);
+}
+
+.case-card.tone-vol5,
+.case-detail.tone-vol5 {
+  --case-tone: var(--vol5);
+  --case-tone-soft: var(--vol5-soft);
+  --case-tone-ink: var(--vol5-ink);
+}
+
+.case-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.case-card {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--case-tone);
+  border-radius: 1.1rem;
+  background: var(--case-tone-soft);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.case-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--case-tone);
+  box-shadow: var(--shadow-md);
+}
+
+.case-card-link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.62rem;
+  width: 100%;
+  min-width: 0;
+  padding: 1.25rem 1.3rem 1.05rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.case-card-link,
+.case-card-link:hover {
+  color: inherit;
+}
+
+.case-card-link:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -4px;
+  border-radius: 0.85rem;
+}
+
+.case-card-label {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1.55;
+  letter-spacing: 0.06em;
+  color: var(--case-tone-ink);
+}
+
+.case-card h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 900;
+  line-height: 1.48;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.case-card-desc {
+  flex: 1;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  line-height: 1.78;
+  text-wrap: pretty;
+}
+
+.case-card-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem 0.7rem;
+  margin: 0.2rem 0 0;
+  padding: 0.72rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.case-card-metrics div {
+  min-width: 0;
+}
+
+.case-card-metrics dt {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.12rem;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.case-card-metrics dd {
+  margin: 0.1rem 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.case-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.7rem;
+  margin-top: 0.15rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.case-card-tags,
+.case-card-more {
+  font-size: 0.76rem;
+  line-height: 1.55;
+}
+
+.case-card-tags {
+  color: var(--muted);
+}
+
+.case-card-more {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.case-card-more time {
+  color: var(--case-tone-ink);
+}
+
+.case-home-note {
+  margin: 0.85rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+
+/* 案例首页 */
+
+.cases-proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 0.85rem;
+  margin-bottom: 1.5rem;
+}
+
+.cases-proof span {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.65rem;
+  align-items: baseline;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.72rem;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.cases-proof strong {
+  color: var(--ink);
+}
+
+.case-page-notes {
+  max-width: 64rem;
+  margin-top: 2.2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.case-page-notes h2:first-child {
+  margin-top: 0;
+}
+
+.case-ai-note {
+  margin: 1rem 0 0;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 0.55rem;
+  background: var(--paper-2);
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.75;
+}
+
+.case-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 1.6rem;
+}
+
+/* 案例详情 */
+
+.case-detail {
+  padding-bottom: 1rem;
+}
+
+.case-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  margin: 0 0 2rem;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--case-tone);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+.case-metric {
+  min-width: 0;
+  padding: 1rem 1.1rem;
+  border-right: 1px solid var(--line);
+}
+
+.case-metric:last-child {
+  border-right: 0;
+}
+
+.case-metric dt {
+  margin: 0;
+  color: var(--case-tone-ink);
+  font-size: 1.55rem;
+  font-weight: 900;
+  line-height: 1.22;
+}
+
+.case-metric dd {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.case-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 48rem) minmax(15rem, 17rem);
+  justify-content: center;
+  align-items: start;
+  gap: clamp(1.6rem, 4vw, 3rem);
+}
+
+.case-prose {
+  min-width: 0;
+}
+
+.case-prose > section:first-child > h2 {
+  margin-top: 0;
+}
+
+.case-prose > section > h2 {
+  scroll-margin-top: 5.5rem;
+}
+
+.case-takeaways {
+  margin: 0.9rem 0 0;
+  padding: 1rem 1.25rem 1rem 2.15rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--case-tone);
+  border-radius: 0.85rem;
+  background: var(--case-tone-soft);
+}
+
+.case-takeaways li {
+  margin: 0.45rem 0;
+  color: var(--ink-2);
+}
+
+.case-takeaways li::marker {
+  color: var(--case-tone-ink);
+}
+
+.case-aside {
+  position: sticky;
+  top: 5.5rem;
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.case-aside-block {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: var(--surface);
+}
+
+.case-aside-block .side-eyebrow {
+  display: block;
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.case-chapters,
+.case-resources {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-chapters li {
+  border-bottom: 1px solid var(--line);
+}
+
+.case-chapters li:last-child {
+  border-bottom: 0;
+}
+
+.case-chapters a {
+  display: grid;
+  gap: 0.08rem;
+  padding: 0.52rem 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.case-chapters li:first-child a {
+  padding-top: 0.1rem;
+}
+
+.case-chapters li:last-child a {
+  padding-bottom: 0.1rem;
+}
+
+.case-chapters a span {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.case-chapters a strong {
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.5;
+  transition: color 150ms ease;
+}
+
+.case-chapters a:hover strong {
+  color: var(--accent);
+}
+
+.case-resources {
+  display: grid;
+  gap: 0.38rem;
+}
+
+.case-resources a {
+  color: var(--accent-2);
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.55;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.case-resources a:hover {
+  color: var(--ink);
+}
+
+.case-aside-note {
+  background: var(--paper-2);
+}
+
+.case-aside-note p:not(.side-eyebrow) {
+  margin: 0 0 0.55rem;
+  color: var(--ink-2);
+  font-size: 0.84rem;
+  line-height: 1.7;
+}
+
+.case-aside-note > a {
+  color: var(--accent-2);
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.case-aside-note > a:hover {
+  color: var(--ink);
+}
+
+.case-pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-top: 2.3rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--line);
+}
+
+.case-pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.case-pager-link.next {
+  text-align: right;
+}
+
+.case-pager-link:hover {
+  border-color: var(--accent);
+  background: var(--paper-2);
+}
+
+.case-pager-link small {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.case-pager-link span {
+  font-size: 0.87rem;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+/* 学习地图 -> 实战案例 */
+
+.case-link-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.6rem;
+  margin-top: 2.4rem;
+  padding: 1.4rem 1.5rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+.case-link-band > div {
+  flex: 1 1 30rem;
+  min-width: 0;
+}
+
+.case-link-band .section-kicker {
+  display: block;
+  color: var(--accent-2);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.case-link-band h2 {
+  margin: 0.28rem 0 0.4rem;
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.45;
+}
+
+.case-link-band p {
+  margin: 0;
+  max-width: 55rem;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+
+/* 章节页脚的相关案例 */
+
+.chapter-cases {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.55rem 0.9rem;
+  margin: 0 0 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--lime-deep);
+  border-radius: 0.7rem;
+  background: var(--paper-2);
+}
+
+.chapter-cases-label {
+  flex: 0 0 auto;
+  padding-top: 0.12rem;
+  color: var(--accent-2);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.chapter-cases-list {
+  display: grid;
+  flex: 1 1 18rem;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.chapter-cases-list a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.08rem 0.8rem;
+  align-items: center;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.chapter-cases-list a + a {
+  padding-top: 0.55rem;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.chapter-cases-list a strong {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.chapter-cases-list a span {
+  font-size: 0.87rem;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.chapter-cases-list a em {
+  color: var(--accent-2);
+  font-size: 0.78rem;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.chapter-cases-list a:hover span {
+  color: var(--accent);
+}
+
+@media (max-width: 1080px) {
+  .case-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .case-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .case-aside {
+    position: static;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .case-aside-note {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .case-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .case-card-link {
+    padding: 1.1rem 1.05rem 0.95rem;
+  }
+
+  .case-card h3 {
+    font-size: 1.12rem;
+  }
+
+  .case-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .case-metric {
+    padding: 0.85rem 0.9rem;
+  }
+
+  .case-metric:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .case-metric:not(:nth-last-child(-n + 2)) {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .case-metric dt {
+    font-size: 1.35rem;
+  }
+
+  .case-aside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .case-pager {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .case-pager-link.next {
+    text-align: left;
+  }
+
+  .case-link-band {
+    align-items: flex-start;
+    padding: 1.15rem 1.1rem;
+  }
+
+  .cases-proof span {
+    width: 100%;
+  }
+
+  .chapter-cases {
+    padding: 0.8rem 0.85rem;
+  }
+
+  .chapter-cases-list a {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chapter-cases-list a em {
+    justify-self: start;
+  }
+}

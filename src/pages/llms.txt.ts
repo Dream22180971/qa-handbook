@@ -4,6 +4,7 @@ import { VOLUMES, PUBLISHED_CHAPTERS, chapterHref, chaptersOfVolume } from '../d
 import { TOOLS } from '../data/tools';
 import { RESOURCES, readerHref, readerKindOf } from '../data/resources';
 import { GLOSSARY } from '../data/glossary';
+import { CASES } from '../data/cases';
 
 export const GET: APIRoute = () => {
   const lines: string[] = [];
@@ -41,6 +42,12 @@ export const GET: APIRoute = () => {
     }
     lines.push('');
   }
+  lines.push('## 实战案例（脱敏项目复盘）');
+  lines.push('');
+  for (const item of CASES) {
+    lines.push(`- [${item.title}](${abs(`/cases/${item.slug}/`)}): ${item.description}（${item.label}，约 ${item.readMinutes} 分钟；相关章节：${item.relatedChapters.map((n) => `第${n}章`).join('、')}）`);
+  }
+  lines.push('');
   lines.push('## 岗位与转岗');
   lines.push('');
   lines.push(`- [岗位与转岗指南](${abs('/career/')})：给圈外人的岗位说明，日常工作、岗位方向、三条进阶路径、开发/运维/产品/零基础转岗路线、招聘信息阅读方法与常见问题。`);
@@ -72,6 +79,7 @@ export const GET: APIRoute = () => {
   lines.push(`- [测试流程通用 Skill](${abs('/resources/qa-workflow-skill/')})：在线阅读 SKILL.md 与 8 个阶段 references，支持复制单文件、整套复制和下载 ZIP`);
   lines.push(`- [教材地图](${abs('/learn/')})`);
   lines.push(`- [示例库](${abs('/examples/')})`);
+  lines.push(`- [实战案例](${abs('/cases/')})`);
   lines.push(`- [更新记录](${abs('/changelog/')})`);
   lines.push(`- [关于这本手册与参考来源](${abs('/about/')})`);
   lines.push(`- [联系与支持](${abs('/support/')})`);

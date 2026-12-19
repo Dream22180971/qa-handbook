@@ -1,0 +1,147 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { CASES, type CaseStudy } from '../../data/cases';
+import { chapterByNumber, chapterHref } from '../../data/chapters';
+import { SITE } from '../../config';
+
+export async function getStaticPaths() {
+  return CASES.map((study, index) => ({
+    params: { slug: study.slug },
+    props: {
+      study,
+      previous: CASES[index - 1],
+      next: CASES[index + 1],
+    },
+  }));
+}
+
+interface Props {
+  study: CaseStudy;
+  previous?: CaseStudy;
+  next?: CaseStudy;
+}
+
+const { study, previous, next } = Astro.props;
+const chapters = study.relatedChapters.map((number) => chapterByNumber(number));
+const caseUrl = new URL(`/cases/${study.slug}/`, SITE.url).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: study.title,
+    description: study.description,
+    inLanguage: 'zh-CN',
+    articleSection: '实战案例',
+    datePublished: study.updated,
+    dateModified: study.updated,
+    mainEntityOfPage: caseUrl,
+    url: caseUrl,
+    author: { '@type': 'Person', name: SITE.author, url: SITE.blogUrl },
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    keywords: study.tags.join('、'),
+  },
+];
+---
+
+<PageLayout
+  title={study.title}
+  eyebrow={study.label}
+  lead={study.description}
+  description={study.description}
+  jsonLd={jsonLd}
+>
+  <div class:list={['case-detail', `tone-${study.tone}`]}>
+    <dl class="case-metrics" aria-label="案例关键数字">
+      {study.metrics.map((metric) => (
+        <div class="case-metric">
+          <dt>{metric.value}</dt>
+          <dd>{metric.label}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <div class="case-layout">
+      <article class="case-prose prose">
+        {study.sections.map((section) => (
+          <section id={section.id} aria-labelledby={`case-${section.id}`}>
+            <h2 id={`case-${section.id}`}>{section.title}</h2>
+            {section.paras?.map((para) => <p>{para}</p>)}
+            {section.bullets && (
+              <ul>
+                {section.bullets.map((item) => <li>{item}</li>)}
+              </ul>
+            )}
+          </section>
+        ))}
+
+        <section id="takeaways" aria-labelledby="case-takeaways">
+          <h2 id="case-takeaways">读完后可以直接带走的清单</h2>
+          <ul class="case-takeaways">
+            {study.takeaways.map((item) => <li>{item}</li>)}
+          </ul>
+        </section>
+
+        <section id="boundary" aria-labelledby="case-boundary">
+          <h2 id="case-boundary">数据口径与适用边界</h2>
+          <p>{study.boundary}</p>
+          <p class="case-ai-note">
+            说明：本文由肖恩提供脱敏项目素材与口径，AI 协助整理成文，经本人核对后发布。涉及第三方系统或自动化执行的步骤，请先确认授权与合规要求。
+          </p>
+        </section>
+      </article>
+
+      <aside class="case-aside" aria-label="案例相关入口">
+        <div class="case-aside-block">
+          <p class="side-eyebrow">相关章节</p>
+          <ul class="case-chapters">
+            {chapters.map((chapter) => (
+              <li>
+                <a href={chapterHref(chapter)}>
+                  <span>第{chapter.number}章</span>
+                  <strong>{chapter.title}</strong>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {study.relatedResources && study.relatedResources.length > 0 && (
+          <div class="case-aside-block">
+            <p class="side-eyebrow">配套工具</p>
+            <ul class="case-resources">
+              {study.relatedResources.map((item) => (
+                <li><a href={item.href}>{item.label} →</a></li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div class="case-aside-block case-aside-note">
+          <p class="side-eyebrow">阅读提示</p>
+          <p>先读清单，再回到自己项目找一条相同链路验证。发现口径问题可通过章节页脚或支持页反馈。</p>
+          <a href="/cases/">← 全部实战案例</a>
+        </div>
+      </aside>
+    </div>
+
+    <nav class="case-pager" aria-label="案例导航">
+      {previous ? (
+        <a class="case-pager-link" href={`/cases/${previous.slug}/`}>
+          <small>← 上一篇</small>
+          <span>{previous.label} · {previous.title}</span>
+        </a>
+      ) : <span />}
+      {next ? (
+        <a class="case-pager-link next" href={`/cases/${next.slug}/`}>
+          <small>下一篇 →</small>
+          <span>{next.label} · {next.title}</span>
+        </a>
+      ) : <span />}
+    </nav>
+
+    <div class="case-page-actions">
+      <a class="btn" href="/learn/">回到教材地图 →</a>
+      <a class="btn btn-ghost" href="/cases/">查看全部案例</a>
+    </div>
+  </div>
+</PageLayout>
