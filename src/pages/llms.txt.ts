@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { SITE, LEVELS } from '../config';
 import { VOLUMES, PUBLISHED_CHAPTERS, chapterHref, chaptersOfVolume } from '../data/chapters';
 import { TOOLS } from '../data/tools';
-import { RESOURCES } from '../data/resources';
+import { RESOURCES, readerHref, readerKindOf } from '../data/resources';
 import { GLOSSARY } from '../data/glossary';
 
 export const GET: APIRoute = () => {
@@ -55,7 +55,10 @@ export const GET: APIRoute = () => {
   lines.push('## 资料下载');
   lines.push('');
   for (const resource of RESOURCES) {
-    lines.push(`- [${resource.name}](${abs('/resources/')})：${resource.description}`);
+    const readable = readerKindOf(resource) !== null;
+    const url = readable ? abs(readerHref(resource)) : abs('/resources/');
+    const suffix = readable ? '（可在线阅读、复制与切换）' : '';
+    lines.push(`- [${resource.name}](${url})：${resource.description}${suffix}`);
   }
   lines.push('');
   lines.push('## 术语表');
@@ -65,7 +68,8 @@ export const GET: APIRoute = () => {
   lines.push('## 其他页面');
   lines.push('');
   lines.push(`- [完整教材文本 llms-full.txt](${abs('/llms-full.txt')})：已发布章节全文（图示省略）、术语表、工具、资料与示例清单，便于模型直接引用`);
-  lines.push(`- [AI 教学提示词](${abs('/ai-tutor/')})：包含两类可复制或下载的提示词——教学提示词（已发布正文 + 教学规则），以及测试流程提示词（入口路由 + 通用规则 + 需求、策略、用例、环境数据、执行、缺陷、回归、报告 8 个阶段），可单阶段复制或整套下载`);
+  lines.push(`- [AI 教学提示词](${abs('/resources/ai-teaching-prompts/')})：教学提示词可在线阅读、切换学习目标并复制；互动生成器与教学包见 ${abs('/ai-tutor/')}`);
+  lines.push(`- [测试流程通用 Skill](${abs('/resources/qa-workflow-skill/')})：在线阅读 SKILL.md 与 8 个阶段 references，支持复制单文件、整套复制和下载 ZIP`);
   lines.push(`- [教材地图](${abs('/learn/')})`);
   lines.push(`- [示例库](${abs('/examples/')})`);
   lines.push(`- [更新记录](${abs('/changelog/')})`);

@@ -4,7 +4,7 @@ import { SITE, LEVELS } from '../config';
 import { PUBLISHED_CHAPTERS, chapterHref, volumeOf } from '../data/chapters';
 import { GLOSSARY } from '../data/glossary';
 import { TOOLS } from '../data/tools';
-import { RESOURCES } from '../data/resources';
+import { RESOURCES, readerHref, readerKindOf } from '../data/resources';
 import { EXAMPLES } from '../data/examples';
 
 function mdxToPlain(source: string): string {
@@ -81,7 +81,8 @@ export const GET: APIRoute = async () => {
   out.push('');
   for (const resource of RESOURCES) {
     const files = resource.files.map((file) => `${file.label}：${abs(file.href)}`).join('，');
-    out.push(`- **${resource.name}**（${resource.category}，${files}）：${resource.description}`);
+    const reader = readerKindOf(resource) ? `在线阅读：${abs(readerHref(resource))}；` : '';
+    out.push(`- **${resource.name}**（${resource.category}，${reader}${files}）：${resource.description}`);
   }
   out.push('');
   out.push('---');

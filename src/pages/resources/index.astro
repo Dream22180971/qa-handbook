@@ -1,38 +1,42 @@
 ---
 import PageLayout from '../../layouts/PageLayout.astro';
 import Icon from '../../components/Icon.astro';
-import { RESOURCES, RESOURCE_CATEGORIES } from '../../data/resources';
+import { RESOURCES, RESOURCE_CATEGORIES, readerHref, readerKindOf } from '../../data/resources';
 import { SITE } from '../../config';
 
 const categoryIcons: Record<string, string> = { 规范与指南: 'book', 文档模板: 'doc', 测试数据: 'data', 配置模板: 'gear' };
+const categoryIds: Record<string, string> = { 规范与指南: 'guides', 文档模板: 'templates', 测试数据: 'data', 配置模板: 'config' };
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
-  name: `${SITE.name} · 资料下载`,
+  name: `${SITE.name} · 资料中心`,
   itemListElement: RESOURCES.map((r, i) => ({
     '@type': 'ListItem',
     position: i + 1,
     name: r.name,
     description: r.description,
+    ...(readerKindOf(r) ? { url: `${SITE.url}${readerHref(r)}` } : {}),
   })),
 };
+const readableCount = RESOURCES.filter((r) => readerKindOf(r) !== null).length;
 ---
+
 <PageLayout
-  title="资料下载"
-  eyebrow={`Resources · ${RESOURCES.length} 份资料`}
-  lead="测试日常会用到的规范指南、提示词、模板、测试数据与配置示例：规范与提示词可直接复制或按项目裁剪，文档模板提供 Markdown 与 Excel 两种格式。"
-  description="软件测试资料下载：测试提示词工程实战、测试用例编写规范、黑盒交付测试作战手册、探索式测试 Charter、通用测试点与风险清单、测试流程通用 Skill 包，以及测试计划、用例、缺陷、报告模板、测试数据、GitHub Actions 流水线与 Dockerfile 示例。"
+  title="资料中心"
+  eyebrow={`Resources · ${RESOURCES.length} 份资料 · ${readableCount} 份可在线阅读`}
+  lead="把测试规范、AI 教学提示词、测试流程 Skill、文档模板与示例数据集中在一处：先在线阅读和复制，需要时再下载；所有可读资料都支持切换、复制全文和下载原文件。"
+  description="软件测试资料中心：在线阅读、复制和下载测试提示词工程实战、AI 教学提示词、测试流程通用 Skill、测试用例编写规范、黑盒交付测试作战手册、探索式测试 Charter、通用测试点与风险清单，以及测试计划、用例、缺陷、报告模板、测试数据与配置示例。"
   jsonLd={[jsonLd]}
 >
   <figure class="plate">
     <div class="figure-scroll">
-      <svg viewBox="0 0 720 104" role="img" aria-label="资料使用流程：下载、阅读边界、按项目裁剪、评审后使用" style="font-family: var(--font-sans); color: var(--ink)">
+      <svg viewBox="0 0 720 104" role="img" aria-label="资料使用流程：选择资料、在线阅读、复制或下载、按项目裁剪后评审使用" style="font-family: var(--font-sans); color: var(--ink)">
         {[
-          { n: '01', t: '下载资料', s: 'Markdown / Excel / ZIP', x: 8 },
-          { n: '02', t: '阅读使用边界', s: '确认适用场景与前提', x: 186 },
-          { n: '03', t: '按项目裁剪', s: '删去不适用项并补充规则', x: 364 },
-          { n: '04', t: '评审后使用', s: '团队评审并留档', x: 542 },
+          { n: '01', t: '选择资料', s: '在线阅读 / 分类切换', x: 8 },
+          { n: '02', t: '先读再改', s: '确认边界与适用前提', x: 186 },
+          { n: '03', t: '复制或下载', s: 'Markdown / Excel / ZIP', x: 364 },
+          { n: '04', t: '裁剪与评审', s: '补规则、团队评审后使用', x: 542 },
         ].map((step, i) => (
           <g>
             <rect x={step.x} y="18" width="162" height="66" rx="2" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.3" />
@@ -50,45 +54,66 @@ const jsonLd = {
         ))}
       </svg>
     </div>
-    <figcaption>图：资料使用流程——下载只是开始，先读使用边界，再按项目裁剪并评审</figcaption>
+    <figcaption>图：资料使用流程——先在线阅读确认边界，再复制或下载，按项目裁剪并评审后使用</figcaption>
   </figure>
+
+  <nav class="resource-jump" aria-label="资料分类快速跳转">
+    {RESOURCE_CATEGORIES.map((category) => {
+      const count = RESOURCES.filter((r) => r.category === category).length;
+      return (
+        <a href={`#cat-${categoryIds[category]}`}>
+          {category}
+          <span>{count}</span>
+        </a>
+      );
+    })}
+  </nav>
 
   {RESOURCE_CATEGORIES.map((category) => {
     const items = RESOURCES.filter((r) => r.category === category);
     if (items.length === 0) return null;
     return (
-      <section class="tool-group">
+      <section class="tool-group" id={`cat-${categoryIds[category]}`}>
         <div class="tool-group-head">
           <span class="group-icon"><Icon name={categoryIcons[category] || 'doc'} /></span>
           <h2>{category}</h2>
           <span>{items.length} 份</span>
         </div>
         <ul class="resource-list">
-          {items.map((r) => (
-            <li class="resource-row">
-              <div>
-                <h3>{r.name}</h3>
-                <p>{r.description}</p>
-              </div>
-              <div class="resource-files">
-                {r.files.map((f) => (
-                  <a
-                    class="btn btn-ghost btn-small"
-                    href={f.href}
-                    download={f.download === false ? undefined : ''}
-                  >
-                    {f.label} {f.download === false ? '→' : '↓'}
-                  </a>
-                ))}
-                <span class="resource-meta">更新 {r.updated}</span>
-              </div>
-            </li>
-          ))}
+          {items.map((r) => {
+            const readable = readerKindOf(r) !== null;
+            return (
+              <li class="resource-row">
+                <div class="resource-row-body">
+                  <h3>
+                    {readable ? <a href={readerHref(r)}>{r.name}</a> : r.name}
+                  </h3>
+                  <p>{r.description}</p>
+                </div>
+                <div class="resource-files">
+                  {readable && (
+                    <a class="btn btn-small resource-read-btn" href={readerHref(r)}>在线阅读 →</a>
+                  )}
+                  {r.files.map((f) => (
+                    <a
+                      class="btn btn-ghost btn-small"
+                      href={f.href}
+                      download={f.download === false ? undefined : ''}
+                    >
+                      {f.label} {f.download === false ? '→' : '↓'}
+                    </a>
+                  ))}
+                  <span class="resource-meta">更新 {r.updated}</span>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       </section>
     );
   })}
+
   <p class="tool-hint">
-    这些规范、模板和示例数据可以自由用于工作与学习；文中的业务、人名、订单号、接口字段和案例均为虚构或通用示例。规范与清单是通用的参考起点，请结合项目需求、团队约定和实际风险裁剪，不要直接照搬阈值或结论。Skill 包可解压后将 `qa-workflow` 目录放入所用 Agent 的 Skills 目录。
+    这些规范、模板和示例数据可以自由用于工作与学习；文中的业务、人名、订单号、接口字段和案例均为虚构或通用示例。规范与清单是通用的参考起点，请结合项目需求、团队约定和实际风险裁剪，不要直接照搬阈值或结论。可读资料都能在线阅读、复制全文或切换其他资料；Skill 包可解压后将 <code>qa-workflow</code> 目录放入所用 Agent 的 Skills 目录。
   </p>
 </PageLayout>

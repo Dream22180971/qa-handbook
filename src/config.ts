@@ -5,7 +5,7 @@ export const SITE = {
   description:
     '面向零基础与转岗读者的软件测试知识库：系统化教材从测试概念、用例设计讲到接口自动化、AI 辅助测试与 AI 原生测试工程，配可运行示例、本地工具箱、模板下载、术语表与能力矩阵。',
   url: 'https://qatest.seanwalter.cn',
-  version: 'v1.2',
+  version: 'v1.3',
   updated: '2026-12-19',
   author: '肖恩',
   blogUrl: 'https://seanwalter.cn',

@@ -8,4 +8,9 @@ const book = defineCollection({
   }),
 });
 
-export const collections = { book };
+const resourceDocs = defineCollection({
+  loader: glob({ pattern: '*.md', base: './public/resources' }),
+  schema: z.object({}).passthrough(),
+});
+
+export const collections = { book, resourceDocs };

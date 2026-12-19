@@ -6,7 +6,7 @@ import Problem from '../../components/Problem.astro';
 import Answer from '../../components/Answer.astro';
 
 <Callout type="conclusion">
-学 Python 不是为了把测试人员变成开发，也不是为了用脚本替代测试方法。**测试方法决定测什么、为什么测；Python 与 Pytest 帮你把重复验证准确、稳定地执行出来。**本章从可读懂的 Python 开始，逐步搭建一组可维护的函数测试，并说明如何将相同思路扩展到接口。
+学 Python 不是为了把测试人员变成开发，也不是为了用脚本替代测试方法。<strong>测试方法决定测什么、为什么测；Python 与 Pytest 帮你把重复验证准确、稳定地执行出来。</strong>本章从可读懂的 Python 开始，逐步搭建一组可维护的函数测试，并说明如何将相同思路扩展到接口。
 </Callout>
 
 ## 14.1 为什么测试要学 Python
@@ -40,7 +40,7 @@ python --version
 py -3.12 --version
 ```
 
-**虚拟环境（virtual environment）**是在项目目录中隔离安装包的环境，避免不同项目需要不同版本时互相影响。进入新建项目目录后创建并激活：
+<strong>虚拟环境（virtual environment）</strong>是在项目目录中隔离安装包的环境，避免不同项目需要不同版本时互相影响。进入新建项目目录后创建并激活：
 
 ```bash
 # Windows PowerShell
@@ -248,7 +248,7 @@ def test_add_tax_to_ten_dollars():
 
 ## 14.7 Fixture：准备与清理测试依赖
 
-**Fixture（夹具）**是 Pytest 用于提供测试数据或资源的机制。测试函数把 fixture 名作为参数，Pytest 会按名称注入结果。先看最简单的列表夹具：
+<strong>Fixture（夹具）</strong>是 Pytest 用于提供测试数据或资源的机制。测试函数把 fixture 名作为参数，Pytest 会按名称注入结果。先看最简单的列表夹具：
 
 ```python
 import pytest
@@ -332,7 +332,7 @@ def valid_user_payload():
     return {"name": "Lin", "email": "lin@example.test", "age": 20}
 ```
 
-`monkeypatch` 是 Pytest 内置 fixture，可在测试期间臨时替换属性、环境变量或字典内容，并在测试结束恢复。它适合隔离时间、配置或外部调用边界。以下用法替换一个函数，让测试不访问网络：
+`monkeypatch` 是 Pytest 内置 fixture，可在测试期间临时替换属性、环境变量或字典内容，并在测试结束恢复。它适合隔离时间、配置或外部调用边界。以下用法替换一个函数，让测试不访问网络：
 
 ```python
 # app/profile.py

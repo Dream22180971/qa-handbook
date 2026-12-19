@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import { VOLUMES, CHAPTERS, PUBLISHED_CHAPTERS, chapterHref } from '../data/chapters';
 import { GLOSSARY } from '../data/glossary';
 import { TOOLS } from '../data/tools';
-import { RESOURCES } from '../data/resources';
+import { RESOURCES, readerHref, readerKindOf } from '../data/resources';
 import { SITE } from '../config';
 
 function stripMdx(source: string): string {
@@ -52,11 +52,12 @@ export const GET: APIRoute = async () => {
   }
 
   for (const resource of RESOURCES) {
+    const readable = readerKindOf(resource) !== null;
     items.push({
       type: '资料',
       title: resource.name,
-      url: '/resources/',
-      text: `${resource.category}：${resource.description}`,
+      url: readable ? readerHref(resource) : '/resources/',
+      text: `${resource.category}：${resource.description}${readable ? ' 在线阅读 复制 下载 切换' : ''}`,
     });
   }
 

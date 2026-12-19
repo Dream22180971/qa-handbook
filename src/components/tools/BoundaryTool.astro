@@ -61,7 +61,7 @@
     return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
   }
 
-  function buildCases(min: number, max: number): Case[] {
+  function buildCases(min: number, max: number, integerOnly: boolean): Case[] {
     const values: Case[] = [];
     const push = (v: number, position: string, expected: string) => {
       if (!values.some((x) => x.v === v)) values.push({ v, position, expected });
@@ -69,7 +69,7 @@
     push(min - 1, '离点', '无效');
     push(min, '上点', '有效');
     if (min + 1 <= max) push(min + 1, '内点', '有效');
-    const mid = (min + max) / 2;
+    const mid = integerOnly ? Math.floor((min + max) / 2) : (min + max) / 2;
     if (min < mid && mid < max) push(mid, '内点', '有效');
     if (max - 1 >= min) push(max - 1, '内点', '有效');
     push(max, '上点', '有效');
@@ -110,7 +110,7 @@
       return;
     }
 
-    const cases = buildCases(min, max);
+    const cases = buildCases(min, max, type === 'length');
     const display = (v: number) => (type === 'length' ? `${fmt(v)} ${unit}` : fmt(v));
 
     const rows = cases.map((c, i) => ({

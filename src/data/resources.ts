@@ -23,6 +23,14 @@ export const RESOURCES: Resource[] = [
     updated: '2026-12-19',
   },
   {
+    id: 'ai-teaching-prompts',
+    name: 'AI 教学提示词',
+    category: '规范与指南',
+    description: '把手册变成耐心的 AI 助教：选择学习目标生成教学提示词，支持在线阅读、切换目标、复制与下载；完整教学包见互动页。',
+    files: [{ label: '完整 AI 教学页', href: '/ai-tutor/', download: false }],
+    updated: '2026-12-19',
+  },
+  {
     id: 'test-case-writing-standard',
     name: '测试用例编写规范（通用版）',
     category: '规范与指南',
@@ -58,11 +66,8 @@ export const RESOURCES: Resource[] = [
     id: 'qa-workflow-skill',
     name: '测试流程通用 Skill（8 阶段）',
     category: '规范与指南',
-    description: '可直接安装的 Agent Skill 包：SKILL.md 路由 + 通用规则 + 8 个阶段 references；也可在 AI 教学页在线查看与复制。',
-    files: [
-      { label: 'Skill 包 ZIP', href: '/resources/qa-workflow-skill.zip' },
-      { label: '在线查看', href: '/ai-tutor/', download: false },
-    ],
+    description: '可直接阅读、复制与下载的 Agent Skill：SKILL.md 路由与通用规则，加 8 个阶段 references；可切换查看每个文件并下载 ZIP 包。',
+    files: [{ label: 'Skill 包 ZIP', href: '/resources/qa-workflow-skill.zip' }],
     updated: '2026-12-19',
   },
   {
@@ -152,3 +157,24 @@ export const RESOURCES: Resource[] = [
 ];
 
 export const RESOURCE_CATEGORIES = ['规范与指南', '文档模板', '测试数据', '配置模板'] as const;
+
+export type ResourceReaderKind = 'markdown' | 'code' | 'skill' | 'ai-tutor';
+
+export function readerKindOf(resource: Resource): ResourceReaderKind | null {
+  if (resource.id === 'ai-teaching-prompts') return 'ai-tutor';
+  if (resource.id === 'qa-workflow-skill') return 'skill';
+  const first = resource.files[0]?.href ?? '';
+  if (first.endsWith('.md')) return 'markdown';
+  if (/\.(ya?ml|csv|json|txt)$/i.test(first)) return 'code';
+  return null;
+}
+
+export function readerHref(resource: Resource): string {
+  return `/resources/${resource.id}/`;
+}
+
+export function resourceById(id: string): Resource | undefined {
+  return RESOURCES.find((resource) => resource.id === id);
+}
+
+export const READABLE_RESOURCES = RESOURCES.filter((resource) => readerKindOf(resource) !== null);

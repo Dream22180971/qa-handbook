@@ -1,0 +1,660 @@
+---
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { getCollection, getEntry, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config';
+import {
+  RESOURCE_CATEGORIES,
+  READABLE_RESOURCES,
+  readerHref,
+  readerKindOf,
+  resourceById,
+  type ResourceReaderKind,
+} from '../../data/resources';
+import {
+  AI_TUTOR_GOALS,
+  AI_TUTOR_BASE_PROMPT,
+  AI_BOUNDARY_LINE,
+  buildAiTutorPrompt,
+} from '../../data/ai-tutor';
+import { buildQaSkillFiles, buildQaSkillPackText } from '../../lib/qa-skill';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('resourceDocs');
+  const docIds = new Set(docs.map((doc) => doc.id));
+  return READABLE_RESOURCES.map((resource) => {
+    const kind = readerKindOf(resource)!;
+    const mdHref = resource.files.find((file) => file.href.endsWith('.md'))?.href;
+    const docId = mdHref?.split('/').pop()?.replace(/\.md$/, '') ?? '';
+    if (kind === 'markdown' && (!docId || !docIds.has(docId))) {
+      throw new Error(`Missing markdown document for resource "${resource.id}"`);
+    }
+    return {
+      params: { slug: resource.id },
+      props: { resourceId: resource.id, kind, docId },
+    };
+  });
+}
+
+interface Props {
+  resourceId: string;
+  kind: ResourceReaderKind;
+  docId: string;
+}
+
+const { resourceId, kind, docId } = Astro.props;
+const resource = resourceById(resourceId);
+if (!resource) throw new Error(`Unknown resource "${resourceId}"`);
+
+const readableIndex = READABLE_RESOURCES.findIndex((item) => item.id === resourceId);
+const prev = readableIndex > 0 ? READABLE_RESOURCES[readableIndex - 1] : null;
+const next = readableIndex < READABLE_RESOURCES.length - 1 ? READABLE_RESOURCES[readableIndex + 1] : null;
+
+const sidebarGroups = RESOURCE_CATEGORIES.map((category) => ({
+  category,
+  items: READABLE_RESOURCES.filter((item) => item.category === category),
+})).filter((group) => group.items.length > 0);
+
+let raw = '';
+let rendered: Awaited<ReturnType<typeof render>> | null = null;
+const mdFile = resource.files.find((file) => file.href.endsWith('.md'));
+
+if (kind === 'markdown') {
+  const entry = await getEntry('resourceDocs', docId);
+  if (!entry) throw new Error(`Missing markdown entry "${docId}"`);
+  rendered = await render(entry);
+  const href = mdFile?.href ?? resource.files[0]?.href;
+  if (!href) throw new Error(`Missing file for resource "${resourceId}"`);
+  raw = readFileSync(join(process.cwd(), 'public', href), 'utf8');
+} else if (kind === 'code') {
+  const href = resource.files[0]?.href;
+  if (!href) throw new Error(`Missing file for resource "${resourceId}"`);
+  raw = readFileSync(join(process.cwd(), 'public', href), 'utf8');
+}
+
+const ContentComponent = rendered?.Content;
+const toc = (rendered?.headings ?? []).filter((heading) => heading.depth === 2 || heading.depth === 3);
+const codeHref = resource.files[0]?.href ?? '';
+const codeLanguage = codeHref.endsWith('.yaml') || codeHref.endsWith('.yml')
+  ? 'YAML'
+  : codeHref.endsWith('.csv')
+    ? 'CSV'
+    : codeHref.endsWith('.json')
+      ? 'JSON'
+      : codeHref.endsWith('.txt')
+        ? 'Dockerfile'
+        : '文本';
+
+const aiInitialGoal = AI_TUTOR_GOALS[0]!;
+const aiInitialPrompt = buildAiTutorPrompt(aiInitialGoal.id);
+const skillFiles = kind === 'skill' ? buildQaSkillFiles() : [];
+const skillPackText = kind === 'skill' ? buildQaSkillPackText() : '';
+const initialSkillFile = skillFiles[0];
+
+const scriptData =
+  kind === 'markdown' || kind === 'code'
+    ? { kind: 'text', text: raw }
+    : kind === 'ai-tutor'
+      ? { kind: 'ai', base: AI_TUTOR_BASE_PROMPT, goals: AI_TUTOR_GOALS }
+      : { kind: 'skill', files: skillFiles, pack: skillPackText };
+
+const embedJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
+
+const readerUrl = new URL(readerHref(resource), SITE.url).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LearningResource',
+  name: resource.name,
+  description: resource.description,
+  url: readerUrl,
+  inLanguage: 'zh-CN',
+  learningResourceType: resource.category,
+  dateModified: resource.updated,
+  isPartOf: {
+    '@type': 'CollectionPage',
+    name: `${SITE.name} · 资料中心`,
+    url: new URL('/resources/', SITE.url).href,
+  },
+  author: { '@type': 'Person', name: SITE.author, url: SITE.blogUrl },
+  license: new URL('/about/', SITE.url).href,
+};
+
+const kindLabel =
+  kind === 'markdown'
+    ? '在线阅读'
+    : kind === 'code'
+      ? `在线阅读 · ${codeLanguage}`
+      : kind === 'ai-tutor'
+        ? 'AI 教学提示词'
+        : 'Skill 文件阅读';
+const initialStatus =
+  kind === 'markdown' || kind === 'code'
+    ? '可复制全文或下载文件；代码块内也可单独复制。'
+    : kind === 'ai-tutor'
+      ? '切换学习目标后，可复制当前提示词或下载 Markdown 文件。'
+      : '切换上方文件标签，可复制当前文件、整套 Skill 或下载 ZIP。';
+
+const skillTabLabel = (index: number, label: string) =>
+  index === 0 ? '入口与规则' : label.replace(/^阶段\s*\d+\s*·\s*/, '');
+---
+
+<BaseLayout
+  title={resource.name}
+  description={resource.description}
+  type="article"
+  updated={resource.updated}
+  jsonLd={[jsonLd]}
+>
+  <div class="wrap resource-reader-shell">
+    <aside class="resource-reader-side" aria-label="资料切换">
+      <a class="resource-side-home" href="/resources/">← 全部资料</a>
+      {sidebarGroups.map((group) => (
+        <div class="resource-side-group">
+          <p class="resource-side-title">{group.category}</p>
+          <ul>
+            {group.items.map((item) => (
+              <li>
+                <a
+                  href={readerHref(item)}
+                  class={item.id === resourceId ? 'current' : undefined}
+                  aria-current={item.id === resourceId ? 'page' : undefined}
+                >
+                  {item.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </aside>
+
+    <div class="resource-reader-main">
+      <details class="resource-switcher-mobile">
+        <summary><span>切换资料</span><small>共 {READABLE_RESOURCES.length} 份可阅读资料</small></summary>
+        <div class="resource-switcher-body">
+          {sidebarGroups.map((group) => (
+            <div>
+              <p class="resource-side-title">{group.category}</p>
+              <ul>
+                {group.items.map((item) => (
+                  <li>
+                    <a
+                      href={readerHref(item)}
+                      class={item.id === resourceId ? 'current' : undefined}
+                      aria-current={item.id === resourceId ? 'page' : undefined}
+                    >
+                      {item.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </details>
+
+      <nav class="crumbs resource-crumbs" aria-label="面包屑">
+        <a href="/">首页</a><span aria-hidden="true">/</span>
+        <a href="/resources/">资料中心</a><span aria-hidden="true">/</span>
+        <span aria-current="page">{resource.name}</span>
+      </nav>
+
+      <header class="resource-reader-head">
+        <p class="section-kicker">{resource.category} · {kindLabel}</p>
+        <h1>{resource.name}</h1>
+        <p class="resource-reader-desc">{resource.description}</p>
+        <div class="resource-reader-meta">
+          <span>更新 <time datetime={resource.updated}>{resource.updated}</time></span>
+          <span>{READABLE_RESOURCES.length} 份资料可在线阅读与切换</span>
+        </div>
+
+        <div class="resource-toolbar" role="group" aria-label="资料操作">
+          {(kind === 'markdown' || kind === 'code') && (
+            <>
+              <button type="button" class="btn" id="resource-copy">复制全文</button>
+              {resource.files.map((file) => (
+                <a
+                  class="btn btn-ghost"
+                  href={file.href}
+                  download={file.download === false ? undefined : ''}
+                >
+                  {file.label} {file.download === false ? '→' : '↓'}
+                </a>
+              ))}
+            </>
+          )}
+
+          {kind === 'ai-tutor' && (
+            <>
+              <button type="button" class="btn" id="ai-copy-prompt">复制当前提示词</button>
+              <button type="button" class="btn btn-ghost" id="ai-download-prompt">下载提示词 .md</button>
+              <a class="btn btn-ghost" href="/ai-tutor/">完整 AI 教学页 →</a>
+            </>
+          )}
+
+          {kind === 'skill' && (
+            <>
+              <button type="button" class="btn" id="skill-copy-current">复制当前文件</button>
+              <button type="button" class="btn btn-ghost" id="skill-copy-all">复制整套 Skill</button>
+              <button type="button" class="btn btn-ghost" id="skill-download-current">下载当前文件 .md</button>
+              <a class="btn btn-ghost" href="/resources/qa-workflow-skill.zip" download>下载 Skill 包 ZIP ↓</a>
+              <a class="btn btn-ghost" href="/ai-tutor/">8 阶段互动页 →</a>
+            </>
+          )}
+        </div>
+        <p class="ai-status resource-status" id="resource-status" aria-live="polite">{initialStatus}</p>
+      </header>
+
+      {kind === 'markdown' && toc.length > 2 && (
+        <details class="resource-toc">
+          <summary>本页目录</summary>
+          <ol>
+            {toc.map((heading) => (
+              <li class={`toc-d${heading.depth}`}>
+                <a href={`#${heading.slug}`}>{heading.text}</a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
+
+      {kind === 'markdown' && ContentComponent && (
+        <article class="prose resource-prose">
+          <ContentComponent />
+        </article>
+      )}
+
+      {kind === 'code' && (
+        <article class="prose resource-prose resource-code-article">
+          <pre class="resource-code" data-language={codeLanguage}><code>{raw}</code></pre>
+        </article>
+      )}
+
+      {kind === 'ai-tutor' && (
+        <section class="resource-ai-reader" aria-labelledby="resource-ai-title">
+          <div class="resource-ai-form">
+            <label for="resource-ai-goal">选择学习目标</label>
+            <select id="resource-ai-goal">
+              {AI_TUTOR_GOALS.map((goal, index) => (
+                <option value={goal.id} selected={index === 0}>{goal.label}</option>
+              ))}
+            </select>
+            <p id="resource-ai-note">{aiInitialGoal.note}</p>
+          </div>
+
+          <div class="ai-preview-head">
+            <h2 id="resource-ai-title">教学提示词预览</h2>
+            <span class="ai-count" id="resource-ai-count">{aiInitialPrompt.length.toLocaleString('zh-CN')} 字符</span>
+          </div>
+          <pre class="ai-preview resource-ai-preview" id="resource-ai-preview" tabindex="0">{aiInitialPrompt}</pre>
+
+          <div class="resource-notice">
+            <p>
+              这里展示可直接使用的基础教学提示词；需要「提示词 + 已发布正文」或下载完整教学包，请打开
+              <a href="/ai-tutor/">AI 教学提示词互动页</a>。{AI_BOUNDARY_LINE}
+            </p>
+            <p>
+              只想按测试流程分阶段执行？查看
+              <a href="/resources/qa-workflow-skill/">测试流程通用 Skill（8 阶段）</a>，可切换查看 SKILL.md 与 8 个阶段文件。
+            </p>
+          </div>
+        </section>
+      )}
+
+      {kind === 'skill' && initialSkillFile && (
+        <section class="resource-skill-reader" aria-labelledby="resource-skill-title">
+          <div class="ai-stage-tabs resource-skill-tabs" role="group" aria-label="选择 Skill 文件">
+            {skillFiles.map((file, index) => (
+              <button
+                type="button"
+                class="ai-stage-tab"
+                data-file-index={index}
+                aria-pressed={index === 0 ? 'true' : 'false'}
+              >
+                <b>{String(index).padStart(2, '0')}</b>
+                <span>{skillTabLabel(index, file.label)}</span>
+              </button>
+            ))}
+          </div>
+
+          <div class="ai-preview-head">
+            <h2 id="resource-skill-title">{initialSkillFile.label}</h2>
+            <span class="ai-count" id="resource-skill-count">
+              {initialSkillFile.data.length.toLocaleString('zh-CN')} 字符
+            </span>
+          </div>
+          <pre class="ai-preview resource-skill-preview" id="resource-skill-preview" tabindex="0">{initialSkillFile.data}</pre>
+
+          <div class="resource-notice">
+            <p>
+              每个标签对应 Skill 包中的一个文件。可以复制单个文件、复制整套内容，或下载 ZIP 包；解压后把
+              <code>qa-workflow</code> 目录放入所用 Agent 的 Skills 目录即可。阶段提示词也可在
+              <a href="/ai-tutor/">AI 教学提示词互动页</a> 中切换复制。
+            </p>
+          </div>
+        </section>
+      )}
+
+      <nav class="resource-reader-pager" aria-label="上一份与下一份资料">
+        {prev ? (
+          <a class="resource-pager-prev" href={readerHref(prev)}>
+            <small>上一份资料</small>
+            <span>← {prev.name}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <a class="resource-pager-next" href={readerHref(next)}>
+            <small>下一份资料</small>
+            <span>{next.name} →</span>
+          </a>
+        ) : (
+          <span />
+        )}
+      </nav>
+
+      <p class="resource-reader-back"><a href="/resources/">← 返回资料中心，查看全部下载与分类</a></p>
+    </div>
+  </div>
+
+  <script type="application/json" id="resource-data" is:inline set:html={embedJson(scriptData)}></script>
+  <script>
+    interface ReaderGoal {
+      id: string;
+      label: string;
+      note: string;
+      text: string;
+    }
+    interface ReaderSkillFile {
+      name: string;
+      label: string;
+      data: string;
+    }
+    interface ReaderData {
+      kind: 'text' | 'ai' | 'skill';
+      text?: string;
+      base?: string;
+      goals?: ReaderGoal[];
+      files?: ReaderSkillFile[];
+      pack?: string;
+    }
+
+    const dataEl = document.getElementById('resource-data');
+    const data = JSON.parse(dataEl?.textContent || '{}') as ReaderData;
+    const statusEl = document.getElementById('resource-status');
+
+    function setStatus(message: string, isError = false) {
+      if (!statusEl) return;
+      statusEl.textContent = message;
+      statusEl.classList.toggle('is-error', isError);
+    }
+
+    async function copyText(text: string): Promise<void> {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return;
+        } catch {
+          /* 使用下方回退方案 */
+        }
+      }
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.top = '-2000px';
+      document.body.appendChild(area);
+      area.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch {
+        ok = false;
+      }
+      area.remove();
+      if (!ok) throw new Error('浏览器未允许自动复制');
+    }
+
+    async function copyWithButton(button: HTMLButtonElement, text: string, okMessage: string) {
+      const original = button.dataset.label || button.textContent || '复制';
+      button.dataset.label = original;
+      try {
+        await copyText(text);
+        button.textContent = '已复制';
+        setStatus(okMessage);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : '复制失败';
+        button.textContent = '复制失败';
+        setStatus(`复制失败：${message}。可以手动选中文本复制。`, true);
+      } finally {
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      }
+    }
+
+    function downloadText(filename: string, content: string, mime = 'text/markdown;charset=utf-8') {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function formatNumber(value: number): string {
+      return value.toLocaleString('zh-CN');
+    }
+
+    /* ---------- 全文/代码复制 ---------- */
+    const copyFullBtn = document.getElementById('resource-copy') as HTMLButtonElement | null;
+    copyFullBtn?.addEventListener('click', () => {
+      if (typeof data.text !== 'string') return;
+      void copyWithButton(
+        copyFullBtn,
+        data.text,
+        `已复制全文（约 ${formatNumber(data.text.length)} 字符）。`,
+      );
+    });
+
+    /* ---------- 代码块增强：语言标签 + 单块复制 ---------- */
+    const languageLabels: Record<string, string> = {
+      javascript: 'JavaScript',
+      js: 'JavaScript',
+      typescript: 'TypeScript',
+      ts: 'TypeScript',
+      html: 'HTML',
+      css: 'CSS',
+      json: 'JSON',
+      yaml: 'YAML',
+      yml: 'YAML',
+      xml: 'XML',
+      csv: 'CSV',
+      markdown: 'Markdown',
+      md: 'Markdown',
+      gherkin: 'Gherkin',
+      text: '示例文本',
+      txt: '示例文本',
+      plaintext: '示例文本',
+      diff: 'Diff',
+      dockerfile: 'Dockerfile',
+      bash: 'Bash',
+      sh: 'Shell',
+      shell: 'Shell',
+      sql: 'SQL',
+      python: 'Python',
+      py: 'Python',
+      java: 'Java',
+    };
+
+    const prose = document.querySelector<HTMLElement>('.resource-prose');
+    if (prose) {
+      prose.querySelectorAll<HTMLPreElement>('pre').forEach((pre) => {
+        if (pre.closest('.code-block')) return;
+        const code = pre.querySelector('code');
+        const classMatch = code?.className.match(/(?:^|\s)language-([a-z0-9-]+)/i);
+        const rawLang = (pre.dataset.language || classMatch?.[1] || '').toLowerCase();
+        const label = rawLang ? languageLabels[rawLang] || rawLang.toUpperCase() : '代码';
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'code-block';
+        const head = document.createElement('div');
+        head.className = 'code-block-head';
+        const lang = document.createElement('span');
+        lang.className = 'code-lang';
+        lang.textContent = label;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'code-copy';
+        button.setAttribute('aria-label', '复制代码');
+        button.title = '复制这段代码';
+        button.innerHTML =
+          '<svg class="code-copy-icon code-copy-icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.2" /><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5" /></svg>' +
+          '<svg class="code-copy-icon code-copy-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg>' +
+          '<span class="code-copy-label" aria-live="polite">复制</span>';
+
+        let resetTimer = 0;
+        const copyLabel = button.querySelector<HTMLElement>('.code-copy-label');
+        button.addEventListener('click', async () => {
+          window.clearTimeout(resetTimer);
+          button.disabled = true;
+          const text = (pre.querySelector('code') ?? pre).textContent ?? '';
+          let ok = true;
+          try {
+            await copyText(text.replace(/\n$/, ''));
+          } catch {
+            ok = false;
+          }
+          button.disabled = false;
+          button.classList.toggle('is-copied', ok);
+          button.classList.toggle('is-failed', !ok);
+          if (copyLabel) copyLabel.textContent = ok ? '已复制' : '复制失败';
+          button.setAttribute('aria-label', ok ? '代码已复制' : '复制失败，请重试');
+          resetTimer = window.setTimeout(() => {
+            button.classList.remove('is-copied', 'is-failed');
+            if (copyLabel) copyLabel.textContent = '复制';
+            button.setAttribute('aria-label', '复制代码');
+          }, 1800);
+        });
+
+        head.append(lang, button);
+        pre.parentNode?.insertBefore(wrapper, pre);
+        wrapper.append(head, pre);
+      });
+    }
+
+    /* ---------- AI 教学提示词阅读 ---------- */
+    if (data.kind === 'ai') {
+      const select = document.getElementById('resource-ai-goal') as HTMLSelectElement | null;
+      const note = document.getElementById('resource-ai-note');
+      const preview = document.getElementById('resource-ai-preview');
+      const count = document.getElementById('resource-ai-count');
+      const copyBtn = document.getElementById('ai-copy-prompt') as HTMLButtonElement | null;
+      const downloadBtn = document.getElementById('ai-download-prompt') as HTMLButtonElement | null;
+      const goals = data.goals || [];
+
+      function currentGoal(): ReaderGoal | undefined {
+        return goals.find((goal) => goal.id === select?.value) ?? goals[0];
+      }
+      function buildPrompt(): string {
+        const goal = currentGoal();
+        return (data.base || '').replace('{{GOAL}}', goal?.text ?? '');
+      }
+      function renderPrompt() {
+        const prompt = buildPrompt();
+        const goal = currentGoal();
+        if (preview) preview.textContent = prompt;
+        if (count) count.textContent = `${formatNumber(prompt.length)} 字符`;
+        if (note && goal) note.textContent = goal.note;
+      }
+
+      try {
+        const saved = localStorage.getItem('qa-ai-goal');
+        if (saved && select && goals.some((goal) => goal.id === saved)) select.value = saved;
+      } catch {
+        /* ignore */
+      }
+      renderPrompt();
+
+      select?.addEventListener('change', () => {
+        renderPrompt();
+        try {
+          if (select) localStorage.setItem('qa-ai-goal', select.value);
+        } catch {
+          /* ignore */
+        }
+      });
+
+      copyBtn?.addEventListener('click', () => {
+        const prompt = buildPrompt();
+        void copyWithButton(copyBtn, prompt, `已复制教学提示词（约 ${formatNumber(prompt.length)} 字符）。`);
+      });
+
+      downloadBtn?.addEventListener('click', () => {
+        const prompt = buildPrompt();
+        downloadText('软件测试入门手册-AI教学提示词.md', `${prompt}\n`);
+        setStatus(`已生成并开始下载「软件测试入门手册-AI教学提示词.md」（约 ${Math.ceil(prompt.length / 1024)} KB）。`);
+      });
+    }
+
+    /* ---------- 测试流程 Skill 文件阅读 ---------- */
+    if (data.kind === 'skill') {
+      const files = data.files || [];
+      const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.resource-skill-tabs .ai-stage-tab'));
+      const preview = document.getElementById('resource-skill-preview');
+      const title = document.getElementById('resource-skill-title');
+      const count = document.getElementById('resource-skill-count');
+      const copyCurrentBtn = document.getElementById('skill-copy-current') as HTMLButtonElement | null;
+      const copyAllBtn = document.getElementById('skill-copy-all') as HTMLButtonElement | null;
+      const downloadCurrentBtn = document.getElementById('skill-download-current') as HTMLButtonElement | null;
+      let currentIndex = 0;
+
+      function currentFile(): ReaderSkillFile | undefined {
+        return files[currentIndex] ?? files[0];
+      }
+      function renderSkill(updateStatus = false) {
+        const file = currentFile();
+        if (!file) return;
+        if (preview) preview.textContent = file.data;
+        if (title) title.textContent = file.label;
+        if (count) count.textContent = `${formatNumber(file.data.length)} 字符 · 文件 ${currentIndex + 1}/${files.length}`;
+        tabs.forEach((tab) => tab.setAttribute('aria-pressed', String(Number(tab.dataset.fileIndex) === currentIndex)));
+        if (updateStatus) setStatus(`当前文件：${file.name}。可复制当前文件、复制整套或下载。`);
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const index = Number(tab.dataset.fileIndex);
+          if (!Number.isFinite(index) || index === currentIndex) return;
+          currentIndex = index;
+          renderSkill(true);
+        });
+      });
+      renderSkill();
+
+      copyCurrentBtn?.addEventListener('click', () => {
+        const file = currentFile();
+        if (!file) return;
+        void copyWithButton(copyCurrentBtn, file.data, `已复制「${file.name}」（约 ${formatNumber(file.data.length)} 字符）。`);
+      });
+
+      copyAllBtn?.addEventListener('click', () => {
+        if (typeof data.pack !== 'string') return;
+        void copyWithButton(copyAllBtn, data.pack, `已复制整套 Skill（${files.length} 个文件，约 ${formatNumber(data.pack.length)} 字符）。`);
+      });
+
+      downloadCurrentBtn?.addEventListener('click', () => {
+        const file = currentFile();
+        if (!file) return;
+        const filename = file.name.split('/').pop() || 'SKILL.md';
+        downloadText(filename, file.data);
+        setStatus(`已生成并开始下载「${filename}」。`);
+      });
+    }
+  </script>
+</BaseLayout>

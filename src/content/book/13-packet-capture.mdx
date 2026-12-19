@@ -11,9 +11,9 @@ import Answer from '../../components/Answer.astro';
 
 ## 13.1 什么是抓包
 
-**抓包（packet capture / traffic inspection）**泛指记录并观察网络通信。在日常 Web 测试中，常用的并不一定是逐个分析 TCP 数据包：浏览器开发者工具可以显示 HTTP 请求和响应；Charles、Fiddler、mitmproxy 等代理工具可观察经过代理的应用流量；更底层的网络分析工具则观察网卡上的数据包。
+<strong>抓包（packet capture / traffic inspection）</strong>泛指记录并观察网络通信。在日常 Web 测试中，常用的并不一定是逐个分析 TCP 数据包：浏览器开发者工具可以显示 HTTP 请求和响应；Charles、Fiddler、mitmproxy 等代理工具可观察经过代理的应用流量；更底层的网络分析工具则观察网卡上的数据包。
 
-**DevTools（Developer Tools，浏览器开发者工具）**是定位 Web 页面请求问题最容易上手的入口。本章先用 DevTools 观察浏览器能看到的 HTTP 事务，再介绍授权场景中的代理工具。HTTPS 通信经过加密，未配置解密的普通网络抓包通常无法直接读出 HTTP 正文；不要用「抓到包」来暗示已经看到明文内容。
+<strong>DevTools（Developer Tools，浏览器开发者工具）</strong>是定位 Web 页面请求问题最容易上手的入口。本章先用 DevTools 观察浏览器能看到的 HTTP 事务，再介绍授权场景中的代理工具。HTTPS 通信经过加密，未配置解密的普通网络抓包通常无法直接读出 HTTP 正文；不要用「抓到包」来暗示已经看到明文内容。
 
 抓包的目标是回答具体问题：浏览器实际发了哪个 URL、参数和凭证是否符合预期、服务端返回了什么、失败发生在哪一段、耗时集中在何处。一次有效排查要把浏览器现象、请求/响应、时间顺序和测试环境联系起来，而不是随手截一张 Network 面板截图。
 
@@ -53,7 +53,7 @@ import Answer from '../../components/Answer.astro';
 
 ### 13.2.3 HAR 导出
 
-**HAR（HTTP Archive）**是一种记录浏览器 HTTP 会话的归档格式，可用于保存一段 Network 记录并交给同事分析。DevTools 通常可从 Network 面板的导出按钮保存 HAR；有些版本会提供「with sensitive data」之类选项。应使用默认的脱敏导出，除非组织批准且接收人确有必要。
+<strong>HAR（HTTP Archive）</strong>是一种记录浏览器 HTTP 会话的归档格式，可用于保存一段 Network 记录并交给同事分析。DevTools 通常可从 Network 面板的导出按钮保存 HAR；有些版本会提供「with sensitive data」之类选项。应使用默认的脱敏导出，除非组织批准且接收人确有必要。
 
 HAR 可能包含请求 URL 与查询参数、请求/响应正文、Cookie、认证头、邮箱、账号 ID 和页面路径。导出不是自动匿名化。分享前按以下步骤处理：
 
@@ -171,7 +171,7 @@ Network 的 **Timing** 面板展示请求生命周期中的耗时阶段。不同
 
 ## 13.6 代理与抓包工具
 
-**代理（proxy）**是客户端与服务端之间的中间转发节点。Charles、Fiddler、mitmproxy 等工具可作为本机或设备代理，提供过滤、查看、保存、重放等能力；具体能力依工具配置与协议而定。浏览器 DevTools 已足以解决许多 Web 问题，不必一遇到请求就安装代理。
+<strong>代理（proxy）</strong>是客户端与服务端之间的中间转发节点。Charles、Fiddler、mitmproxy 等工具可作为本机或设备代理，提供过滤、查看、保存、重放等能力；具体能力依工具配置与协议而定。浏览器 DevTools 已足以解决许多 Web 问题，不必一遇到请求就安装代理。
 
 代理工具可用于：观察桌面应用或移动 App 的 HTTP 流量、对照不同请求、在自有测试环境模拟受控响应、检查重定向和连接问题。它并不能自动看到所有加密流量；HTTPS 解密通常需要客户端信任代理证书，且应用可能使用证书固定等机制。不要尝试绕过这些安全机制；如果授权测试确需配置，应由应用所有者提供合规方式和专用构建。
 
