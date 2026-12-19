@@ -6185,10 +6185,11 @@ h4 {
 
 .page-head .lead {
   margin: 0;
-  max-width: 46rem;
+  max-width: 72rem;
   font-size: 1rem;
   line-height: 1.9;
   color: var(--ink-2);
+  text-wrap: pretty;
 }
 
 .page-body {
