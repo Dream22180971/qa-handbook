@@ -1,6 +1,8 @@
 {
   "name": "qa-handbook-site",
   "main": "worker/index.js",
+  "workers_dev": true,
+  "preview_urls": false,
   "compatibility_date": "2026-12-19",
   "assets": {
     "directory": "./dist",
@@ -12,12 +14,6 @@
     {
       "binding": "QA_HANDBOOK_KV",
       "id": "29046b98376c4c2d92e95cbd3b5f2031"
-    }
-  ],
-  "routes": [
-    {
-      "pattern": "qatest.seanwalter.cn/api/*",
-      "zone_name": "seanwalter.cn"
     }
   ]
 }

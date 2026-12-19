@@ -61,6 +61,10 @@
   if (chapterRoot) {
     const slug = chapterRoot.dataset.slug || window.location.pathname;
     const visitorId = getVisitorId();
+    const statsEndpoint =
+      window.location.hostname === 'qatest.seanwalter.cn'
+        ? 'https://qa-handbook-site.seanwalter.workers.dev/api/chapter-stats'
+        : '/api/chapter-stats';
     const viewsEl = chapterRoot.querySelector<HTMLElement>('[data-chapter-views]');
     const likesEl = chapterRoot.querySelector<HTMLElement>('[data-chapter-likes]');
     const statusEl = chapterRoot.querySelector<HTMLElement>('[data-engage-status]');
@@ -90,7 +94,7 @@
 
     const requestStats = async (action: 'view' | 'like' | 'unlike'): Promise<boolean> => {
       try {
-        const res = await fetch('/api/chapter-stats', {
+        const res = await fetch(statsEndpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ slug, action, visitorId }),

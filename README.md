@@ -101,4 +101,4 @@ import Answer from '../../components/Answer.astro';
 - 正式地址：`https://qatest.seanwalter.cn`（Cloudflare Pages 项目 `qatest-handbook`，已验证 active）
 - 备用地址：`https://qa-handbook-site.seanwalter.workers.dev`（Cloudflare Worker 静态资源；`npm run build` 后 `npx wrangler deploy` 使用仓库根目录 `wrangler.jsonc`）
 - DNS：阿里云云解析 `qatest` CNAME → `qatest-handbook.pages.dev`；canonical、OG、sitemap 与配置均使用 `https://qatest.seanwalter.cn`
-- 章节阅读量与点赞：`worker/index.js` 提供 `POST /api/chapter-stats`；Worker 路由 `qatest.seanwalter.cn/api/*` 接管正式站接口，备用 Worker 同源提供接口；计数保存在 KV `QA_HANDBOOK_KV`（新章节默认阅读量、点赞量基数各 1024，之后累加；点赞按浏览器记录是否已赞）
+- 章节阅读量与点赞：`worker/index.js` 提供 `POST /api/chapter-stats`；正式站跨域调用 Worker 接口（CORS 白名单），备用 Worker 同源调用；计数保存在 KV `QA_HANDBOOK_KV`（新章节默认阅读量、点赞量基数各 1024，之后累加；点赞按浏览器记录是否已赞）
