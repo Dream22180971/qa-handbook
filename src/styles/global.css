@@ -775,19 +775,19 @@ textarea {
 
 .bookmark-hint {
   position: fixed;
-  left: clamp(0.75rem, 2vw, 1.6rem);
-  bottom: clamp(0.9rem, 2vw, 1.75rem);
+  left: 50%;
+  bottom: clamp(1rem, 2.2vw, 1.75rem);
   z-index: 70;
-  width: min(23.5rem, calc(100vw - 1.5rem));
+  width: min(25rem, calc(100vw - 1.5rem));
   padding: 0.95rem 1rem 0.9rem;
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
+  background: var(--accent);
+  border: 1px solid var(--accent-2);
   border-radius: 0.95rem;
-  box-shadow: var(--shadow-lg);
-  color: var(--ink);
+  box-shadow: var(--shadow-lg), 0 0 0 3px color-mix(in srgb, var(--lime) 32%, transparent);
+  color: var(--accent-contrast);
   opacity: 0;
   visibility: hidden;
-  transform: translateY(12px);
+  transform: translate(-50%, 12px);
   transition: opacity 0.24s ease, transform 0.24s ease, visibility 0.24s ease;
 }
 
@@ -798,7 +798,7 @@ textarea {
 .bookmark-hint.is-visible {
   opacity: 1;
   visibility: visible;
-  transform: translateY(0);
+  transform: translate(-50%, 0);
 }
 
 .bookmark-hint-main {
@@ -839,7 +839,8 @@ textarea {
   font-size: 0.63rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: var(--accent);
+  color: var(--accent-contrast);
+  opacity: 0.75;
 }
 
 .bookmark-hint-title {
@@ -848,14 +849,15 @@ textarea {
   font-size: 1rem;
   font-weight: 800;
   line-height: 1.45;
-  color: var(--ink);
+  color: var(--accent-contrast);
 }
 
 .bookmark-hint-text {
   margin: 0.22rem 0 0;
   font-size: 0.79rem;
   line-height: 1.65;
-  color: var(--ink-2);
+  color: var(--accent-contrast);
+  opacity: 0.86;
 }
 
 .bookmark-hint-close {
@@ -870,14 +872,15 @@ textarea {
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--muted);
+  color: var(--accent-contrast);
+  opacity: 0.8;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
 }
 
 .bookmark-hint-close:hover {
-  background: var(--paper-2);
-  color: var(--ink);
+  background: color-mix(in srgb, var(--accent-contrast) 16%, transparent);
+  opacity: 1;
 }
 
 .bookmark-hint-actions {
@@ -895,33 +898,34 @@ textarea {
 }
 
 .bookmark-hint .bookmark-hint-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-contrast);
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #111512;
 }
 
 .bookmark-hint .bookmark-hint-primary:hover {
-  background: var(--accent-2);
-  border-color: var(--accent-2);
-  color: var(--accent-contrast);
+  background: var(--lime-deep);
+  border-color: var(--lime-deep);
+  color: #111512;
 }
 
 .bookmark-hint-tip {
   font-family: var(--font-mono);
   font-size: 0.65rem;
-  color: var(--muted);
+  color: var(--accent-contrast);
+  opacity: 0.8;
 }
 
 .bookmark-hint kbd {
   display: inline-block;
   padding: 0.05rem 0.32rem;
-  border: 1px solid var(--line-strong);
+  border: 1px solid transparent;
   border-radius: 0.32rem;
-  background: var(--paper-2);
+  background: var(--accent-2);
   font-family: var(--font-mono);
   font-size: 0.68rem;
   line-height: 1.5;
-  color: var(--ink-2);
+  color: var(--accent-contrast);
 }
 
 .bookmark-hint-detail {
@@ -936,7 +940,8 @@ textarea {
   padding: 0;
   font-size: 0.81rem;
   line-height: 1.65;
-  color: var(--ink-2);
+  color: var(--accent-contrast);
+  opacity: 0.9;
 }
 
 .bookmark-hint-steps li {
@@ -949,7 +954,8 @@ textarea {
   font-family: var(--font-mono);
   font-size: 0.66rem;
   font-weight: 700;
-  color: var(--muted);
+  color: var(--accent-contrast);
+  opacity: 0.7;
 }
 
 .bookmark-hint-linkbtn {
@@ -958,22 +964,22 @@ textarea {
   background: transparent;
   font-family: var(--font-sans);
   font-size: 0.76rem;
-  color: var(--muted);
+  color: var(--accent-contrast);
+  opacity: 0.82;
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }
 
 .bookmark-hint-linkbtn:hover {
-  color: var(--ink);
+  opacity: 1;
 }
 
 @media (max-width: 700px) {
   .bookmark-hint {
-    left: 0.75rem;
-    right: 0.75rem;
+    left: 50%;
     bottom: 4.6rem;
-    width: auto;
+    width: calc(100vw - 1.5rem);
     padding: 0.85rem 0.9rem 0.8rem;
   }
 
