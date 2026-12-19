@@ -7,6 +7,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v1.2',
+    date: '2026-12-19',
+    title: '新增测试规范、提示词与通用 Skill 资料包（脱敏版）',
+    items: [
+      '新增「规范与指南」资料分类：测试提示词工程实战、测试用例编写规范（通用版）、黑盒交付测试作战手册、探索式测试 Charter 模板、通用测试点与风险清单',
+      '新增可安装的测试流程通用 Skill 压缩包（SKILL.md + 通用规则 + 8 个阶段 references），与 AI 教学提示词同步维护',
+      '所有公开资料均按通用场景重写或脱敏，不包含真实客户、公司、人员、内部路径或项目参数',
+    ],
+  },
+  {
     version: 'v1.1',
     date: '2026-12-19',
     title: '新增第五卷《AI 原生测试工程》（第 20–25 章）',

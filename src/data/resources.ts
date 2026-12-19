@@ -1,18 +1,70 @@
 export interface ResourceFile {
   label: string;
   href: string;
+  download?: boolean;
 }
 
 export interface Resource {
   id: string;
   name: string;
-  category: '文档模板' | '测试数据' | '配置模板';
+  category: '规范与指南' | '文档模板' | '测试数据' | '配置模板';
   description: string;
   files: ResourceFile[];
   updated: string;
 }
 
 export const RESOURCES: Resource[] = [
+  {
+    id: 'prompt-engineering-practice',
+    name: '测试提示词工程实战',
+    category: '规范与指南',
+    description: '从写法到评估维护：八个要素、完整改写案例、五类测试任务、缺失与冲突处理、回归集与安全边界。',
+    files: [{ label: 'Markdown', href: '/resources/prompt-engineering-practice.md' }],
+    updated: '2026-12-19',
+  },
+  {
+    id: 'test-case-writing-standard',
+    name: '测试用例编写规范（通用版）',
+    category: '规范与指南',
+    description: '覆盖标题写法、测试方法、优先级、必填字段、覆盖维度、待确认项、用例集与交付前自查清单。',
+    files: [{ label: 'Markdown', href: '/resources/test-case-writing-standard.md' }],
+    updated: '2026-12-19',
+  },
+  {
+    id: 'blackbox-delivery-testing-handbook',
+    name: '黑盒交付测试作战手册',
+    category: '规范与指南',
+    description: '面向只有需求规范、无源码的交付测试：合规前置、需求可测性、模型化设计、接口验证、探索、定位与报告。',
+    files: [{ label: 'Markdown', href: '/resources/blackbox-delivery-testing-handbook.md' }],
+    updated: '2026-12-19',
+  },
+  {
+    id: 'exploratory-testing-charter',
+    name: '探索式测试 Charter 模板',
+    category: '规范与指南',
+    description: '与功能用例并行的探索模板：核心要素、人机分工、执行闭环、记录模板与虚构填写示例。',
+    files: [{ label: 'Markdown', href: '/resources/exploratory-testing-charter.md' }],
+    updated: '2026-12-19',
+  },
+  {
+    id: 'test-points-risk-checklist',
+    name: '通用测试点与风险清单',
+    category: '规范与指南',
+    description: '合并通用测试点与风险规则：输入校验、权限、状态、附件、幂等、数据一致性与异常恢复，用于设计和查漏。',
+    files: [{ label: 'Markdown', href: '/resources/test-points-risk-checklist.md' }],
+    updated: '2026-12-19',
+  },
+  {
+    id: 'qa-workflow-skill',
+    name: '测试流程通用 Skill（8 阶段）',
+    category: '规范与指南',
+    description: '可直接安装的 Agent Skill 包：SKILL.md 路由 + 通用规则 + 8 个阶段 references；也可在 AI 教学页在线查看与复制。',
+    files: [
+      { label: 'Skill 包 ZIP', href: '/resources/qa-workflow-skill.zip' },
+      { label: '在线查看', href: '/ai-tutor/', download: false },
+    ],
+    updated: '2026-12-19',
+  },
   {
     id: 'test-plan',
     name: '测试计划模板',
@@ -99,4 +151,4 @@ export const RESOURCES: Resource[] = [
   },
 ];
 
-export const RESOURCE_CATEGORIES = ['文档模板', '测试数据', '配置模板'] as const;
+export const RESOURCE_CATEGORIES = ['规范与指南', '文档模板', '测试数据', '配置模板'] as const;

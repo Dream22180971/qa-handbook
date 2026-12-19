@@ -4,7 +4,7 @@ import Icon from '../../components/Icon.astro';
 import { RESOURCES, RESOURCE_CATEGORIES } from '../../data/resources';
 import { SITE } from '../../config';
 
-const categoryIcons: Record<string, string> = { 文档模板: 'doc', 测试数据: 'data', 配置模板: 'gear' };
+const categoryIcons: Record<string, string> = { 规范与指南: 'book', 文档模板: 'doc', 测试数据: 'data', 配置模板: 'gear' };
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -21,16 +21,16 @@ const jsonLd = {
 <PageLayout
   title="资料下载"
   eyebrow={`Resources · ${RESOURCES.length} 份资料`}
-  lead="测试日常会用到的模板、测试数据与配置示例：文档模板提供 Markdown 与 Excel 两种格式，可直接下载后按项目修改使用。"
-  description="软件测试资料下载：测试计划模板、测试用例模板、缺陷报告模板、测试报告模板（Markdown + Excel），API 测试数据 YAML、用户与商品测试数据、GitHub Actions 测试流水线与 Dockerfile 示例。"
+  lead="测试日常会用到的规范指南、提示词、模板、测试数据与配置示例：规范与提示词可直接复制或按项目裁剪，文档模板提供 Markdown 与 Excel 两种格式。"
+  description="软件测试资料下载：测试提示词工程实战、测试用例编写规范、黑盒交付测试作战手册、探索式测试 Charter、通用测试点与风险清单、测试流程通用 Skill 包，以及测试计划、用例、缺陷、报告模板、测试数据、GitHub Actions 流水线与 Dockerfile 示例。"
   jsonLd={[jsonLd]}
 >
   <figure class="plate">
     <div class="figure-scroll">
-      <svg viewBox="0 0 720 104" role="img" aria-label="模板使用流程：下载、阅读说明、按项目裁剪、评审后使用" style="font-family: var(--font-sans); color: var(--ink)">
+      <svg viewBox="0 0 720 104" role="img" aria-label="资料使用流程：下载、阅读边界、按项目裁剪、评审后使用" style="font-family: var(--font-sans); color: var(--ink)">
         {[
-          { n: '01', t: '下载模板', s: 'Markdown / Excel / YAML', x: 8 },
-          { n: '02', t: '阅读字段说明', s: '理解每个字段的用途', x: 186 },
+          { n: '01', t: '下载资料', s: 'Markdown / Excel / ZIP', x: 8 },
+          { n: '02', t: '阅读使用边界', s: '确认适用场景与前提', x: 186 },
           { n: '03', t: '按项目裁剪', s: '删去不适用项并补充规则', x: 364 },
           { n: '04', t: '评审后使用', s: '团队评审并留档', x: 542 },
         ].map((step, i) => (
@@ -50,7 +50,7 @@ const jsonLd = {
         ))}
       </svg>
     </div>
-    <figcaption>图：模板使用流程——下载只是开始，按项目裁剪并评审后才算真正可用</figcaption>
+    <figcaption>图：资料使用流程——下载只是开始，先读使用边界，再按项目裁剪并评审</figcaption>
   </figure>
 
   {RESOURCE_CATEGORIES.map((category) => {
@@ -72,7 +72,13 @@ const jsonLd = {
               </div>
               <div class="resource-files">
                 {r.files.map((f) => (
-                  <a class="btn btn-ghost btn-small" href={f.href} download>{f.label} ↓</a>
+                  <a
+                    class="btn btn-ghost btn-small"
+                    href={f.href}
+                    download={f.download === false ? undefined : ''}
+                  >
+                    {f.label} {f.download === false ? '→' : '↓'}
+                  </a>
                 ))}
                 <span class="resource-meta">更新 {r.updated}</span>
               </div>
@@ -83,6 +89,6 @@ const jsonLd = {
     );
   })}
   <p class="tool-hint">
-    这些模板和示例数据可以自由用于工作与学习；示例中的人名、卡号、订单号和接口字段均为虚构。Excel 模板为空白结构加示例行，请按实际项目调整。
+    这些规范、模板和示例数据可以自由用于工作与学习；文中的业务、人名、订单号、接口字段和案例均为虚构或通用示例。规范与清单是通用的参考起点，请结合项目需求、团队约定和实际风险裁剪，不要直接照搬阈值或结论。Skill 包可解压后将 `qa-workflow` 目录放入所用 Agent 的 Skills 目录。
   </p>
 </PageLayout>
