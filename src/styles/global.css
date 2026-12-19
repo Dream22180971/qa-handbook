@@ -682,16 +682,14 @@ textarea {
   z-index: 55;
   display: inline-flex;
   align-items: center;
-  gap: 0.38rem;
-  padding: 0.58rem 0.9rem;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: var(--radius-full);
+  border-radius: 50%;
   background: #111512;
   color: var(--lime);
-  font-family: var(--font-sans);
-  font-size: 0.76rem;
-  font-weight: 800;
-  line-height: 1.4;
   cursor: pointer;
   box-shadow: 0 10px 24px rgba(17, 21, 18, 0.18);
   opacity: 0;
@@ -6046,18 +6044,6 @@ a.chapter-title:hover {
     margin-left: auto;
   }
 
-  .back-to-top {
-    width: 2.7rem;
-    height: 2.7rem;
-    padding: 0;
-    justify-content: center;
-    border-radius: 50%;
-  }
-
-  .back-to-top span {
-    display: none;
-  }
-
   .pulse-hint {
     display: none;
   }
@@ -7602,9 +7588,16 @@ h4 {
   font-weight: 700;
 }
 
-.engage-hint {
-  font-size: 0.66rem;
-  color: var(--muted);
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .engage-like {
@@ -10240,7 +10233,6 @@ h3 {
 .search-results .result-type,
 .role-card p span,
 .glossary-term .en,
-.engage-hint,
 .like-plus,
 .roadmap-node:not(:last-child)::after,
 .chapter-deliverable span {
