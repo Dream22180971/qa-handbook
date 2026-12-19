@@ -99,6 +99,7 @@ import Answer from '../../components/Answer.astro';
 当前线上静态站点由 Cloudflare Pages 托管，Cloudflare Workers Static Assets 作为备用：
 
 - 正式地址：`https://qatest.seanwalter.cn`（Cloudflare Pages 项目 `qatest-handbook`，已验证 active）
-- 备用地址：`https://qa-handbook-site.seanwalter.workers.dev`（Cloudflare Worker 静态资源；`npm run build` 后 `npx wrangler deploy` 使用仓库根目录 `wrangler.jsonc`）
+- 备用地址：`https://qa-handbook-site.seanwalter.workers.dev`（Cloudflare Worker 静态资源；随 `npm run deploy` 一并部署，使用仓库根目录 `wrangler.jsonc`）
 - DNS：阿里云云解析 `qatest` CNAME → `qatest-handbook.pages.dev`；canonical、OG、sitemap 与配置均使用 `https://qatest.seanwalter.cn`
 - 章节阅读量与点赞：`worker/index.js` 提供 `POST /api/chapter-stats`；正式站跨域调用 Worker 接口（CORS 白名单），备用 Worker 同源调用；计数保存在 KV `QA_HANDBOOK_KV`（新章节默认阅读量、点赞量基数各 1024，之后累加；点赞按浏览器记录是否已赞）
+- 一键部署与索引提交：`npm run deploy` 依次执行检查、构建、Cloudflare Pages 生产部署、备用 Worker 部署，再运行 `scripts/indexnow.mjs` 把 `dist/sitemap-0.xml` 中全部地址提交至 IndexNow（需要本机 Wrangler 已登录；可用 `WRANGLER_JS` 指定 Wrangler 入口路径）
