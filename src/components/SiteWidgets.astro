@@ -6,7 +6,74 @@
   </svg>
 </button>
 
+<dialog class="reward-dialog" id="reward-dialog" aria-labelledby="reward-dialog-title" aria-describedby="reward-dialog-desc">
+  <div class="reward-card">
+    <button class="reward-close-x" type="button" data-reward-close aria-label="关闭赞赏弹窗">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+    <p class="reward-kicker">Thanks · 感谢支持</p>
+    <h2 id="reward-dialog-title">感谢您的阅读与支持</h2>
+    <p class="reward-desc" id="reward-dialog-desc">
+      如果这些章节、模板和工具节省了你的时间，可以用微信扫一扫，自愿赞赏支持这本手册继续更新。
+    </p>
+    <figure class="reward-qr">
+      <img
+        src="/reward-code.png"
+        alt="微信赞赏二维码"
+        width="580"
+        height="580"
+        loading="lazy"
+        decoding="async"
+      />
+      <figcaption>微信扫一扫 · 金额随意</figcaption>
+    </figure>
+    <p class="reward-note">感谢您的阅读与支持。赞赏完全自愿，所有内容始终免费公开，不影响正常访问、下载与后续更新。</p>
+    <div class="reward-actions">
+      <button class="btn reward-close-btn" type="button" data-reward-close>关闭</button>
+    </div>
+  </div>
+</dialog>
+
 <script>
+  /* ---------- 赞赏二维码弹窗 ---------- */
+  const rewardDialog = document.getElementById('reward-dialog') as HTMLDialogElement | null;
+  if (rewardDialog) {
+    let rewardTrigger: HTMLElement | null = null;
+    const closeRewardDialog = () => {
+      if (typeof rewardDialog.close === 'function' && rewardDialog.open) {
+        rewardDialog.close();
+        return;
+      }
+      rewardDialog.removeAttribute('open');
+      document.documentElement.classList.remove('reward-dialog-open');
+    };
+    const openRewardDialog = (trigger: HTMLElement) => {
+      rewardTrigger = trigger;
+      if (typeof rewardDialog.showModal === 'function') {
+        if (!rewardDialog.open) rewardDialog.showModal();
+      } else {
+        rewardDialog.setAttribute('open', '');
+      }
+      document.documentElement.classList.add('reward-dialog-open');
+    };
+    document.querySelectorAll<HTMLElement>('[data-reward-open]').forEach((trigger) => {
+      trigger.addEventListener('click', () => openRewardDialog(trigger));
+    });
+    rewardDialog.querySelectorAll<HTMLElement>('[data-reward-close]').forEach((button) => {
+      button.addEventListener('click', closeRewardDialog);
+    });
+    rewardDialog.addEventListener('click', (event) => {
+      if (event.target === rewardDialog) closeRewardDialog();
+    });
+    rewardDialog.addEventListener('close', () => {
+      document.documentElement.classList.remove('reward-dialog-open');
+      rewardTrigger?.focus({ preventScroll: true });
+      rewardTrigger = null;
+    });
+  }
+
   /* ---------- 回到顶部 ---------- */
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
