@@ -12056,3 +12056,54 @@ h3 {
   }
 }
 
+/* ---------- 首页学习方式：三张分色卡 ---------- */
+.learning-step {
+  border-top: 3px solid var(--line-strong);
+}
+
+.learning-step:nth-child(1) {
+  background: var(--lime-soft);
+  border-color: color-mix(in srgb, var(--lime-deep) 46%, var(--line));
+  border-top-color: var(--lime-deep);
+}
+
+.learning-step:nth-child(2) {
+  background: var(--vol1-soft);
+  border-color: color-mix(in srgb, var(--vol1) 34%, var(--line));
+  border-top-color: var(--vol1);
+}
+
+.learning-step:nth-child(3) {
+  background: var(--vol2-soft);
+  border-color: color-mix(in srgb, var(--vol2) 34%, var(--line));
+  border-top-color: var(--vol2);
+}
+
+.learning-step:nth-child(1) .learning-num {
+  color: var(--vol8-ink);
+}
+
+.learning-step:nth-child(2) .learning-num {
+  color: var(--vol1-ink);
+}
+
+.learning-step:nth-child(3) .learning-num {
+  color: var(--vol2-ink);
+}
+
+.learning-step:nth-child(2) .learning-icon {
+  background: var(--vol1);
+  color: var(--surface);
+}
+
+.learning-step:nth-child(3) .learning-icon {
+  background: var(--vol2);
+  color: var(--surface);
+}
+
+.learning-step .learning-out {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink-2);
+}
+
