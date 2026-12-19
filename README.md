@@ -1,16 +1,16 @@
 # 软件测试入门手册（QA Handbook）
 
-面向零基础的软件测试教材与资料站：四卷十九章，配套示例、本地工具箱、可下载模板、术语表、能力矩阵与岗位转岗指南。学术纸面风格，全站静态公开、可索引。
+面向零基础到中级测试工程师的软件测试教材与资料站：八卷四十一章，配套在线阅读资料、示例、本地工具箱、可下载模板、术语表、能力矩阵与岗位转岗指南。学术纸面风格，全站静态公开、可索引。
 
-## 当前版本（v0.1 · MVP）
+## 当前版本（v2.0）
 
-- 教材：第 1–4 章（`/learn/`），含学习目标、正文、图示、练习题与参考答案、参考来源
+- 教材：8 卷 41 章（`/learn/`），含学习目标、正文、图示、练习题与参考答案、参考来源
 - 示例库：`/examples/`（4 个按章索引的代码示例）
 - 岗位与转岗指南：`/career/`（岗位日常、六个方向、三条路径、五类转岗路线、招聘信息怎么看）
 - 能力矩阵：`/skills/`（4 级 × 6 维 + 三条发展路径）
 - 术语表：`/glossary/`（46 条，中英对照，可实时筛选）
 - 工具箱：`/tools/`（10 个浏览器本地工具）
-- 资料中心：`/resources/`（16 份规范、提示词、模板、测试数据与配置，均可在线阅读、复制、下载和切换；4 份文档模板提供 Markdown + Word + Excel，`python scripts/build-resource-docx.py` 可从 Markdown 重新生成 Word）
+- 资料中心：`/resources/`（18 份规范、检查清单、提示词、模板、测试数据与配置，均可在线阅读、复制、下载和切换；4 份文档模板提供 Markdown + Word + Excel，`python scripts/build-resource-docx.py` 可从 Markdown 重新生成 Word）
 - 站内搜索：`/search/`
 - SEO/GEO：sitemap、JSON-LD、`llms.txt`、`robots.txt`
 
@@ -54,10 +54,10 @@ public/resources/        可下载的模板、测试数据与配置
 
 ## 新增一章 / 新增一卷
 
-卷数和章数没有写死：`src/config.ts`、首页、页脚、教材地图与页面对话都读取 `VOLUMES / CHAPTERS` 自动计算，后续可以继续追加第五卷、第六卷或更多章节。
+卷数和章数没有写死：`src/config.ts`、首页、页脚、教材地图与页面对话都读取 `VOLUMES / CHAPTERS` 自动计算，后续可以继续追加新卷或新章节。
 
 - **新增章节**：在 `src/data/chapters.ts` 的 `CHAPTERS` 添加条目（`number` 连续、`volume` 指向所属卷、`slug`、标题、简介、层级、学时、先修、产出、`published: true`），再补对应 MDX 正文。
-- **新增整卷**：在 `VOLUMES` 追加新卷（`id` 递增、`numeral`、`name`、`lead`、`level`）。新卷会自动进入首页折叠卷卡、教材地图、学习路线图、搜索索引与 llms 文件；封面和插画先循环复用 1–4 号配色，想单独配色时在 `src/styles/global.css` 中给 `[data-volume="5"]` 和 `.chapter-cover[data-volume="5"]` 添加变量即可。
+- **新增整卷**：在 `VOLUMES` 追加新卷（`id` 递增、`numeral`、`name`、`lead`、`level`）。新卷会自动进入首页折叠卷卡、教材地图、学习路线图、搜索索引与 llms 文件；当前 1–8 卷在 `src/styles/global.css` 中配置了独立配色与封面图案，`ChapterCover.astro` 按卷号循环取色。
 - `published: false` 的章节会显示「编写中」且不生成文章页；`published: true` 后才出现在首页、搜索、sitemap 与 `llms-full.txt`。
 - 分享图 `public/og.png` 与更新计划 `ROADMAP` 是静态快照，增章或发布新批次后记得同步更新。
 

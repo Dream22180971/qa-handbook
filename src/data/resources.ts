@@ -63,6 +63,22 @@ export const RESOURCES: Resource[] = [
     updated: '2026-12-19',
   },
   {
+    id: 'h5-webview-test-checklist',
+    name: 'H5 / WebView 测试检查清单',
+    category: '规范与指南',
+    description: '面向手机浏览器、内置浏览器、App WebView 与小程序 web-view：容器差异、展示交互、JSSDK/JS Bridge、登录态、分享支付回流、弱网缓存与真机证据。',
+    files: [{ label: 'Markdown', href: '/resources/h5-webview-test-checklist.md' }],
+    updated: '2026-12-19',
+  },
+  {
+    id: 'mini-program-test-checklist',
+    name: '小程序测试检查清单',
+    category: '规范与指南',
+    description: '覆盖版本链路与体验成员、授权登录、支付沙箱、订阅消息、分享与小程序码、生命周期、缓存更新、真机兼容、自动化边界与发布前检查。',
+    files: [{ label: 'Markdown', href: '/resources/mini-program-test-checklist.md' }],
+    updated: '2026-12-19',
+  },
+  {
     id: 'qa-workflow-skill',
     name: '测试流程通用 Skill（8 阶段）',
     category: '规范与指南',
