@@ -65,7 +65,7 @@ export const GET: APIRoute = () => {
   lines.push('## 其他页面');
   lines.push('');
   lines.push(`- [完整教材文本 llms-full.txt](${abs('/llms-full.txt')})：已发布章节全文（图示省略）、术语表、工具、资料与示例清单，便于模型直接引用`);
-  lines.push(`- [AI 教学提示词](${abs('/ai-tutor/')})：把已发布正文与教学规则整理成可复制或下载的提示词，配合常见 AI 对话工具进行提问、练习与复盘`);
+  lines.push(`- [AI 教学提示词](${abs('/ai-tutor/')})：包含两类可复制或下载的提示词——教学提示词（已发布正文 + 教学规则），以及测试流程提示词（入口路由 + 通用规则 + 需求、策略、用例、环境数据、执行、缺陷、回归、报告 8 个阶段），可单阶段复制或整套下载`);
   lines.push(`- [教材地图](${abs('/learn/')})`);
   lines.push(`- [示例库](${abs('/examples/')})`);
   lines.push(`- [更新记录](${abs('/changelog/')})`);

@@ -5,6 +5,12 @@ import { VOLUMES, CHAPTERS, PUBLISHED_CHAPTERS, SITE_COUNTS } from '../data/chap
 import { GLOSSARY } from '../data/glossary';
 import { TOOLS } from '../data/tools';
 import { RESOURCES } from '../data/resources';
+import {
+  QA_WORKFLOW_COMMON,
+  QA_WORKFLOW_ROUTER,
+  QA_WORKFLOW_STAGES,
+  type QaWorkflowStage,
+} from '../data/qa-workflow';
 
 const publishedList = PUBLISHED_CHAPTERS.map((chapter) => `第 ${chapter.number} 章《${chapter.title}》`).join('、');
 const plannedCount = CHAPTERS.length - PUBLISHED_CHAPTERS.length;
@@ -79,13 +85,23 @@ const promptData = {
 };
 
 const initialPrompt = basePrompt.replace('{{GOAL}}', goals[0]!.text);
+
+const initialWorkflowStage = QA_WORKFLOW_STAGES[0]!;
+const buildStagePrompt = (stage: QaWorkflowStage) =>
+  `【通用规则】\n${QA_WORKFLOW_COMMON}\n\n${stage.prompt}`;
+const initialWorkflowPrompt = buildStagePrompt(initialWorkflowStage);
+const workflowData = {
+  router: QA_WORKFLOW_ROUTER,
+  common: QA_WORKFLOW_COMMON,
+  stages: QA_WORKFLOW_STAGES,
+};
 ---
 
 <PageLayout
   title="AI 教学提示词"
   eyebrow="AI Tutor · 教学辅助"
-  lead="把《软件测试入门手册》的教材范围与教学规则整理成结构化提示词，可复制或下载，配合常见 AI 对话工具完成讲解、练习与复盘。建议先自己阅读和做题，再把 AI 当作检查思路、补充解释的助教。"
-  description="软件测试入门手册 AI 教学提示词：将已发布教材正文与教学规则整理为可复制的提示词或可下载的 Markdown 教学包，配合常见 AI 对话工具进行提问、练习与复盘。"
+  lead="把《软件测试入门手册》的教学规则与测试流程整理成结构化提示词：上面的教学提示词用于讲解、练习与复盘；下面的 8 个阶段提示词用于需求分析、测试策略、用例、环境数据、执行、缺陷、回归和报告。"
+  description="软件测试入门手册 AI 教学与测试流程提示词：将已发布教材正文与教学规则整理为可复制的教学提示词，并提供按测试流程拆分的 8 个阶段提示词和可下载的 Markdown 提示词包。"
 >
   <div class="ai-tutor-layout">
     <section class="ai-builder" aria-labelledby="ai-builder-title">
@@ -137,6 +153,11 @@ const initialPrompt = basePrompt.replace('{{GOAL}}', goals[0]!.text);
         <h3>按章节节奏推进</h3>
         <p>提示词会要求 AI 先了解你的基础，按「结论 → 例子 → 练习 → 检查问题」的节奏教学，并在引用手册时标出章节与链接。</p>
       </section>
+      <section class="ai-step-card">
+        <span class="ai-step-num">04 / 测试流程</span>
+        <h3>一次只让 AI 做一个阶段</h3>
+        <p>下方 8 个阶段提示词按真实测试流程拆开：需求分析、策略、用例、环境数据、执行、缺陷、回归和报告。每个阶段结束先确认产出，再进入下一阶段。</p>
+      </section>
       <div class="ai-boundary">
         <strong>内容边界</strong>
         <p>{boundaryLine}也可以直接查看 <a href="/llms-full.txt">全站文本 llms-full.txt</a>。</p>
@@ -144,7 +165,63 @@ const initialPrompt = basePrompt.replace('{{GOAL}}', goals[0]!.text);
     </aside>
   </div>
 
+  <section class="ai-workflow" aria-labelledby="ai-workflow-title">
+    <div class="ai-workflow-head">
+      <div>
+        <span class="section-kicker">Workflow · 测试流程提示词</span>
+        <h2 id="ai-workflow-title">按测试流程拆成 8 个阶段</h2>
+        <p class="ai-workflow-lead">
+          把一次测试任务拆开，一次只让 AI 做好一个阶段。选阶段后复制提示词，补上你的需求、环境或用例；每阶段输出结论和待确认项，确认后再进入下一步。
+        </p>
+      </div>
+      <span class="ai-meta">入口 + 共享规则 + 8 个阶段</span>
+    </div>
+
+    <div class="ai-workflow-guide" aria-label="使用步骤">
+      <div><span>01</span>选一个阶段</div>
+      <div><span>02</span>复制并补上你的输入</div>
+      <div><span>03</span>确认产出，再进入下一阶段</div>
+    </div>
+
+    <div class="ai-stage-tabs" role="group" aria-label="选择测试阶段">
+      {QA_WORKFLOW_STAGES.map((stage, index) => (
+        <button
+          type="button"
+          class="ai-stage-tab"
+          data-stage-id={stage.id}
+          aria-pressed={index === 0 ? 'true' : 'false'}
+        >
+          <b>{stage.id}</b>
+          <span>{stage.tab}</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="ai-workflow-panel">
+      <p class="ai-workflow-summary" id="workflow-summary">{initialWorkflowStage.summary}</p>
+      <div class="ai-workflow-meta">
+        <div><span>输入</span><p id="workflow-input">{initialWorkflowStage.input}</p></div>
+        <div><span>产出</span><p id="workflow-output">{initialWorkflowStage.output}</p></div>
+        <div><span>结束条件</span><p id="workflow-exit">{initialWorkflowStage.exit}</p></div>
+      </div>
+
+      <div class="ai-actions">
+        <button type="button" class="btn" id="workflow-copy">复制当前阶段提示词</button>
+        <button type="button" class="btn btn-ghost" id="workflow-copy-all">复制全流程提示词包</button>
+        <button type="button" class="btn btn-ghost" id="workflow-download">下载提示词包 .md</button>
+      </div>
+      <p class="ai-status" id="workflow-status" aria-live="polite">当前是「{initialWorkflowStage.title}」，单阶段提示词会自动附带通用规则。</p>
+
+      <div class="ai-preview-head">
+        <h3 id="workflow-preview-title">{initialWorkflowStage.title}</h3>
+        <span class="ai-count" id="workflow-count">{initialWorkflowPrompt.length.toLocaleString('zh-CN')} 字符</span>
+      </div>
+      <pre class="ai-preview ai-workflow-preview" id="workflow-preview" tabindex="0">{initialWorkflowPrompt}</pre>
+    </div>
+  </section>
+
   <script type="application/json" id="ai-prompt-data" is:inline set:html={JSON.stringify(promptData)}></script>
+  <script type="application/json" id="ai-workflow-data" is:inline set:html={JSON.stringify(workflowData)}></script>
   <script>
     interface AiGoal {
       id: string;
@@ -308,6 +385,153 @@ const initialPrompt = basePrompt.replace('{{GOAL}}', goals[0]!.text);
         setStatus(`生成失败：${message}。请稍后重试或直接查看 /llms-full.txt。`, true);
       } finally {
         setBusy(false);
+      }
+    });
+
+    interface WorkflowStage {
+      id: string;
+      tab: string;
+      title: string;
+      summary: string;
+      input: string;
+      output: string;
+      exit: string;
+      prompt: string;
+    }
+    interface WorkflowData {
+      router: string;
+      common: string;
+      stages: WorkflowStage[];
+    }
+
+    const workflowDataEl = document.getElementById('ai-workflow-data');
+    const workflowData = JSON.parse(workflowDataEl?.textContent || '{}') as WorkflowData;
+    const workflowPreview = document.getElementById('workflow-preview');
+    const workflowCount = document.getElementById('workflow-count');
+    const workflowTitle = document.getElementById('workflow-preview-title');
+    const workflowSummary = document.getElementById('workflow-summary');
+    const workflowInput = document.getElementById('workflow-input');
+    const workflowOutput = document.getElementById('workflow-output');
+    const workflowExit = document.getElementById('workflow-exit');
+    const workflowStatus = document.getElementById('workflow-status');
+    const workflowCopyBtn = document.getElementById('workflow-copy') as HTMLButtonElement | null;
+    const workflowCopyAllBtn = document.getElementById('workflow-copy-all') as HTMLButtonElement | null;
+    const workflowDownloadBtn = document.getElementById('workflow-download') as HTMLButtonElement | null;
+    const workflowTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.ai-stage-tab'));
+    let currentStageId = workflowData.stages?.[0]?.id ?? '';
+
+    function currentWorkflowStage(): WorkflowStage | undefined {
+      return workflowData.stages?.find((stage) => stage.id === currentStageId) ?? workflowData.stages?.[0];
+    }
+
+    function stagePrompt(stage: WorkflowStage): string {
+      return `【通用规则】\n${workflowData.common}\n\n${stage.prompt}`;
+    }
+
+    function setWorkflowStatus(message: string, isError = false) {
+      if (!workflowStatus) return;
+      workflowStatus.textContent = message;
+      workflowStatus.classList.toggle('is-error', isError);
+    }
+
+    function buildWorkflowPack(): string {
+      const lines = [
+        '# 软件测试流程提示词包',
+        '',
+        `> 来自《${data.siteName}》AI 教学提示词：${data.siteUrl}/ai-tutor/`,
+        '> 使用方法：完整流程从阶段 1 开始逐阶段执行，每个阶段确认后再继续；只做单个阶段时，复制该阶段的「通用规则 + 阶段提示词」。',
+        '',
+        '## 入口：阶段路由',
+        '',
+        workflowData.router,
+        '',
+        '## 通用规则',
+        '',
+        workflowData.common,
+      ];
+      for (const stage of workflowData.stages || []) {
+        lines.push('', '---', '', stage.prompt);
+      }
+      return `${lines.join('\n')}\n`;
+    }
+
+    function renderWorkflow(updateStatus = false) {
+      const stage = currentWorkflowStage();
+      if (!stage) return;
+      const prompt = stagePrompt(stage);
+      if (workflowPreview) workflowPreview.textContent = prompt;
+      if (workflowCount) workflowCount.textContent = `${formatNumber(prompt.length)} 字符`;
+      if (workflowTitle) workflowTitle.textContent = stage.title;
+      if (workflowSummary) workflowSummary.textContent = stage.summary;
+      if (workflowInput) workflowInput.textContent = stage.input;
+      if (workflowOutput) workflowOutput.textContent = stage.output;
+      if (workflowExit) workflowExit.textContent = stage.exit;
+      workflowTabs.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.stageId === stage.id)));
+      if (updateStatus) setWorkflowStatus(`当前阶段：${stage.title}。单阶段提示词自动附带通用规则。`);
+    }
+
+    try {
+      const savedStage = localStorage.getItem('qa-ai-workflow-stage');
+      if (savedStage && workflowData.stages?.some((stage) => stage.id === savedStage)) currentStageId = savedStage;
+    } catch {
+      /* localStorage 不可用时忽略 */
+    }
+    renderWorkflow(true);
+
+    workflowTabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.stageId;
+        if (!id || id === currentStageId) return;
+        currentStageId = id;
+        try {
+          localStorage.setItem('qa-ai-workflow-stage', id);
+        } catch {
+          /* ignore */
+        }
+        renderWorkflow(true);
+      });
+    });
+
+    workflowCopyBtn?.addEventListener('click', async () => {
+      const stage = currentWorkflowStage();
+      if (!stage) return;
+      const prompt = stagePrompt(stage);
+      try {
+        await copyText(prompt);
+        setWorkflowStatus(`已复制「${stage.title}」提示词（约 ${formatNumber(prompt.length)} 字符），已附带通用规则。把它发给 AI，并补上你的需求、环境或用例。`);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : '复制失败';
+        setWorkflowStatus(`复制失败：${message}。可以手动选中下方预览文本复制。`, true);
+      }
+    });
+
+    workflowCopyAllBtn?.addEventListener('click', async () => {
+      const pack = buildWorkflowPack();
+      try {
+        await copyText(pack);
+        setWorkflowStatus(`已复制全流程提示词包（入口 + 通用规则 + 8 个阶段，约 ${formatNumber(pack.length)} 字符 / ${Math.ceil(pack.length / 1024)} KB）。`);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : '复制失败';
+        setWorkflowStatus(`复制失败：${message}。可以改用下载提示词包。`, true);
+      }
+    });
+
+    workflowDownloadBtn?.addEventListener('click', () => {
+      try {
+        const pack = buildWorkflowPack();
+        const blob = new Blob([pack], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = '软件测试流程-8阶段提示词包.md';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+        setWorkflowStatus(`已生成并开始下载「软件测试流程-8阶段提示词包.md」（约 ${Math.ceil(pack.length / 1024)} KB）。`);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : '生成失败';
+        setWorkflowStatus(`生成失败：${message}。请稍后重试。`, true);
       }
     });
   </script>

@@ -83,7 +83,7 @@ export const GET: APIRoute = async () => {
       type: '页面',
       title: 'AI 教学提示词',
       url: '/ai-tutor/',
-      text: 'AI 教学提示词 软件测试知识库 教学辅助 提示词 Prompt 下载 Markdown 练习 复盘',
+      text: 'AI 教学提示词 软件测试知识库 教学辅助 提示词 Prompt 下载 Markdown 练习 复盘 测试流程 8 个阶段 需求分析 测试策略 用例设计 环境数据 执行取证 缺陷报告 回归发布 测试报告',
     },
     {
       type: '页面',
