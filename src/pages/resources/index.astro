@@ -36,15 +36,15 @@ const readableCount = RESOURCES.filter((r) => readerKindOf(r) !== null).length;
         {[
           { n: '01', t: '选择资料', s: '在线阅读 / 分类切换', x: 8 },
           { n: '02', t: '先读再改', s: '确认边界与适用前提', x: 186 },
-          { n: '03', t: '复制或下载', s: 'Markdown / Word / Excel / ZIP', x: 364 },
+          { n: '03', t: '复制或下载', s: 'Markdown / Word / Excel', x: 364 },
           { n: '04', t: '裁剪与评审', s: '补规则、团队评审后使用', x: 542 },
         ].map((step, i) => (
           <g>
             <rect x={step.x} y="18" width="162" height="66" rx="2" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.3" />
             <line x1={step.x} y1="18" x2={step.x + 162} y2="18" stroke="var(--accent)" stroke-width="3" />
-            <text x={step.x + 12} y="40" font-size="11" fill="var(--seal)" font-weight="700">{step.n}</text>
-            <text x={step.x + 12} y="59" font-size="13.5" font-weight="700" fill="var(--ink)" style="font-family: var(--font-serif)">{step.t}</text>
-            <text x={step.x + 12} y="75" font-size="10" fill="var(--muted)">{step.s}</text>
+            <text x={step.x + 12} y="40" font-size="12" fill="var(--seal)" font-weight="700">{step.n}</text>
+            <text x={step.x + 12} y="58" font-size="13.5" font-weight="700" fill="var(--ink)" style="font-family: var(--font-serif)">{step.t}</text>
+            <text x={step.x + 12} y="76" font-size="12" fill="var(--ink-2)">{step.s}</text>
             {i < 3 && (
               <g>
                 <line x1={step.x + 162} y1="51" x2={step.x + 176} y2="51" stroke="var(--seal)" stroke-width="1.4" />

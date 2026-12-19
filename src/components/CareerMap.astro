@@ -1,7 +1,7 @@
 <div class="figure-scroll">
   <svg viewBox="0 0 960 320" role="img" aria-label="转岗入口与三条发展路径示意图" style="font-family: var(--font-sans); color: var(--ink); min-width: 720px">
-    <text x="8" y="12" font-size="11" letter-spacing="2" fill="var(--muted)">转岗入口</text>
-    <text x="640" y="20" font-size="11" letter-spacing="2" fill="var(--muted)">三条发展路径</text>
+    <text x="8" y="12" font-size="12" letter-spacing="2" fill="var(--ink-2)">转岗入口</text>
+    <text x="640" y="20" font-size="12" letter-spacing="2" fill="var(--ink-2)">三条发展路径</text>
 
     <!-- 左侧：不同起点 -->
     {[
@@ -15,7 +15,7 @@
         <rect x="8" y={item.y} width="150" height="36" rx="2" fill="var(--paper-2)" stroke="var(--line-strong)" stroke-width="1.2" />
         <text x="83" y={item.y + 23} text-anchor="middle" font-size="12.5" fill="var(--ink)">{item.label}</text>
         <path
-          d={`M158 ${item.y + 18} C 250 ${item.y + 18}, 255 165, 350 165`}
+          d={`M158 ${item.y + 18} C 250 ${item.y + 18}, 255 165, 340 165`}
           fill="none"
           stroke="var(--line-strong)"
           stroke-width="1.1"
@@ -25,11 +25,11 @@
     ))}
 
     <!-- 中间：入门岗位 -->
-    <path d="M342 160l10 5-10 5" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-    <rect x="350" y="139" width="190" height="52" rx="2" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6" />
-    <line x1="350" y1="139" x2="540" y2="139" stroke="var(--accent)" stroke-width="3" />
+    <path d="M332 160l10 5-10 5" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="340" y="139" width="210" height="52" rx="2" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6" />
+    <line x1="340" y1="139" x2="550" y2="139" stroke="var(--accent)" stroke-width="3" />
     <text x="445" y="163" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)" style="font-family: var(--font-serif)">测试工程师 · 入门</text>
-    <text x="445" y="180" text-anchor="middle" font-size="10.5" fill="var(--muted)">读懂需求 · 设计用例 · 缺陷管理</text>
+    <text x="445" y="180" text-anchor="middle" font-size="12" fill="var(--ink-2)">读懂需求 · 设计用例 · 缺陷管理</text>
 
     <!-- 右侧：三条路径 -->
     {[
@@ -39,7 +39,7 @@
     ].map((item) => (
       <g>
         <path
-          d={`M540 165 C 590 165, 590 ${item.y + 26}, 640 ${item.y + 26}`}
+          d={`M550 165 C 595 165, 595 ${item.y + 26}, 640 ${item.y + 26}`}
           fill="none"
           stroke="var(--accent)"
           stroke-width="1.2"
@@ -47,7 +47,7 @@
         <rect x="640" y={item.y} width="300" height="52" rx="2" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1.4" />
         <line x1="640" y1={item.y} x2="640" y2={item.y + 52} stroke="var(--seal)" stroke-width="4" />
         <text x="660" y={item.y + 22} font-size="13.5" font-weight="700" fill="var(--ink)" style="font-family: var(--font-serif)">{item.title}</text>
-        <text x="660" y={item.y + 40} font-size="10.5" fill="var(--muted)">{item.desc}</text>
+        <text x="660" y={item.y + 40} font-size="12" fill="var(--ink-2)">{item.desc}</text>
       </g>
     ))}
   </svg>
