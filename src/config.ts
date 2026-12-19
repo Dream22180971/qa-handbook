@@ -1,7 +1,7 @@
 export const SITE = {
   name: '软件测试入门手册',
   latin: 'QA HANDBOOK',
-  title: '软件测试入门手册 — 软件测试知识库与零基础教材',
+  title: '软件测试入门手册｜零基础到 AI 测试知识库（8 卷 41 章）',
   description:
     '面向零基础与转岗读者的软件测试知识库：8 卷 41 章系统教材，从测试概念、接口自动化讲到 AI 原生测试工程、AI 产品评测与安全、测试开发与客户端专项，配在线阅读资料、本地工具箱、模板、术语表与能力矩阵。',
   url: 'https://qatest.seanwalter.cn',
