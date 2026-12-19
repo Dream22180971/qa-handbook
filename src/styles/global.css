@@ -3703,6 +3703,106 @@ a.chapter-title:hover {
   word-break: normal;
 }
 
+.code-block {
+  margin: 1.5rem 0;
+  border: 1px solid #dfe5d7;
+  border-radius: 1rem;
+  background: #f5f7f0;
+  overflow: hidden;
+}
+
+.code-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.4rem 0.55rem 0.4rem 0.95rem;
+  border-bottom: 1px solid #dfe5d7;
+  background: #eef2e8;
+}
+
+.code-lang {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #59655c;
+}
+
+.code-copy {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 0.32rem;
+  padding: 0.25rem 0.62rem;
+  border: 1px solid #cbd5c7;
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.78);
+  color: #263529;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.code-copy:hover {
+  border-color: #1d6a4b;
+  background: #ffffff;
+  color: #14503a;
+}
+
+.code-copy:active {
+  transform: translateY(1px);
+}
+
+.code-copy:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.code-copy-icon {
+  width: 0.9rem;
+  height: 0.9rem;
+  flex: none;
+}
+
+.code-copy-icon-check {
+  display: none;
+}
+
+.code-copy.is-copied {
+  border-color: #1d6a4b;
+  background: #1d6a4b;
+  color: #ffffff;
+}
+
+.code-copy.is-copied .code-copy-icon-copy {
+  display: none;
+}
+
+.code-copy.is-copied .code-copy-icon-check {
+  display: block;
+}
+
+.code-copy.is-failed {
+  border-color: var(--seal);
+  background: var(--seal-bg);
+  color: var(--seal-ink);
+}
+
+.prose .code-block pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
 .prose table {
   display: block;
   width: 100%;
@@ -5912,6 +6012,16 @@ a.chapter-title:hover {
 
   .prose pre {
     padding: 0.85rem 0.9rem;
+    font-size: 0.8rem;
+  }
+
+  .code-block-head {
+    padding: 0.4rem 0.45rem 0.4rem 0.85rem;
+  }
+
+  .code-copy {
+    min-height: 2.25rem;
+    padding: 0.35rem 0.7rem;
     font-size: 0.8rem;
   }
 
