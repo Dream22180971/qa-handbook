@@ -260,6 +260,7 @@ const embeddedData = JSON.stringify(workbenchData).replace(/</g, '\\u003c');
         const params = new URLSearchParams(window.location.search);
         const hash = window.location.hash.replace('#', '');
         const queryMode = params.get('mode') || (hash === 'workflow' ? 'workflow' : '');
+        const queryStage = params.get('stage') || '';
         const savedMode = localStorage.getItem('qa-ai-mode');
         if (queryMode === 'workflow' || queryMode === 'tutor') mode = queryMode;
         else if (savedMode === 'workflow' || savedMode === 'tutor') mode = savedMode;
@@ -268,6 +269,10 @@ const embeddedData = JSON.stringify(workbenchData).replace(/</g, '\\u003c');
         if (savedGoal && goals.some((goal) => goal.id === savedGoal)) goalId = savedGoal;
         const savedStage = localStorage.getItem('qa-ai-workflow-stage');
         if (savedStage && stages.some((stage) => stage.id === savedStage)) stageId = savedStage;
+        if (queryStage && stages.some((stage) => stage.id === queryStage)) {
+          stageId = queryStage;
+          mode = 'workflow';
+        }
       } catch {
         /* localStorage 不可用时使用默认值 */
       }

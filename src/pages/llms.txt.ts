@@ -5,6 +5,8 @@ import { TOOLS } from '../data/tools';
 import { RESOURCES, readerHref, readerKindOf } from '../data/resources';
 import { GLOSSARY } from '../data/glossary';
 import { CASES } from '../data/cases';
+import { TASKS } from '../data/tasks';
+import { LEARNING_PATHS, pathHours, pathChapterNumbers } from '../data/learning-paths';
 
 export const GET: APIRoute = () => {
   const lines: string[] = [];
@@ -16,7 +18,7 @@ export const GET: APIRoute = () => {
   lines.push('');
   lines.push(`版本：${SITE.version} ｜ 最近修订：${SITE.updated} ｜ 语言：zh-CN`);
   lines.push('');
-  lines.push('本站是面向零基础与转岗读者的软件测试知识库与教材，全站静态公开、可索引。每章包含学习目标、正文、练习与参考答案、对应示例与配套资源，并标注最近修订日期。');
+  lines.push('本站是面向零基础与转岗读者的软件测试知识库与教材，全站静态公开、可索引。每章包含学习目标、正文、练习与参考答案、过关自查、对应示例与配套资源，并标注最近修订日期。');
   lines.push('');
   lines.push('## 已发布章节');
   lines.push('');
@@ -48,6 +50,18 @@ export const GET: APIRoute = () => {
     lines.push(`- [${item.title}](${abs(`/cases/${item.slug}/`)}): ${item.description}（${item.label}，约 ${item.readMinutes} 分钟；相关章节：${item.relatedChapters.map((n) => `第${n}章`).join('、')}）`);
   }
   lines.push('');
+  lines.push('## 按任务找方法（Task Navigator）');
+  lines.push('');
+  for (const task of TASKS) {
+    lines.push(`- [${task.title}](${abs(`/tasks/${task.slug}/`)})：${task.summary}（核心章节：${task.chapters.map((n) => `第${n}章`).join('、')}；${task.steps.length} 步；交付物：${task.deliverable}）`);
+  }
+  lines.push('');
+  lines.push('## 按背景学习路线');
+  lines.push('');
+  for (const path of LEARNING_PATHS) {
+    lines.push(`- ${path.label}：${path.title} — ${path.forWho}（约 ${pathHours(path)} 学时，${path.stages.length} 阶段，${pathChapterNumbers(path).length} 章：${path.stages.map((stage) => `${stage.title}（${stage.chapters.map((n) => `第${n}章`).join('、')}）`).join(' → ')}；入口：${abs('/learn/')}?path=${path.id}#learning-paths-title）`);
+  }
+  lines.push('');
   lines.push('## 岗位与转岗');
   lines.push('');
   lines.push(`- [岗位与转岗指南](${abs('/career/')})：给圈外人的岗位说明，日常工作、岗位方向、三条进阶路径、开发/运维/产品/零基础转岗路线、招聘信息阅读方法与常见问题。`);
@@ -77,7 +91,8 @@ export const GET: APIRoute = () => {
   lines.push(`- [完整教材文本 llms-full.txt](${abs('/llms-full.txt')})：已发布章节全文（图示省略）、术语表、工具、资料与示例清单，便于模型直接引用`);
   lines.push(`- [AI 教学提示词](${abs('/resources/ai-teaching-prompts/')})：统一版本的互动工作台，可切换 4 种学习目标的教学提示词与 8 个测试流程阶段提示词，在线预览、复制或下载；独立入口见 ${abs('/ai-tutor/')}`);
   lines.push(`- [测试流程通用 Skill](${abs('/resources/qa-workflow-skill/')})：在线阅读 SKILL.md 与 8 个阶段 references，支持复制单文件、整套复制和下载 ZIP`);
-  lines.push(`- [教材地图](${abs('/learn/')})`);
+  lines.push(`- [教材地图](${abs('/learn/')})：含三条按背景学习路线、先修顺序与章节过关自查`);
+  lines.push(`- [按任务找方法](${abs('/tasks/')})：${TASKS.length} 个测试任务入口，串联章节、AI 提示词、工具、模板与案例`);
   lines.push(`- [示例库](${abs('/examples/')})`);
   lines.push(`- [实战案例](${abs('/cases/')})`);
   lines.push(`- [更新记录](${abs('/changelog/')})`);

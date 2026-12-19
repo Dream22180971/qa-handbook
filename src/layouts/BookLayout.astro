@@ -4,6 +4,7 @@ import ChapterCover from '../components/ChapterCover.astro';
 import { SITE, LEVELS } from '../config';
 import { organizationRef } from '../utils/seo';
 import { casesForChapter } from '../data/cases';
+import { selfChecksForChapter } from '../data/chapter-checks';
 import {
   VOLUMES,
   PUBLISHED_CHAPTERS,
@@ -64,6 +65,7 @@ const nextVolume = next ? volumeOf(next.volume) : null;
 const prevLabel = prev && prev.volume !== chapter.volume ? `上一卷 · ${prevVolume?.numeral}` : '上一章';
 const nextLabel = next && next.volume !== chapter.volume ? `下一卷 · ${nextVolume?.numeral}` : '下一章';
 const chapterCases = casesForChapter(chapter.number);
+const chapterSelfChecks = selfChecksForChapter(chapter.number);
 const volumeEntries = VOLUMES.map((item) => {
   const firstChapter = chaptersOfVolume(item.id).find((c) => c.published);
   return firstChapter ? { ...item, href: chapterHref(firstChapter) } : null;
@@ -183,6 +185,17 @@ const feedbackUrl = `${SITE.newFeedbackIssueUrl}?title=${encodeURIComponent(feed
       <footer class="chapter-foot">
         <p class="chapter-keywords"><span>关键词</span>{chapter.keywords.join(' · ')}</p>
         <p class="chapter-deliverable"><span>本章产出</span>{chapter.deliverable}</p>
+        {chapterSelfChecks.length > 0 && (
+          <details class="chapter-selfcheck">
+            <summary>学完自查 · 这 {chapterSelfChecks.length} 个问题能答上来吗？</summary>
+            <div class="chapter-selfcheck-body">
+              <p>先不看正文和练习答案，口述或写下思路；答不上来再回到本章对应小节。</p>
+              <ul>
+                {chapterSelfChecks.map((check) => <li>{check}</li>)}
+              </ul>
+            </div>
+          </details>
+        )}
         {chapterCases.length > 0 && (
           <div class="chapter-cases" aria-label="相关实战案例">
             <span class="chapter-cases-label">实战案例</span>

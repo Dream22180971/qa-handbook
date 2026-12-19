@@ -1,0 +1,27 @@
+---
+import type { QaTask } from '../data/tasks';
+
+interface Props {
+  task: QaTask;
+  compact?: boolean;
+}
+
+const { task, compact = false } = Astro.props;
+const number = String(task.order).padStart(2, '0');
+---
+
+<article class:list={['task-card', `task-tone-${task.tone}`, { 'task-card-compact': compact }]}>
+  <a class="task-card-link" href={`/tasks/${task.slug}/`}>
+    <div class="task-card-top">
+      <span class="task-card-index">TASK {number}</span>
+      <span class="task-card-arrow" aria-hidden="true">→</span>
+    </div>
+    <h3>{task.title}</h3>
+    <p class="task-card-summary">{task.summary}</p>
+    <div class="task-card-meta">
+      <span>{task.chapters.length} 章教材</span>
+      <span>{task.steps.length} 步操作</span>
+      {!compact && <span>{task.promptStages.length} 个 AI 阶段</span>}
+    </div>
+  </a>
+</article>

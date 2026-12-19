@@ -3,6 +3,7 @@ import PageLayout from '../../layouts/PageLayout.astro';
 import RoadmapPlate from '../../components/RoadmapPlate.astro';
 import VolumeArt from '../../components/VolumeArt.astro';
 import ChapterCover from '../../components/ChapterCover.astro';
+import LearningPaths from '../../components/LearningPaths.astro';
 import { SITE, LEVELS } from '../../config';
 import {
   VOLUMES,
@@ -20,6 +21,10 @@ const faqs = [
   {
     q: '零基础从哪里开始？',
     a: `从第 1 章开始，按 ${VOLUMES.map((volume) => volume.numeral).join('、')} 的顺序学。当前默认只显示「先看懂」层级的章节；如果已有计算机基础，可以切到「全部」查看完整 ${CHAPTERS.length} 章路线。每章末尾都有练习题和一件小产出，做完再进入下一章。`,
+  },
+  {
+    q: '已经有基础或在职，还要从第 1 章学吗？',
+    a: '不必硬性从第 1 章读起。可在本页顶部选择三条按背景路线：零基础/转行、在职功能测试补接口与 AI、开发/后端转测试开发与 AI。路线只列主线和阶段产出；开始前先做对应章节的过关自查，答不上来再回补先修。手头有具体任务时，也可以从「按任务找方法」进入。',
   },
   {
     q: '学完能做什么？',
@@ -67,7 +72,7 @@ const jsonLd = [
   title="教材地图"
   eyebrow={`Curriculum · ${VOLUMES.length} 卷 ${CHAPTERS.length} 章`}
   lead={`面向零基础与转岗读者的软件测试知识库学习路线：${CHAPTERS.length} 章分 ${VOLUMES.length} 卷，从「先看懂」到「学会做」再到「再深入」。当前已发布 ${PUBLISHED_CHAPTERS.length} 章${remainingChapters > 0 ? '，其余章节按计划更新。' : '，全书已完整上线。'}`}
-  description={`软件测试入门手册教材地图：软件测试知识库的${VOLUMES.length} 卷 ${CHAPTERS.length} 章学习路线，按先看懂、学会做、再深入三层组织，含章节简介、学时、交付物与新手常见问题。`}
+  description={`软件测试入门手册教材地图：${VOLUMES.length} 卷 ${CHAPTERS.length} 章学习路线，按零基础、在职补强、开发转测开三条背景路线与先看懂、学会做、再深入三层组织，含章节简介、学时、交付物与新手常见问题。`}
   jsonLd={jsonLd}
 >
   <div class="learn-progress" data-learn-overview data-total={PUBLISHED_CHAPTERS.length}>
@@ -84,6 +89,8 @@ const jsonLd = [
     <RoadmapPlate />
     <figcaption>{VOLUMES.length} 卷 {CHAPTERS.length} 章学习路线：按先修顺序递进，每卷标出阅读层级、已发布章节与代表章节。</figcaption>
   </figure>
+
+  <LearningPaths />
 
   <div class="tier-bar" role="group" aria-label="按阅读层级筛选章节">
     <span class="tier-label">阅读层级</span>

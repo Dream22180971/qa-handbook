@@ -6,6 +6,14 @@ import { TOOLS } from '../data/tools';
 import { RESOURCES, readerHref, readerKindOf } from '../data/resources';
 import { SITE } from '../config';
 import { CASES } from '../data/cases';
+import { TASKS } from '../data/tasks';
+import { LEARNING_PATHS, pathHours, pathChapterNumbers } from '../data/learning-paths';
+
+const PATH_SEARCH_ALIASES: Record<string, string> = {
+  'zero-to-qa': '零基础转行 零基础入门 转行学测试',
+  'manual-to-automation-ai': '在职测试 功能测试转自动化 补接口自动化 AI测试',
+  'dev-to-testdev-ai': '开发转测试开发 后端转测开 运维转测试 AI测试开发',
+};
 
 function stripMdx(source: string): string {
   return source
@@ -71,6 +79,24 @@ export const GET: APIRoute = async () => {
     });
   }
 
+  for (const task of TASKS) {
+    items.push({
+      type: '按任务找方法',
+      title: task.title,
+      url: `/tasks/${task.slug}/`,
+      text: `按任务找方法 任务导航 ${task.summary} ${task.when.join(' ')} ${task.keywords.join(' ')} 第${task.chapters.join('、')}章 ${task.steps.map((step) => `${step.title} ${step.detail}`).join(' ')} ${task.deliverable} ${task.checklist.join(' ')}`,
+    });
+  }
+
+  for (const path of LEARNING_PATHS) {
+    items.push({
+      type: '学习路线',
+      title: path.title,
+      url: `/learn/?path=${path.id}#learning-paths-title`,
+      text: `学习路线 学习路径 ${PATH_SEARCH_ALIASES[path.id] ?? ''} ${path.label} ${path.forWho} ${path.summary} ${path.assumedNote ?? ''} ${path.stages.map((stage) => `${stage.title} 第${stage.chapters.join('、')}章 ${stage.focus} ${stage.output}`).join(' ')} ${path.outcome} ${pathChapterNumbers(path).length} 章 ${pathHours(path)} 学时`,
+    });
+  }
+
   items.push(
     {
       type: '页面',
@@ -82,7 +108,13 @@ export const GET: APIRoute = async () => {
       type: '页面',
       title: '教材地图',
       url: '/learn/',
-      text: `软件测试知识库 测试知识库 ${VOLUMES.length} 卷 ${CHAPTERS.length} 章 学习路线 先看懂 学会做 再深入 先修 学时 常见问题`,
+      text: `软件测试知识库 测试知识库 ${VOLUMES.length} 卷 ${CHAPTERS.length} 章 学习路线 零基础转行 在职补自动化与AI 开发转测试开发 先看懂 学会做 再深入 先修 学时 过关自查 常见问题`,
+    },
+    {
+      type: '页面',
+      title: '按任务找方法',
+      url: '/tasks/',
+      text: '按任务找方法 任务导航 测试任务 需求评审 测试点 用例设计 用例评审 接口自动化 缺陷复现 回归 提测 测试报告 Web App H5 小程序 AI评测 Agent评测 提示注入 性能压测 稳定性',
     },
     {
       type: '页面',

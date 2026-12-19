@@ -9,6 +9,7 @@ export const OG_IMAGE = {
 
 const SECTION_MAP: Record<string, string> = {
   '/learn/': '教材地图',
+  '/tasks/': '按任务找方法',
   '/career/': '岗位与转岗指南',
   '/skills/': '能力矩阵',
   '/tools/': '工具箱',

@@ -1,0 +1,220 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { TASKS, type QaTask } from '../../data/tasks';
+import { chapterByNumber, chapterHref } from '../../data/chapters';
+import { QA_WORKFLOW_STAGES } from '../../data/qa-workflow';
+import { TOOLS } from '../../data/tools';
+import { RESOURCES, readerHref, readerKindOf } from '../../data/resources';
+import { CASES } from '../../data/cases';
+import { SITE } from '../../config';
+
+export async function getStaticPaths() {
+  return TASKS.map((task, index) => ({
+    params: { slug: task.slug },
+    props: { task, previous: TASKS[index - 1], next: TASKS[index + 1] },
+  }));
+}
+
+interface Props {
+  task: QaTask;
+  previous?: QaTask;
+  next?: QaTask;
+}
+
+const { task, previous, next } = Astro.props;
+const number = String(task.order).padStart(2, '0');
+const chapters = task.chapters.map((n) => chapterByNumber(n));
+const furtherChapters = (task.furtherChapters ?? []).map((n) => chapterByNumber(n));
+const stages = task.promptStages
+  .map((id) => QA_WORKFLOW_STAGES.find((stage) => stage.id === id))
+  .filter((stage): stage is (typeof QA_WORKFLOW_STAGES)[number] => Boolean(stage));
+const tools = task.tools
+  .map((slug) => TOOLS.find((tool) => tool.slug === slug))
+  .filter((tool): tool is (typeof TOOLS)[number] => Boolean(tool));
+const resources = task.resources
+  .map((id) => RESOURCES.find((resource) => resource.id === id))
+  .filter((resource): resource is (typeof RESOURCES)[number] => Boolean(resource));
+const cases = task.cases
+  .map((slug) => CASES.find((item) => item.slug === slug))
+  .filter((item): item is (typeof CASES)[number] => Boolean(item));
+const url = new URL(`/tasks/${task.slug}/`, SITE.url).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: task.title,
+    description: task.summary,
+    url,
+    inLanguage: 'zh-CN',
+    step: task.steps.map((step, index) => ({
+      '@type': 'HowToStep',
+      position: index + 1,
+      name: step.title,
+      text: step.detail,
+    })),
+    tool: tools.map((tool) => ({ '@type': 'HowToTool', name: tool.name })),
+  },
+];
+---
+
+<PageLayout
+  title={task.title}
+  eyebrow={`Task ${number} · 按任务找方法`}
+  lead={task.summary}
+  description={`${task.title}：${task.summary} 对应第${task.chapters.join('、')}章，附 ${task.steps.length} 步操作、交付物与自查清单。`}
+  jsonLd={jsonLd}
+>
+  <div class:list={['task-detail', `task-tone-${task.tone}`]}>
+    <div class="task-intro-grid">
+      <section class="task-panel">
+        <p class="side-eyebrow">什么时候用</p>
+        <ul class="task-when">
+          {task.when.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+      <section class="task-deliverable">
+        <p class="side-eyebrow">完成本任务的交付物</p>
+        <p>{task.deliverable}</p>
+      </section>
+    </div>
+
+    <section class="task-steps-section" aria-labelledby="task-steps-title">
+      <div class="task-section-head">
+        <p class="side-eyebrow">操作步骤</p>
+        <h2 id="task-steps-title">按这 {task.steps.length} 步完成，不急着跳到最后</h2>
+      </div>
+      <ol class="task-steps">
+        {task.steps.map((step, index) => (
+          <li>
+            <span class="task-step-no" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            <div>
+              <h3>{step.title}</h3>
+              <p>{step.detail}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="task-panel task-checklist-panel" aria-labelledby="task-checklist-title">
+      <p class="side-eyebrow">做完自查</p>
+      <h2 id="task-checklist-title">交付前逐条确认</h2>
+      <ul class="task-checklist">
+        {task.checklist.map((item) => <li>{item}</li>)}
+      </ul>
+    </section>
+
+    <section class="task-assets" aria-labelledby="task-assets-title">
+      <div class="task-section-head">
+        <p class="side-eyebrow">配套入口</p>
+        <h2 id="task-assets-title">完成这个任务会用到的内容</h2>
+      </div>
+      <div class="task-asset-grid">
+        <div class="task-asset-card task-asset-main">
+          <h3>先读这些章节</h3>
+          <ul class="task-chapter-list">
+            {chapters.map((chapter) => (
+              <li>
+                <a href={chapterHref(chapter)}>
+                  <span>第{chapter.number}章</span>
+                  <strong>{chapter.title}</strong>
+                  <small>{chapter.hours} 学时</small>
+                </a>
+              </li>
+            ))}
+          </ul>
+          {furtherChapters.length > 0 && (
+            <p class="task-more-chapters">
+              <span>进阶再看</span>
+              {furtherChapters.map((chapter, index) => (
+                <Fragment>
+                  {index > 0 && <b aria-hidden="true">·</b>}
+                  <a href={chapterHref(chapter)}>第{chapter.number}章 {chapter.title}</a>
+                </Fragment>
+              ))}
+            </p>
+          )}
+        </div>
+
+        <div class="task-asset-card">
+          <h3>AI 提示词阶段</h3>
+          <ul class="task-link-list">
+            {stages.map((stage) => (
+              <li>
+                <a href={`/ai-tutor/?mode=workflow&stage=${stage.id}`}>
+                  <span>阶段 {stage.id}</span>
+                  <strong>{stage.tab}</strong>
+                  <small>{stage.summary}</small>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="task-asset-foot"><a href="/ai-tutor/">打开 AI 教学与流程工作台 →</a></p>
+        </div>
+
+        <div class="task-asset-card">
+          <h3>本地工具</h3>
+          {tools.length > 0 ? (
+            <ul class="task-tool-list">
+              {tools.map((tool) => (
+                <li><a href={`/tools/${tool.slug}/`}>{tool.name}</a></li>
+              ))}
+            </ul>
+          ) : <p class="task-asset-empty">这一步先按教材方法手工完成。</p>}
+          <h3 class="task-asset-subhead">资料与模板</h3>
+          <ul class="task-tool-list">
+            {resources.map((resource) => (
+              <li>
+                <a href={readerKindOf(resource) !== null ? readerHref(resource) : '/resources/'}>
+                  {resource.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {cases.length > 0 && (
+          <div class="task-asset-card">
+            <h3>看真实项目怎么处理</h3>
+            <ul class="task-case-list">
+              {cases.map((item) => (
+                <li>
+                  <a href={`/cases/${item.slug}/`}>
+                    <span>{item.label}</span>
+                    <strong>{item.title}</strong>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </section>
+
+    <nav class="task-pager" aria-label="任务导航">
+      {previous ? (
+        <a class="case-pager-link" href={`/tasks/${previous.slug}/`}>
+          <small>← 上一个任务</small>
+          <span>{previous.title}</span>
+        </a>
+      ) : <span />}
+      {next ? (
+        <a class="case-pager-link next" href={`/tasks/${next.slug}/`}>
+          <small>下一个任务 →</small>
+          <span>{next.title}</span>
+        </a>
+      ) : (
+        <a class="case-pager-link next" href="/tasks/">
+          <small>全部任务 →</small>
+          <span>回到任务导航</span>
+        </a>
+      )}
+    </nav>
+
+    <div class="task-bottom-links">
+      <a class="btn" href="/tasks/">← 全部任务</a>
+      <a class="btn btn-ghost" href="/learn/">去教材地图系统学 →</a>
+    </div>
+  </div>
+</PageLayout>

@@ -1,0 +1,161 @@
+---
+import {
+  LEARNING_PATHS,
+  pathHours,
+  stageHours,
+} from '../data/learning-paths';
+import { chapterByNumber, chapterHref } from '../data/chapters';
+import { LEVELS } from '../config';
+
+const pathChapterCount = (path: (typeof LEARNING_PATHS)[number]) =>
+  path.stages.reduce((sum, stage) => sum + stage.chapters.length, 0);
+---
+
+<section class="learning-paths" data-learning-paths aria-labelledby="learning-paths-title">
+  <div class="learning-paths-head">
+    <div>
+      <span class="section-kicker">Choose a Path · 按背景选路线</span>
+      <h2 id="learning-paths-title">三种背景，不用都从第 1 章从头读</h2>
+      <p class="learning-paths-lead">
+        教材有统一的先修顺序；但每个人的起点和目标不同。先选一条与你现在身份接近的路线，只看主线章节和阶段产出，遇到缺口再回补。学时是路线章节标注学时的累加，不是硬性期限。
+      </p>
+    </div>
+    <a class="learning-paths-task-link" href="/tasks/">手头有具体任务？按任务找方法 →</a>
+  </div>
+
+  <div class="learning-path-tabs" role="tablist" aria-label="按背景选择学习路线">
+    {LEARNING_PATHS.map((path, index) => (
+      <button
+        type="button"
+        role="tab"
+        id={`path-tab-${path.id}`}
+        aria-controls={`path-panel-${path.id}`}
+        aria-selected={index === 0 ? 'true' : 'false'}
+        tabindex={index === 0 ? 0 : -1}
+        data-path-tab={path.id}
+        class:list={['learning-path-tab', `tone-${path.tone}`, { active: index === 0 }]}
+      >
+        <span class="learning-path-tab-label">{path.label}</span>
+        <strong>{path.title}</strong>
+        <small>{pathHours(path)} 学时 · {path.stages.length} 个阶段 · {pathChapterCount(path)} 章</small>
+      </button>
+    ))}
+  </div>
+
+  <div class="learning-path-panels">
+    {LEARNING_PATHS.map((path, index) => (
+      <article
+        class:list={['learning-path-panel', `tone-${path.tone}`]}
+        id={`path-panel-${path.id}`}
+        role="tabpanel"
+        aria-labelledby={`path-tab-${path.id}`}
+        data-path-panel={path.id}
+        tabindex="0"
+        hidden={index !== 0}
+      >
+        <div class="path-panel-head">
+          <div>
+            <p class="side-eyebrow">适合谁</p>
+            <p class="path-forwho">{path.forWho}</p>
+            <p class="path-panel-summary">{path.summary}</p>
+          </div>
+          <dl class="path-panel-facts">
+            <div><dt>{pathHours(path)}</dt><dd>路线章节学时</dd></div>
+            <div><dt>{path.stages.length}</dt><dd>学习阶段</dd></div>
+            <div><dt>{pathChapterCount(path)}</dt><dd>主线章节</dd></div>
+          </dl>
+        </div>
+
+        {path.assumedChapters.length > 0 && (
+          <div class="path-assumed">
+            <strong>先确认已有基础</strong>
+            <p>{path.assumedNote}</p>
+            <div class="path-assumed-links">
+              {path.assumedChapters.map((number) => {
+                const chapter = chapterByNumber(number);
+                return <a href={chapterHref(chapter)}>第{chapter.number}章 {chapter.title}</a>;
+              })}
+            </div>
+          </div>
+        )}
+
+        <ol class="path-stage-list">
+          {path.stages.map((stage, stageIndex) => (
+            <li class="path-stage">
+              <div class="path-stage-head">
+                <span class="path-stage-no" aria-hidden="true">{String(stageIndex + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3>{stage.title}</h3>
+                  <p>{stage.focus}</p>
+                </div>
+                <span class="path-stage-hours">{stageHours(stage)} 学时</span>
+              </div>
+              <ul class="path-stage-chapters">
+                {stage.chapters.map((number) => {
+                  const chapter = chapterByNumber(number);
+                  return (
+                    <li>
+                      <a href={chapterHref(chapter)}>
+                        <span class="path-chapter-no">第{chapter.number}章</span>
+                        <strong>{chapter.title}</strong>
+                        <small>{chapter.hours} 学时 · {LEVELS[chapter.level].label}</small>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p class="path-stage-output"><span>阶段产出</span>{stage.output}</p>
+            </li>
+          ))}
+        </ol>
+
+        <div class="path-panel-foot">
+          <p><strong>走完这条线能做什么：</strong>{path.outcome}</p>
+          <p><span>后续选修</span>{path.optionalNote}</p>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-learning-paths]');
+  if (root) {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-path-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-path-panel]'));
+
+    const activate = (id: string, focus = false) => {
+      for (const tab of tabs) {
+        const active = tab.dataset.pathTab === id;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        if (active && focus) tab.focus();
+      }
+      for (const panel of panels) {
+        panel.hidden = panel.dataset.pathPanel !== id;
+      }
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activate(tab.dataset.pathTab || ''));
+      tab.addEventListener('keydown', (event) => {
+        let target = -1;
+        if (event.key === 'ArrowRight') target = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') target = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') target = 0;
+        else if (event.key === 'End') target = tabs.length - 1;
+        if (target < 0) return;
+        event.preventDefault();
+        activate(tabs[target]?.dataset.pathTab || '', true);
+      });
+    });
+
+    try {
+      const requested = new URLSearchParams(window.location.search).get('path');
+      if (requested && tabs.some((tab) => tab.dataset.pathTab === requested)) activate(requested);
+    } catch {
+      /* URL 不可用时保留默认路线 */
+    }
+  }
+</script>

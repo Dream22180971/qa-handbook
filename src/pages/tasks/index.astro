@@ -1,0 +1,62 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import TaskCard from '../../components/TaskCard.astro';
+import { TASKS } from '../../data/tasks';
+import { SITE } from '../../config';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `按任务找方法 · ${SITE.name}`,
+    url: `${SITE.url}/tasks/`,
+    inLanguage: 'zh-CN',
+    description: '把软件测试常见工作拆成 8 个任务入口：需求评审、用例设计、接口自动化、缺陷回归、提测报告、多端测试、AI 评测与性能稳定性，每个入口连到对应章节、提示词、工具、模板与实战案例。',
+    hasPart: TASKS.map((task) => ({
+      '@type': 'HowTo',
+      name: task.title,
+      description: task.summary,
+      url: `${SITE.url}/tasks/${task.slug}/`,
+    })),
+  },
+];
+---
+
+<PageLayout
+  title="按任务找方法"
+  eyebrow={`Task Navigator · ${TASKS.length} 个高频测试任务`}
+  lead="不知道从哪开始，或者手头正卡在某一步？先选你现在要完成的任务。每个任务都从现有教材、AI 提示词、工具、模板和实战案例中取出对应内容，再按可执行顺序排好。"
+  description="软件测试任务导航：需求评审与测试点、用例设计与评审、接口自动化、缺陷复现回归、测试报告、Web/App/H5/小程序、AI 产品与 Agent 评测、性能压测与稳定性。按当前任务直达相关章节、工具和模板。"
+  jsonLd={jsonLd}
+>
+  <div class="tasks-page">
+    <div class="tasks-guide" aria-label="任务入口使用方式">
+      <div><span>01 / 选任务</span><strong>先说的是「我现在要做什么」</strong><p>不是先决定「从第几章读起」。选离手头工作最近的任务，先解决问题再回补体系。</p></div>
+      <div><span>02 / 跟步骤</span><strong>每一步都有产出和判断</strong><p>每步说清要留下什么记录、什么算做完；不需要先把整本教材重新看一遍。</p></div>
+      <div><span>03 / 回教材</span><strong>任务卡连到章节与配套</strong><p>遇到不懂的概念再回到对应章节、工具、模板或 AI 提示词阶段，不重复写一套教程。</p></div>
+    </div>
+
+    <div class="task-grid task-grid-page">
+      {TASKS.map((task) => <TaskCard task={task} />)}
+    </div>
+
+    <div class="tasks-footer-note">
+      <div>
+        <p class="side-eyebrow">不知道选哪个？</p>
+        <h2>刚接手需求就从「需求评审」开始；要交版本就从「提测验收」反推。</h2>
+        <p>任务之间按测试工作流排了顺序，但不要求一次全做。只做手头这一步，做完再回到教材系统补前置。</p>
+      </div>
+      <div class="tasks-footer-actions">
+        <a class="btn" href="/learn/">按路线系统学教材 →</a>
+        <a class="btn btn-ghost" href="/cases/">查看实战案例</a>
+      </div>
+    </div>
+
+    <div class="tasks-extra-links">
+      <a href="/ai-tutor/">AI 教学提示词与 8 阶段流程 <span>↗</span></a>
+      <a href="/resources/qa-workflow-skill/">测试流程通用 Skill <span>↗</span></a>
+      <a href="/cases/">脱敏实战案例 <span>↗</span></a>
+      <a href="/skills/">能力矩阵 <span>↗</span></a>
+    </div>
+  </div>
+</PageLayout>

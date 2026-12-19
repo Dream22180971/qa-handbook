@@ -5,6 +5,7 @@ import VolumeArt from '../components/VolumeArt.astro';
 import QuizArt from '../components/QuizArt.astro';
 import Icon from '../components/Icon.astro';
 import CaseCard from '../components/CaseCard.astro';
+import TaskCard from '../components/TaskCard.astro';
 import { SITE, LEVELS } from '../config';
 import {
   VOLUMES,
@@ -18,6 +19,7 @@ import { TOOLS } from '../data/tools';
 import { RESOURCES } from '../data/resources';
 import { CHANGELOG } from '../data/changelog';
 import { CASES } from '../data/cases';
+import { TASKS } from '../data/tasks';
 
 const latest = CHANGELOG[0];
 
@@ -205,6 +207,19 @@ const quiz = [
           <div class="hero-stat"><b>{GLOSSARY.length}</b><span>条中英术语</span></div>
           <div class="hero-stat"><b>{RESOURCES.length}</b><span>份可下载资料</span></div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section home-tasks-section">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-heading"><span class="section-kicker">Task Navigator · 按任务找方法</span><h2>你现在要完成什么测试任务？</h2></div>
+        <a href="/tasks/">全部 {TASKS.length} 个任务 →</a>
+      </div>
+      <p class="home-tasks-lead">不先决定从第几章读：选一个正在做的任务，按步骤拿到对应教材、AI 提示词、本地工具、模板和真实案例。做完再回教材系统补缺口。</p>
+      <div class="task-grid task-grid-home">
+        {TASKS.map((task) => <TaskCard task={task} compact />)}
       </div>
     </div>
   </section>

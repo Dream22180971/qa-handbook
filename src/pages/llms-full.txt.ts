@@ -7,6 +7,8 @@ import { TOOLS } from '../data/tools';
 import { RESOURCES, readerHref, readerKindOf } from '../data/resources';
 import { EXAMPLES } from '../data/examples';
 import { CASES } from '../data/cases';
+import { TASKS } from '../data/tasks';
+import { LEARNING_PATHS, pathHours, pathChapterNumbers } from '../data/learning-paths';
 
 function mdxToPlain(source: string): string {
   return source
@@ -111,9 +113,43 @@ export const GET: APIRoute = async () => {
   }
   out.push('---');
   out.push('');
+  out.push('# 附：按任务找方法');
+  out.push('');
+  for (const task of TASKS) {
+    out.push(`## ${task.title}`);
+    out.push('');
+    out.push(`- 原文链接：${abs(`/tasks/${task.slug}/`)}`);
+    out.push(`- 适用场景：${task.when.join('；')}`);
+    out.push(`- 核心章节：${task.chapters.map((n) => `第${n}章`).join('、')}`);
+    out.push(`- 操作步骤：${task.steps.map((step, index) => `${index + 1}. ${step.title}：${step.detail}`).join(' ')}`);
+    out.push(`- 交付物：${task.deliverable}`);
+    out.push(`- 自查清单：${task.checklist.join('；')}`);
+    out.push('');
+  }
+  out.push('---');
+  out.push('');
+  out.push('# 附：按背景学习路线');
+  out.push('');
+  for (const path of LEARNING_PATHS) {
+    out.push(`## ${path.label}：${path.title}`);
+    out.push('');
+    out.push(`- 入口：${abs('/learn/')}?path=${path.id}#learning-paths-title`);
+    out.push(`- 适合谁：${path.forWho}`);
+    out.push(`- 说明：${path.summary}`);
+    if (path.assumedChapters.length > 0) out.push(`- 已有基础先确认：${path.assumedNote}`);
+    for (const stage of path.stages) {
+      out.push(`- 阶段「${stage.title}」：${stage.chapters.map((n) => `第${n}章`).join('、')}；产出：${stage.output}`);
+    }
+    out.push(`- 路线规模：${pathChapterNumbers(path).length} 章、${pathHours(path)} 学时、${path.stages.length} 阶段`);
+    out.push(`- 走完能做什么：${path.outcome}`);
+    out.push('');
+  }
+  out.push('---');
+  out.push('');
   out.push('# 附：站点栏目');
   out.push('');
   out.push(`- 教材地图：${abs('/learn/')}`);
+  out.push(`- 按任务找方法：${abs('/tasks/')}`);
   out.push(`- 岗位与转岗指南：${abs('/career/')}`);
   out.push(`- 能力矩阵：${abs('/skills/')}`);
   out.push(`- 术语表：${abs('/glossary/')}`);
