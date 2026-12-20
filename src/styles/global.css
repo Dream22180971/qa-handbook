@@ -706,6 +706,14 @@ textarea {
   line-height: 1.5;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: none;
+}
+
+.header-search,
 .theme-toggle {
   flex: none;
   width: 2.25rem;
@@ -717,14 +725,38 @@ textarea {
   border-radius: 50%;
   background: var(--surface);
   color: var(--ink-2);
+  text-decoration: none;
   cursor: pointer;
   transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
 }
 
+.header-search:hover,
 .theme-toggle:hover {
   color: var(--ink);
   border-color: var(--ink);
   background: var(--surface-2);
+}
+
+.header-search:focus-visible,
+.theme-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.header-search svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.header-search.active {
+  border-color: var(--lime-deep);
+  background: var(--lime);
+  color: #111512;
 }
 
 .theme-toggle .icon {
