@@ -7,7 +7,7 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: 'v2.4',
+    version: 'v0.10',
     date: '2026-12-20',
     title: '新增实训中心：场景面试题库、三个业务专题与可运行实验项目',
     items: [
@@ -17,7 +17,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: 'v2.2',
+    version: 'v0.9',
     date: '2026-12-20',
     title: '新增按任务找方法、三条背景学习路线与章节过关自查',
     items: [
@@ -28,7 +28,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: 'v2.1',
+    version: 'v0.8',
     date: '2026-12-20',
     title: '新增三份脱敏实战案例',
     items: [
@@ -37,7 +37,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: 'v2.0',
+    version: 'v0.7',
     date: '2026-12-19',
     title: '教材扩展为 8 卷 41 章：AI 产品评测与安全、测试开发与后端工程、客户端与质量专项',
     items: [
@@ -50,7 +50,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: 'v1.4',
+    version: 'v0.6',
     date: '2026-12-19',
     title: '自测题扩充、合法安全靶场与 Word 模板',
     items: [
@@ -60,7 +60,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: 'v1.3',
+    version: 'v0.5',
     date: '2026-12-19',
     title: '资料中心完善：在线阅读、复制与下载',
     items: [
@@ -71,7 +71,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: 'v1.2',
+    version: 'v0.4',
     date: '2026-12-19',
     title: '新增测试规范、提示词与通用 Skill 资料包（脱敏版）',
     items: [
@@ -81,7 +81,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: 'v1.1',
+    version: 'v0.3',
     date: '2026-12-19',
     title: '新增第五卷《AI 原生测试工程》（第 20–25 章）',
     items: [
@@ -93,7 +93,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: 'v1.0',
+    version: 'v0.2',
     date: '2026-12-19',
     title: '19 章教材全部发布',
     items: [
