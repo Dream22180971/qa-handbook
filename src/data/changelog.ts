@@ -7,6 +7,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v2.3',
+    date: '2026-12-20',
+    title: '章节统计改为同域接口，不再依赖 workers.dev',
+    items: [
+      '章节阅读量与点赞改为调用同域 /api/chapter-stats；Cloudflare Pages 通过内置统计 Function 绑定原有 KV，历史计数保持不变',
+      '备用 Worker 同步部署并继续提供同域接口；发布脚本自动打包 Pages Function、绑定 KV 并部署 Pages',
+      '页面不再向 qa-handbook-site.seanwalter.workers.dev 发起跨域请求，原有阅读、点赞与取消点赞交互不变',
+    ],
+  },
+  {
     version: 'v2.2',
     date: '2026-12-20',
     title: '新增按任务找方法、三条背景学习路线与章节过关自查',

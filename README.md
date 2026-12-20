@@ -2,7 +2,7 @@
 
 面向零基础到中级测试工程师的软件测试教材与资料站：八卷四十一章，配套在线阅读资料、示例、本地工具箱、可下载模板、术语表、能力矩阵与岗位转岗指南。学术纸面风格，全站静态公开、可索引。
 
-## 当前版本（v2.2）
+## 当前版本（v2.3）
 
 - 教材：8 卷 41 章（`/learn/`），含学习目标、正文、图示、练习题与参考答案、参考来源
 - 示例库：`/examples/`（4 个按章索引的代码示例）
@@ -15,7 +15,7 @@
 - 按背景学习路线：`/learn/` 顶部 3 条路线（零基础转行、在职功能测试补强、开发/后端转测开与 AI；约 78 / 69 / 123 学时的线路章节累加，含阶段产出与已有基础提醒）
 - 章节过关自查：41 章每章 3 条折叠式自查问题（共 123 条），独立于练习题；检查能否脱离正文解释、识别误区并迁移到新场景
 - 实战案例：`/cases/`（3 份脱敏项目复盘：单人全流程测试、第三方渠道数据透传反假通过、QA Agent 协作与证据门禁；附数据口径、适用边界与检查表，关联 20 个章节页脚）
-- 访问统计：Cloudflare Web Analytics 汇总统计（不关联账号、不用于跨站画像）；章节阅读/点赞由 Worker + KV 累计，初始基线 1024
+- 访问统计：Cloudflare Web Analytics 汇总统计（不关联账号、不用于跨站画像）；章节阅读/点赞由 Pages Function（同域 `/api/chapter-stats`）+ KV 累计，备用 Worker 同步提供同域接口，初始基线 1024
 - 站内搜索：`/search/`（含 41 章、8 个任务、3 条学习路线、18 份资料、10 个工具、46 条术语与 3 份案例）
 - SEO/GEO：sitemap、JSON-LD、`llms.txt`、`llms-full.txt`、`robots.txt`、IndexNow
 
@@ -23,8 +23,7 @@
 
 - Astro 5 + MDX（静态输出）
 - 自托管 Noto Serif SC 字体（`@fontsource/noto-serif-sc`，不依赖 Google Fonts）
-- 工具页使用原生 TypeScript 脚本，纯浏览器本地运行，无账号系统；Worker 提供章节统计接口
-@@
+- 工具页使用原生 TypeScript 脚本，纯浏览器本地运行，无账号系统；Pages Function 与备用 Worker 提供同域章节统计接口
 
 ## 本地开发
 
@@ -108,5 +107,5 @@ import Answer from '../../components/Answer.astro';
 - 正式地址：`https://qatest.seanwalter.cn`（Cloudflare Pages 项目 `qatest-handbook`，已验证 active）
 - 备用地址：`https://qa-handbook-site.seanwalter.workers.dev`（Cloudflare Worker 静态资源；随 `npm run deploy` 一并部署，使用仓库根目录 `wrangler.jsonc`）
 - DNS：阿里云云解析 `qatest` CNAME → `qatest-handbook.pages.dev`；canonical、OG、sitemap 与配置均使用 `https://qatest.seanwalter.cn`
-- 章节阅读量与点赞：`worker/index.js` 提供 `POST /api/chapter-stats`；正式站跨域调用 Worker 接口（CORS 白名单），备用 Worker 同源调用；计数保存在 KV `QA_HANDBOOK_KV`（新章节默认阅读量、点赞量基数各 1024，之后累加；点赞按浏览器记录是否已赞）
-- 一键部署与索引提交：`npm run deploy` 依次执行检查、构建、Cloudflare Pages 生产部署、备用 Worker 部署，再运行 `scripts/indexnow.mjs` 把 `dist/sitemap-0.xml` 中全部地址提交至 IndexNow（需要本机 Wrangler 已登录；可用 `WRANGLER_JS` 指定 Wrangler 入口路径）
+- 章节阅读量与点赞：`worker/index.js` 同时作为 Pages `_worker.js` 部署，正式站同域调用 `POST /api/chapter-stats`（不再依赖 workers.dev 域名）；备用 Worker 也提供同域接口；计数保存在同一 KV `QA_HANDBOOK_KV`（新章节默认阅读量、点赞量基数各 1024，之后累加；点赞按浏览器记录是否已赞）
+- 一键部署与索引提交：`npm run deploy` 依次执行检查、构建、生成带 `_worker.js` 与 KV 绑定的 Pages 生产部署、备用 Worker 部署，再运行 `scripts/indexnow.mjs` 把 `dist/sitemap-0.xml` 中全部地址提交至 IndexNow（需要本机 Wrangler 已登录；可用 `WRANGLER_JS` 指定 Wrangler 入口路径）

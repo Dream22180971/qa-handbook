@@ -127,10 +127,7 @@
   if (chapterRoot) {
     const slug = chapterRoot.dataset.slug || window.location.pathname;
     const visitorId = getVisitorId();
-    const statsEndpoint =
-      window.location.hostname === 'qatest.seanwalter.cn'
-        ? 'https://qa-handbook-site.seanwalter.workers.dev/api/chapter-stats'
-        : '/api/chapter-stats';
+    const statsEndpoint = '/api/chapter-stats';
     const viewsEl = chapterRoot.querySelector<HTMLElement>('[data-chapter-views]');
     const likesEl = chapterRoot.querySelector<HTMLElement>('[data-chapter-likes]');
     const statusEl = chapterRoot.querySelector<HTMLElement>('[data-engage-status]');

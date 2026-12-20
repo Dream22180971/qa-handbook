@@ -1,5 +1,5 @@
 // One-command production release:
-// check -> build -> Cloudflare Pages -> backup Worker -> IndexNow.
+// check -> build -> Cloudflare Pages (with _worker.js + KV binding) -> backup Worker -> IndexNow.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -7,6 +7,24 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const PAGES_PROJECT = 'qatest-handbook';
+
+function preparePagesStaging() {
+  const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-pages-deploy-'));
+  fs.mkdirSync(path.join(staging, 'dist'));
+  fs.cpSync(path.join(REPO, 'dist'), path.join(staging, 'dist'), { recursive: true });
+  fs.copyFileSync(path.join(REPO, 'worker/index.js'), path.join(staging, 'dist/_worker.js'));
+
+  const workerConfig = JSON.parse(fs.readFileSync(path.join(REPO, 'wrangler.jsonc'), 'utf8'));
+  const pagesConfig = {
+    name: PAGES_PROJECT,
+    compatibility_date: workerConfig.compatibility_date || '2026-12-19',
+    pages_build_output_dir: './dist',
+    kv_namespaces: workerConfig.kv_namespaces || [],
+  };
+  fs.writeFileSync(path.join(staging, 'wrangler.jsonc'), `${JSON.stringify(pagesConfig, null, 2)}\n`);
+  return staging;
+}
 
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, {
@@ -89,17 +107,19 @@ runNpmScript('check');
 console.log('\n[2/5] Building dist...');
 runNpmScript('build');
 
-console.log('\n[3/5] Deploying Cloudflare Pages production...');
-run(process.execPath, [
-  wranglerJs,
-  'pages',
-  'deploy',
-  'dist',
-  '--project-name',
-  'qatest-handbook',
-  '--branch',
-  'master',
-], { env: wranglerEnv });
+console.log('\n[3/5] Deploying Cloudflare Pages production (with same-origin stats Function)...');
+const pagesStaging = preparePagesStaging();
+try {
+  run(process.execPath, [
+    wranglerJs,
+    'pages',
+    'deploy',
+    '--branch',
+    'master',
+  ], { env: wranglerEnv, cwd: pagesStaging });
+} finally {
+  fs.rmSync(pagesStaging, { recursive: true, force: true });
+}
 
 console.log('\n[4/5] Deploying backup Worker...');
 run(process.execPath, [wranglerJs, 'deploy'], { env: wranglerEnv });
