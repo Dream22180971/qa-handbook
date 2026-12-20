@@ -1,0 +1,260 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { SITE } from '../../config';
+import { chapterByNumber, chapterHref } from '../../data/chapters';
+import { BUSINESS_BY_SLUG } from '../../data/business-scenarios';
+import { questionById } from '../../data/interview-questions';
+
+const relatedChapters = [12, 15, 32, 33].map((number) => chapterByNumber(number));
+const relatedQuestions = ['idempotent-pay', 'flaky-playwright', 'eval-set-overfit']
+  .map((id) => questionById(id))
+  .filter((question): question is NonNullable<typeof question> => Boolean(question));
+const paymentScenario = BUSINESS_BY_SLUG.get('payments-orders');
+const pageUrl = new URL('/lab/', SITE.url).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'LearningResource',
+    name: 'Mini Order Lab：可运行的接口、Playwright 与 AI 评测实验',
+    description:
+      '一个可下载运行的软件测试实验项目：Node.js 订单与支付接口服务、界面、9 条 API 测试、5 条 Playwright E2E 和 12 条 AI 工单分诊评测集；附验收标准与已知边界。',
+    url: pageUrl,
+    inLanguage: 'zh-CN',
+    learningResourceType: '实验项目',
+    license: 'https://opensource.org/licenses/MIT',
+    isPartOf: { '@type': 'CollectionPage', name: `${SITE.name} · 实训中心`, url: `${SITE.url}/practice/` },
+    author: { '@type': 'Person', name: SITE.author, url: SITE.blogUrl },
+    dateModified: '2026-12-20',
+  },
+];
+---
+
+<PageLayout
+  title="Mini Order Lab：接口、Playwright 与 AI 评测"
+  eyebrow="Runnable Lab · 1 个可运行的开源实验项目"
+  lead="下载或克隆一个能启动、能跑测试的小项目：订单与支付接口 + 浏览器页面 + 9 条接口测试 + 5 条 Playwright E2E + 12 条 AI 工单分诊评测样本。用它亲手验证幂等、状态机、网络中断重试和评测脚本。"
+  description="可运行的软件测试实验项目 Mini Order Lab：Node.js 订单支付接口、幂等并发测试、Playwright 浏览器自动化和 AI 工单分诊评测集，提供下载 ZIP、GitHub 仓库、运行命令与验收标准。"
+  jsonLd={jsonLd}
+>
+  <div class="lab-page">
+    <div class="lab-actions">
+      <a class="btn" href="/resources/mini-order-lab.zip" download>下载实验包 ZIP ↓</a>
+      <a class="btn btn-ghost" href={SITE.labRepoUrl} target="_blank" rel="noopener noreferrer">GitHub 开源仓库 ↗</a>
+      {paymentScenario && <a class="btn btn-ghost" href={`/business/${paymentScenario.slug}/`}>配套业务专题：支付与订单 →</a>}
+    </div>
+
+    <div class="lab-facts" aria-label="实验项目概览">
+      <span><b>0</b> 运行时依赖（Node 内置模块）</span>
+      <span><b>9</b> 条接口测试（node:test）</span>
+      <span><b>5</b> 条 Playwright E2E</span>
+      <span><b>12</b> 条 AI 评测样本 + 评分脚本</span>
+      <span><b>MIT</b> 许可，无真实支付</span>
+    </div>
+
+    <section class="lab-section" aria-labelledby="lab-learn-title">
+      <header class="lab-section-head">
+        <div>
+          <p class="side-eyebrow">01 / What You Practice</p>
+          <h2 id="lab-learn-title">这个实验到底练什么</h2>
+        </div>
+        <p>不是再做一个展示页面：你要跑测试、看失败、改代码，并理解每个断言为什么存在。</p>
+      </header>
+      <div class="lab-feature-grid">
+        <article>
+          <span>01 / API &amp; Idempotency</span>
+          <h3>支付幂等与状态机</h3>
+          <p>同键重放、同键不同请求、并发重复请求、已支付再支付、拒付后换新键、取消与支付竞态，都是可执行的接口测试。</p>
+        </article>
+        <article>
+          <span>02 / Playwright E2E</span>
+          <h3>真实浏览器里的重试</h3>
+          <p>下单、支付失败、取消订单和 390px 移动端；测试会拦截第一次支付请求制造网络故障，验证重试仍复用同一个幂等键。</p>
+        </article>
+        <article>
+          <span>03 / AI Evaluation</span>
+          <h3>把 AI 输出变成评分</h3>
+          <p>12 条工单分诊样本检查 JSON schema、分类、紧急度、是否转人工、禁词和必含订单号；默认跑确定性基线，也可接真实模型。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="lab-section" aria-labelledby="lab-arch-title">
+      <header class="lab-section-head">
+        <div>
+          <p class="side-eyebrow">02 / Architecture</p>
+          <h2 id="lab-arch-title">架构很小，但每一层都能测</h2>
+        </div>
+        <p>单进程 Node 服务，内存存储，无数据库和外部服务；便于你把注意力放在接口契约、幂等和测试设计上。</p>
+      </header>
+      <figure class="plate lab-arch">
+        <div class="figure-scroll">
+          <svg viewBox="0 0 920 250" role="img" aria-label="Mini Order Lab 架构：浏览器页面调用 Node HTTP 服务；服务内含订单、支付和幂等存储；接口测试、Playwright 和评测脚本分别验证不同层" style="font-family: var(--font-sans); color: var(--ink); min-width: 760px">
+            <defs>
+              <marker id="lab-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <path d="M0 0L7 4L0 8Z" fill="var(--accent)" />
+              </marker>
+            </defs>
+            <rect x="16" y="26" width="196" height="92" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.4" />
+            <line x1="16" y1="26" x2="212" y2="26" stroke="var(--vol1)" stroke-width="4" />
+            <text x="32" y="54" font-size="12" font-weight="700" fill="var(--vol1-ink)">BROWSER · public/</text>
+            <text x="32" y="78" font-size="14" font-weight="800" fill="var(--ink)">订单与支付页面</text>
+            <text x="32" y="99" font-size="12" fill="var(--ink-2)">下单 / 支付 / 重试 / 取消</text>
+
+            <line x1="212" y1="72" x2="294" y2="72" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#lab-arrow)" />
+            <text x="219" y="62" font-size="11" fill="var(--accent-2)" font-family="var(--font-mono)">fetch /api</text>
+
+            <rect x="298" y="26" width="252" height="92" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.4" />
+            <line x1="298" y1="26" x2="550" y2="26" stroke="var(--vol2)" stroke-width="4" />
+            <text x="314" y="54" font-size="12" font-weight="700" fill="var(--vol2-ink)">NODE HTTP · src/app.mjs</text>
+            <text x="314" y="78" font-size="14" font-weight="800" fill="var(--ink)">订单 / 支付 / 静态资源</text>
+            <text x="314" y="99" font-size="12" fill="var(--ink-2)">幂等校验 · 状态迁移 · 错误码</text>
+
+            <line x1="550" y1="72" x2="648" y2="72" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#lab-arrow)" />
+
+            <rect x="652" y="26" width="252" height="92" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.4" />
+            <line x1="652" y1="26" x2="904" y2="26" stroke="var(--vol5)" stroke-width="4" />
+            <text x="668" y="54" font-size="12" font-weight="700" fill="var(--vol5-ink)">IN-MEMORY STORE</text>
+            <text x="668" y="78" font-size="12.5" font-weight="800" fill="var(--ink)">orders · payments · idempotency</text>
+            <text x="668" y="99" font-size="12" fill="var(--ink-2)">重启即清空，聚焦测试逻辑</text>
+
+            <rect x="16" y="154" width="276" height="74" rx="9" fill="var(--paper-2)" stroke="var(--line)" stroke-width="1.2" />
+            <text x="32" y="178" font-size="12" font-weight="700" fill="var(--accent-2)">tests/api.test.mjs</text>
+            <text x="32" y="198" font-size="13" font-weight="700" fill="var(--ink)">9 条接口测试 · node:test</text>
+            <text x="32" y="216" font-size="11.5" fill="var(--ink-2)">幂等 / 并发 / 状态机 / 错误码</text>
+
+            <rect x="322" y="154" width="276" height="74" rx="9" fill="var(--paper-2)" stroke="var(--line)" stroke-width="1.2" />
+            <text x="338" y="178" font-size="12" font-weight="700" fill="var(--accent-2)">e2e/order.spec.mjs</text>
+            <text x="338" y="198" font-size="13" font-weight="700" fill="var(--ink)">5 条 Playwright E2E</text>
+            <text x="338" y="216" font-size="11.5" fill="var(--ink-2)">网络中断 · 重试复用幂等键 · 移动端</text>
+
+            <rect x="628" y="154" width="276" height="74" rx="9" fill="var(--paper-2)" stroke="var(--line)" stroke-width="1.2" />
+            <text x="644" y="178" font-size="12" font-weight="700" fill="var(--accent-2)">eval/run-eval.mjs</text>
+            <text x="644" y="198" font-size="13" font-weight="700" fill="var(--ink)">12 条 AI 评测样本</text>
+            <text x="644" y="216" font-size="11.5" fill="var(--ink-2)">schema · 禁词 · 必含信息 · 通过率</text>
+          </svg>
+        </div>
+        <figcaption>图：Mini Order Lab 的页面、接口、内存存储与三层测试；所有数据均为模拟。</figcaption>
+      </figure>
+    </section>
+
+    <section class="lab-section" aria-labelledby="lab-start-title">
+      <header class="lab-section-head">
+        <div>
+          <p class="side-eyebrow">03 / Quick Start</p>
+          <h2 id="lab-start-title">5 分钟跑起来</h2>
+        </div>
+        <p>需要 Node.js 20+。E2E 默认使用本机 Chrome；没有 Chrome 时见仓库 README 的环境变量说明。</p>
+      </header>
+      <pre class="lab-code"><code># 下载 ZIP 并解压后，进入项目目录；或直接 git clone
+cd mini-order-lab
+npm install
+
+npm run test:api    # 9 条接口测试
+npm run test:e2e    # 5 条 Playwright E2E，自动启动服务
+npm run eval        # 12 条 AI 分诊评测（默认 baseline）
+
+npm start           # 打开 http://127.0.0.1:4173 手动体验
+npm run test:all    # 依次跑接口测试、E2E 和评测</code></pre>
+      <p class="lab-tip">第一次 E2E 会在 4173 端口启动临时服务，结束后自动关闭；如果端口被占用，请先关掉占用进程或修改 <code>playwright.config.mjs</code>。</p>
+    </section>
+
+    <section class="lab-section" aria-labelledby="lab-api-title">
+      <header class="lab-section-head">
+        <div>
+          <p class="side-eyebrow">04 / API &amp; Rules</p>
+          <h2 id="lab-api-title">接口与幂等约定</h2>
+        </div>
+        <p>规则写进 README 和测试，不靠口头约定。下面这些边界正是面试和实际项目里最容易漏的。</p>
+      </header>
+      <div class="lab-table-wrap">
+        <table class="lab-table">
+          <thead>
+            <tr><th>方法</th><th>路径</th><th>用途</th><th>关键错误码</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>GET</code></td><td><code>/api/catalog</code></td><td>商品目录（服务端定价）</td><td>—</td></tr>
+            <tr><td><code>POST</code></td><td><code>/api/orders</code></td><td>创建订单，body <code>{'{ sku, quantity }'}</code></td><td><code>INVALID_SKU</code>、<code>INVALID_QUANTITY</code></td></tr>
+            <tr><td><code>POST</code></td><td><code>/api/orders/:id/pay</code></td><td>支付，需 <code>Idempotency-Key</code> 和 <code>{'{ cardToken }'}</code></td><td><code>IDEMPOTENCY_KEY_REUSED</code>、<code>ORDER_NOT_PAYABLE</code>、<code>PAYMENT_DECLINED</code></td></tr>
+            <tr><td><code>POST</code></td><td><code>/api/orders/:id/cancel</code></td><td>取消待支付订单</td><td><code>ORDER_NOT_CANCELLABLE</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="lab-rule-list">
+        <li>同一幂等键 + 相同订单、金额和卡令牌：重复或并发请求返回同一结果，只生成一笔支付。</li>
+        <li>同一幂等键 + 不同订单或参数：返回 409 <code>IDEMPOTENCY_KEY_REUSED</code>，不覆盖原记录。</li>
+        <li>已支付订单使用新键再次支付：返回 409 <code>ORDER_NOT_PAYABLE</code>；拒付后换卡重试要使用新键。</li>
+        <li>幂等记录保存在进程内存中。真实项目要落库、加唯一约束、设置过期策略并做对账。</li>
+      </ul>
+    </section>
+
+    <section class="lab-section" aria-labelledby="lab-accept-title">
+      <header class="lab-section-head">
+        <div>
+          <p class="side-eyebrow">05 / Acceptance</p>
+          <h2 id="lab-accept-title">什么算跑通：验收标准</h2>
+        </div>
+        <p>照抄命令不算完成，能解释每条断言为什么存在、并自己加一条用例才算。</p>
+      </header>
+      <div class="lab-table-wrap">
+        <table class="lab-table">
+          <thead>
+            <tr><th>检查项</th><th>命令</th><th>通过标准</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>接口测试</td><td><code>npm run test:api</code></td><td>9 条全部通过：创建校验、同键重放、键冲突、并发重复、已支付再支付、拒付重试、取消状态机、404/400</td></tr>
+            <tr><td>浏览器 E2E</td><td><code>npm run test:e2e</code></td><td>5 条通过；网络中断重试时两次请求的 <code>Idempotency-Key</code> 一致；390px 无横向溢出</td></tr>
+            <tr><td>AI 评测集</td><td><code>npm run eval</code></td><td>baseline 12/12 通过且退出码 0；评分器能发现分类、紧急度、禁词与必含信息错误</td></tr>
+            <tr><td>手动体验</td><td><code>npm start</code></td><td>页面可下单、支付、取消；刷新后本进程内订单状态保留</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="lab-section" aria-labelledby="lab-exercise-title">
+      <header class="lab-section-head">
+        <div>
+          <p class="side-eyebrow">06 / Next Exercises</p>
+          <h2 id="lab-exercise-title">跑通后，试着改三处</h2>
+        </div>
+        <p>每个练习都要求先补测试再改实现，提交时写下你新增了哪些边界。</p>
+      </header>
+      <div class="lab-exercise-grid">
+        <article><span>练习 1</span><h3>加退款接口</h3><p>同一支付单只能全额退款一次；重复请求或换幂等键退款返回相同结果或被拒绝，补充状态枚举和并发测试。</p></article>
+        <article><span>练习 2</span><h3>换成持久化存储</h3><p>用 SQLite 或文件存储替代内存 Map，为支付单和幂等键加唯一约束，验证服务重启后幂等记录仍生效。</p></article>
+        <article><span>练习 3</span><h3>扩充 AI 评测集</h3><p>加入提示注入、索要他人订单、情绪激烈投诉等样本；改提示词或基线后重跑，比较通过率与失败原因。</p></article>
+      </div>
+    </section>
+
+    <section class="lab-section" aria-labelledby="lab-boundary-title">
+      <header class="lab-section-head">
+        <div>
+          <p class="side-eyebrow">07 / Limits &amp; Related</p>
+          <h2 id="lab-boundary-title">已知边界与相关练习</h2>
+        </div>
+      </header>
+      <div class="lab-boundary">
+        <p><strong>这不是生产级支付系统：</strong>没有真实扣款、用户认证、权限控制、数据库事务、消息队列与对账；数据重启即清空。评测集里的 <code>baseline.mjs</code> 是确定性关键词基线，只用于验证评分脚本可运行，不能代表任何真实大模型的效果。</p>
+      </div>
+      <div class="lab-related">
+        <div>
+          <h3>相关教材章节</h3>
+          <div class="biz-related-links">
+            {relatedChapters.map((chapter) => <a href={chapterHref(chapter)}>第 {chapter.number} 章 · {chapter.title}</a>)}
+          </div>
+        </div>
+        <div>
+          <h3>配套面试题</h3>
+          <ul class="biz-related-list">
+            {relatedQuestions.map((question) => <li><a href={`/interview/#q-${question.id}`}>{question.question}</a></li>)}
+          </ul>
+        </div>
+      </div>
+      <div class="lab-actions lab-actions-bottom">
+        <a class="btn btn-small" href={SITE.labRepoUrl} target="_blank" rel="noopener noreferrer">查看源码与 Issue ↗</a>
+        <a class="btn btn-ghost btn-small" href="/interview/">去面试题库练习</a>
+        <a class="btn btn-ghost btn-small" href="/practice/">返回实训中心</a>
+      </div>
+    </section>
+  </div>
+</PageLayout>

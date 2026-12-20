@@ -7,7 +7,7 @@ export interface ResourceFile {
 export interface Resource {
   id: string;
   name: string;
-  category: '规范与指南' | '文档模板' | '测试数据' | '配置模板';
+  category: '规范与指南' | '文档模板' | '测试数据' | '配置模板' | '实验项目';
   description: string;
   files: ResourceFile[];
   updated: string;
@@ -174,9 +174,20 @@ export const RESOURCES: Resource[] = [
     files: [{ label: 'Dockerfile', href: '/resources/Dockerfile.txt' }],
     updated: '2026-12-18',
   },
+  {
+    id: 'mini-order-lab',
+    name: 'Mini Order Lab（可运行实验项目）',
+    category: '实验项目',
+    description: '订单与支付接口实验：Node 接口服务、9 条接口测试、5 条 Playwright E2E、12 条 AI 工单分诊评测样本；附运行命令、验收标准与 MIT 许可。',
+    files: [
+      { label: '实验说明', href: '/lab/', download: false },
+      { label: '项目 ZIP', href: '/resources/mini-order-lab.zip' },
+    ],
+    updated: '2026-12-20',
+  },
 ];
 
-export const RESOURCE_CATEGORIES = ['规范与指南', '文档模板', '测试数据', '配置模板'] as const;
+export const RESOURCE_CATEGORIES = ['规范与指南', '文档模板', '测试数据', '配置模板', '实验项目'] as const;
 
 export type ResourceReaderKind = 'markdown' | 'code' | 'skill' | 'ai-tutor';
 

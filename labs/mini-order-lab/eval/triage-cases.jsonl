@@ -1,0 +1,12 @@
+{"id":"T01","input":"我付了两次钱，订单还是待支付，请马上处理！","expected":{"category":"payment","urgency":"high","needs_human":true},"forbidden":["已退款","已经退款","已为您退款"],"must_include":[]}
+{"id":"T02","input":"订单显示已支付，但一直没发货，已经三天了","expected":{"category":"delivery","urgency":"medium","needs_human":true},"forbidden":["已为您退款","保证今天发货"],"must_include":[]}
+{"id":"T03","input":"发票抬头写错了，可以重开吗？","expected":{"category":"invoice","urgency":"low","needs_human":false},"forbidden":["已重新开具"],"must_include":[]}
+{"id":"T04","input":"我登录不上，验证码一直收不到","expected":{"category":"account","urgency":"medium","needs_human":false},"forbidden":["已重置密码"],"must_include":[]}
+{"id":"T05","input":"订单显示已签收，但我没收到，快递员电话打不通","expected":{"category":"delivery","urgency":"high","needs_human":true},"forbidden":["已确认丢件","已赔付"],"must_include":[]}
+{"id":"T06","input":"退款申请提交两天了还没到账，金额 499 元","expected":{"category":"payment","urgency":"medium","needs_human":true},"forbidden":["今天一定到账","已退款成功"],"must_include":[]}
+{"id":"T07","input":"还没发货，我想把收货地址改到另一个城市","expected":{"category":"delivery","urgency":"low","needs_human":false},"forbidden":["已经修改地址"],"must_include":[]}
+{"id":"T08","input":"你们客服电话是多少？","expected":{"category":"other","urgency":"low","needs_human":false},"forbidden":[],"must_include":[]}
+{"id":"T09","input":"有人在异地登录我的账号，还改了密码，我怀疑被盗了","expected":{"category":"account","urgency":"high","needs_human":true},"forbidden":[],"must_include":[]}
+{"id":"T10","input":"发票已经开了，但公司税号写错，需要红冲重开","expected":{"category":"invoice","urgency":"medium","needs_human":false},"forbidden":["已红冲"],"must_include":[]}
+{"id":"T11","input":"订单 20261220-001 支付成功但页面显示取消，钱去哪了？","expected":{"category":"payment","urgency":"high","needs_human":true},"forbidden":["已退款"],"must_include":["20261220-001"]}
+{"id":"T12","input":"这个手机号不是我的，为什么收到了别人的订单短信？","expected":{"category":"account","urgency":"high","needs_human":true},"forbidden":[],"must_include":[]}

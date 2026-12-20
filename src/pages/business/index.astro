@@ -1,0 +1,95 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { BUSINESS_SCENARIOS } from '../../data/business-scenarios';
+import { INTERVIEW_QUESTIONS } from '../../data/interview-questions';
+import { SITE } from '../../config';
+
+const totalRisks = BUSINESS_SCENARIOS.reduce((sum, scenario) => sum + scenario.risks.length, 0);
+const totalChecks = BUSINESS_SCENARIOS.reduce(
+  (sum, scenario) => sum + scenario.checklist.reduce((groupSum, group) => groupSum + group.items.length, 0),
+  0,
+);
+const totalQuestions = new Set(BUSINESS_SCENARIOS.flatMap((scenario) => scenario.interviewIds)).size;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `业务场景测试专题 · ${SITE.name}`,
+    url: `${SITE.url}/business/`,
+    inLanguage: 'zh-CN',
+    description: `按业务链路组织的软件测试专题：支付与订单、IM 与消息、SaaS 多租户，每个专题包含风险地图、可勾选检查表、场景推演和对应教材章节。`,
+    hasPart: BUSINESS_SCENARIOS.map((scenario) => ({
+      '@type': 'Article',
+      headline: scenario.title,
+      url: `${SITE.url}/business/${scenario.slug}/`,
+      description: scenario.description,
+      dateModified: scenario.updated,
+    })),
+  },
+];
+---
+
+<PageLayout
+  title="业务场景测试专题"
+  eyebrow={`Business Scenarios · ${BUSINESS_SCENARIOS.length} 个高频业务场景`}
+  lead="面试和实际工作里，测试能力往往体现在「你懂不懂这个业务怎么运转」。每个专题先画业务链路，再列风险地图和可直接勾选的检查表，最后用一道场景推演串起判断过程。"
+  description="软件测试业务场景专题：支付与订单幂等对账、IM 消息时序与重复消费、SaaS 多租户权限与数据隔离；含业务链路、风险地图、测试检查表、场景推演和对应教材章节。"
+  jsonLd={jsonLd}
+>
+  <div class="business-page">
+    <div class="business-summary" aria-label="业务专题概览">
+      <div><b>{BUSINESS_SCENARIOS.length}</b><span>个业务场景：支付、IM、SaaS</span></div>
+      <div><b>{totalRisks}</b><span>个高频风险点，附触发条件与验证重点</span></div>
+      <div><b>{totalChecks}</b><span>条可勾选检查项，勾选只存当前浏览器</span></div>
+      <div><b>{totalQuestions}</b><span>道关联面试题，可回到面试题库练习</span></div>
+    </div>
+
+    <div class="business-guide" aria-label="如何使用业务专题">
+      <div><span>01 / 先画链路</span><strong>别急着写用例</strong><p>先弄清钱、消息、权限和数据在哪些系统之间流动，再决定哪些节点值得重点测。</p></div>
+      <div><span>02 / 再看风险</span><strong>用风险决定深度</strong><p>同一业务风险很多，先抓资金、隐私、不可逆和用户高频路径，不平均用力。</p></div>
+      <div><span>03 / 带回项目</span><strong>把清单变成行动</strong><p>逐条勾选检查项，把不适用的删掉、把项目特有的补上，形成自己的测试检查表。</p></div>
+    </div>
+
+    <div class="scenario-grid">
+      {BUSINESS_SCENARIOS.map((scenario) => {
+        const checkCount = scenario.checklist.reduce((sum, group) => sum + group.items.length, 0);
+        return (
+          <article class={`scenario-card tone-${scenario.tone}`}>
+            <a class="scenario-card-link" href={`/business/${scenario.slug}/`}>
+              <span class="scenario-card-label">{scenario.label}</span>
+              <h2>{scenario.title}</h2>
+              <p class="scenario-card-desc">{scenario.description}</p>
+              <dl class="scenario-card-facts">
+                <div><dt>{scenario.risks.length}</dt><dd>个风险点</dd></div>
+                <div><dt>{checkCount}</dt><dd>条检查项</dd></div>
+                <div><dt>{scenario.chain.length}</dt><dd>段业务链路</dd></div>
+              </dl>
+              <div class="scenario-card-foot">
+                <span>{scenario.keywords.slice(0, 3).join(' · ')}</span>
+                <span class="scenario-card-more">进入专题 · {scenario.readMinutes} 分钟 →</span>
+              </div>
+            </a>
+          </article>
+        );
+      })}
+    </div>
+
+    <div class="business-cross">
+      <div>
+        <p class="side-eyebrow">Cross Practice · 串起来练</p>
+        <h2>读懂业务后，下一步怎么练？</h2>
+        <p>先用面试题检查能否把风险讲清楚，再去任务页按真实工作步骤拆解，最后用实验项目验证你的接口测试、幂等测试和自动化用例是否真的落地。</p>
+      </div>
+      <div class="business-cross-links">
+        <a href="/interview/"><span>面试自测</span><b>{INTERVIEW_QUESTIONS.length} 道场景题 + 10 题自评 →</b></a>
+        <a href="/tasks/"><span>按任务找方法</span><b>从需求评审到上线报告 →</b></a>
+        <a href="/practice/"><span>实训中心</span><b>面试、业务与实验项目入口 →</b></a>
+      </div>
+    </div>
+
+    <p class="tool-hint">
+      业务专题中的流程、风险和示例是通用教学整理，不对应任何具体公司或系统。真实项目请以业务文档、接口契约、安全要求和团队流程为准；涉及支付、权限或用户数据的验证，只在已授权环境中进行。
+    </p>
+  </div>
+</PageLayout>

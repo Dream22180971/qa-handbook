@@ -6,6 +6,7 @@ const path = Astro.url.pathname;
 const links = [
   { href: '/learn/', label: '教材', match: '/learn' },
   { href: '/tasks/', label: '任务', match: '/tasks' },
+  { href: '/practice/', label: '实训', match: ['/practice', '/interview', '/business', '/lab'] },
   { href: '/cases/', label: '案例', match: '/cases' },
   { href: '/career/', label: '岗位与转岗', match: '/career' },
   { href: '/skills/', label: '能力矩阵', match: '/skills' },
@@ -15,7 +16,10 @@ const links = [
   { href: '/glossary/', label: '术语表', match: '/glossary' },
   { href: '/search/', label: '搜索', match: '/search' },
 ];
-const isActive = (match: string) => path === match || path.startsWith(`${match}/`);
+const isActive = (match: string | string[]) => {
+  const list = Array.isArray(match) ? match : [match];
+  return list.some((item) => path === item || path.startsWith(`${item}/`));
+};
 ---
 <header class="site-header">
   <div class="wrap header-row">

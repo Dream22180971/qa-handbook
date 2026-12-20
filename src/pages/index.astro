@@ -20,8 +20,11 @@ import { RESOURCES } from '../data/resources';
 import { CHANGELOG } from '../data/changelog';
 import { CASES } from '../data/cases';
 import { TASKS } from '../data/tasks';
+import { INTERVIEW_QUESTIONS, SELF_CHECK_IDS } from '../data/interview-questions';
+import { BUSINESS_SCENARIOS } from '../data/business-scenarios';
 
 const latest = CHANGELOG[0];
+const businessRiskCount = BUSINESS_SCENARIOS.reduce((sum, item) => sum + item.risks.length, 0);
 
 const jsonLd = [
   {
@@ -220,6 +223,35 @@ const quiz = [
       <p class="home-tasks-lead">不先决定从第几章读：选一个正在做的任务，按步骤拿到对应教材、AI 提示词、本地工具、模板和真实案例。做完再回教材系统补缺口。</p>
       <div class="task-grid task-grid-home">
         {TASKS.map((task) => <TaskCard task={task} compact />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-heading"><span class="section-kicker">Practice · 实训中心</span><h2>学完怎么确认自己真的会了？</h2></div>
+        <a href="/practice/">进入实训中心 →</a>
+      </div>
+      <div class="home-practice-grid">
+        <a class="home-practice-card tone-vol1" href="/interview/">
+          <span>01 / 面试自测</span>
+          <h3>{INTERVIEW_QUESTIONS.length} 道场景面试题 + {SELF_CHECK_IDS.length} 题自评</h3>
+          <p>先口述再看参考思路，按分类筛题；自评结果只保存在当前浏览器，按薄弱项回教材补。</p>
+          <b>练表达与查漏 →</b>
+        </a>
+        <a class="home-practice-card tone-vol2" href="/business/">
+          <span>02 / 业务场景</span>
+          <h3>{BUSINESS_SCENARIOS.length} 个业务专题 · {businessRiskCount} 个风险点</h3>
+          <p>支付与订单、IM 与消息、SaaS 多租户：先看业务链路和风险地图，再用检查表带回自己的项目。</p>
+          <b>串业务与风险 →</b>
+        </a>
+        <a class="home-practice-card tone-vol5" href="/lab/">
+          <span>03 / 实验项目</span>
+          <h3>Mini Order Lab 可运行实验</h3>
+          <p>下载或克隆就能跑：接口服务、9 条接口测试、5 条 Playwright E2E 与 12 条 AI 评测样本。</p>
+          <b>动手跑一遍 →</b>
+        </a>
       </div>
     </div>
   </section>

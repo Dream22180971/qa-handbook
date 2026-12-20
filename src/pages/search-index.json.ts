@@ -8,6 +8,8 @@ import { SITE } from '../config';
 import { CASES } from '../data/cases';
 import { TASKS } from '../data/tasks';
 import { LEARNING_PATHS, pathHours, pathChapterNumbers } from '../data/learning-paths';
+import { INTERVIEW_QUESTIONS } from '../data/interview-questions';
+import { BUSINESS_SCENARIOS } from '../data/business-scenarios';
 
 const PATH_SEARCH_ALIASES: Record<string, string> = {
   'zero-to-qa': '零基础转行 零基础入门 转行学测试',
@@ -97,6 +99,24 @@ export const GET: APIRoute = async () => {
     });
   }
 
+  for (const question of INTERVIEW_QUESTIONS) {
+    items.push({
+      type: '面试题',
+      title: question.question,
+      url: `/interview/#q-${question.id}`,
+      text: `面试题 场景面试题 面试自测 ${question.category} ${question.difficulty} ${question.tags.join(' ')} ${question.answer.join(' ')} 追问：${question.followup} 容易扣分：${question.pitfall} 关联第${question.chapters.join('、')}章`,
+    });
+  }
+
+  for (const scenario of BUSINESS_SCENARIOS) {
+    items.push({
+      type: '业务场景',
+      title: scenario.title,
+      url: `/business/${scenario.slug}/`,
+      text: `业务场景测试专题 ${scenario.keywords.join(' ')} ${scenario.description} ${scenario.chain.map((step) => `${step.stage} ${step.what} ${step.focus}`).join(' ')} 风险地图 ${scenario.risks.map((risk) => `${risk.risk} ${risk.trigger} ${risk.impact} ${risk.check}`).join(' ')} 检查表 ${scenario.checklist.map((group) => `${group.group} ${group.items.join(' ')}`).join(' ')} 场景推演 ${scenario.example.title} ${scenario.example.premise} ${scenario.example.walkthrough.join(' ')} ${scenario.example.verdict}`,
+    });
+  }
+
   items.push(
     {
       type: '页面',
@@ -115,6 +135,30 @@ export const GET: APIRoute = async () => {
       title: '按任务找方法',
       url: '/tasks/',
       text: '按任务找方法 任务导航 测试任务 需求评审 测试点 用例设计 用例评审 接口自动化 缺陷复现 回归 提测 测试报告 Web App H5 小程序 AI评测 Agent评测 提示注入 性能压测 稳定性',
+    },
+    {
+      type: '页面',
+      title: '实训中心',
+      url: '/practice/',
+      text: '实训中心 面试自测 场景面试题 题库 本地自评 业务场景专题 支付 订单 IM 消息 SaaS 多租户 检查表 实验项目 Mini Order Lab 接口测试 Playwright AI 评测 开源',
+    },
+    {
+      type: '页面',
+      title: '场景面试题与自评',
+      url: '/interview/',
+      text: '场景面试题 面试题库 10 题自评 本地自评 需求与设计 接口与自动化 缺陷与质量 性能与稳定性 AI 与 Agent 业务与协作 参考思路 追问 扣分点',
+    },
+    {
+      type: '页面',
+      title: '业务场景测试专题',
+      url: '/business/',
+      text: '业务场景测试专题 支付与订单 幂等 回调 对账 IM 与消息 时序 重复消费 离线消息 SaaS 多租户 权限 租户隔离 计费 风险地图 检查表',
+    },
+    {
+      type: '页面',
+      title: 'Mini Order Lab 可运行实验项目',
+      url: '/lab/',
+      text: 'Mini Order Lab 实验项目 开源 可运行 接口服务 Playwright 自动化 API 测试 node:test AI 评测集 工单分诊 幂等 重试 GitHub',
     },
     {
       type: '页面',

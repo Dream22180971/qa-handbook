@@ -1,0 +1,311 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { BUSINESS_SCENARIOS, type BusinessScenario } from '../../data/business-scenarios';
+import { chapterByNumber, chapterHref } from '../../data/chapters';
+import { questionById } from '../../data/interview-questions';
+import { TASKS } from '../../data/tasks';
+import { CASES_BY_SLUG } from '../../data/cases';
+import { SITE } from '../../config';
+
+export async function getStaticPaths() {
+  return BUSINESS_SCENARIOS.map((scenario, index) => ({
+    params: { slug: scenario.slug },
+    props: {
+      scenario,
+      previous: BUSINESS_SCENARIOS[index - 1],
+      next: BUSINESS_SCENARIOS[index + 1],
+    },
+  }));
+}
+
+interface Props {
+  scenario: BusinessScenario;
+  previous?: BusinessScenario;
+  next?: BusinessScenario;
+}
+
+const { scenario, previous, next } = Astro.props;
+const scenarioUrl = new URL(`/business/${scenario.slug}/`, SITE.url).href;
+const checkCount = scenario.checklist.reduce((sum, group) => sum + group.items.length, 0);
+const chapters = scenario.chapters.map((number) => chapterByNumber(number));
+const questions = scenario.interviewIds
+  .map((id) => questionById(id))
+  .filter((question): question is NonNullable<typeof question> => Boolean(question));
+const tasks = scenario.tasks
+  .map((slug) => TASKS.find((task) => task.slug === slug))
+  .filter((task): task is NonNullable<typeof task> => Boolean(task));
+const cases = scenario.cases
+  .map((slug) => CASES_BY_SLUG.get(slug))
+  .filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: scenario.title,
+    description: scenario.description,
+    inLanguage: 'zh-CN',
+    articleSection: '业务场景测试专题',
+    datePublished: scenario.updated,
+    dateModified: scenario.updated,
+    mainEntityOfPage: scenarioUrl,
+    url: scenarioUrl,
+    author: { '@type': 'Person', name: SITE.author, url: SITE.blogUrl },
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    keywords: scenario.keywords.join('、'),
+  },
+];
+---
+
+<PageLayout
+  title={scenario.title}
+  eyebrow={scenario.label}
+  lead={scenario.description}
+  description={scenario.description}
+  jsonLd={jsonLd}
+>
+  <div class:list={['business-detail', `scene-tone-${scenario.tone}`]} data-scene-slug={scenario.slug}>
+    <div class="business-facts" aria-label="专题概览">
+      <span><b>{scenario.chain.length}</b> 段业务链路</span>
+      <span><b>{scenario.risks.length}</b> 个风险点</span>
+      <span><b>{checkCount}</b> 条检查项</span>
+      <span><b>{scenario.readMinutes}</b> 分钟阅读</span>
+      <span>更新 <time datetime={scenario.updated}>{scenario.updated}</time></span>
+    </div>
+
+    <section class="business-section" aria-labelledby="chain-title">
+      <header class="business-section-head">
+        <div>
+          <p class="side-eyebrow">01 / Business Chain</p>
+          <h2 id="chain-title">先看业务链路：钱、消息或权限怎么流动</h2>
+        </div>
+        <p>先理解正常链路，再在图上的每个交接点问：如果这里失败、重复或延迟，用户和系统会怎样？</p>
+      </header>
+      <ol class="biz-chain">
+        {scenario.chain.map((step, index) => (
+          <li class="biz-chain-step">
+            <span class="biz-chain-no">{String(index + 1).padStart(2, '0')}</span>
+            <div class="biz-chain-body">
+              <h3>{step.stage}</h3>
+              <p>{step.what}</p>
+              <p class="biz-chain-focus"><span>测试关注</span>{step.focus}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="business-section" aria-labelledby="risk-title">
+      <header class="business-section-head">
+        <div>
+          <p class="side-eyebrow">02 / Risk Map</p>
+          <h2 id="risk-title">风险地图：哪些地方最容易出大事</h2>
+        </div>
+        <p>每个风险都写清触发条件、影响和验证重点。面试或评审时，先说影响和触发条件，再谈怎么测。</p>
+      </header>
+      <ol class="biz-risk-list">
+        {scenario.risks.map((risk, index) => (
+          <li class="biz-risk-card">
+            <div class="biz-risk-head">
+              <span class="biz-risk-no">R{String(index + 1).padStart(2, '0')}</span>
+              <h3>{risk.risk}</h3>
+            </div>
+            <dl class="biz-risk-dl">
+              <div><dt>触发</dt><dd>{risk.trigger}</dd></div>
+              <div><dt>影响</dt><dd>{risk.impact}</dd></div>
+              <div><dt>验证重点</dt><dd>{risk.check}</dd></div>
+            </dl>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="business-section biz-checklist-section" id="checklist" aria-labelledby="checklist-title">
+      <header class="business-section-head">
+        <div>
+          <p class="side-eyebrow">03 / Checklist</p>
+          <h2 id="checklist-title">测试检查表：边读边勾，带回项目</h2>
+        </div>
+        <p>勾选进度只保存在当前浏览器，不上传。拿到真实项目后请增删条目；勾完不代表没有风险，只代表这些点已被明确考虑。</p>
+      </header>
+      <div class="biz-checklist-meter">
+        <div class="biz-checklist-meter-row">
+          <span id="biz-check-count">已核对 0 / {checkCount} 项</span>
+          <button class="btn btn-ghost btn-small" id="biz-check-reset" type="button">重置勾选</button>
+        </div>
+        <div class="biz-checklist-bar" aria-hidden="true"><i id="biz-check-bar-fill"></i></div>
+        <p class="biz-checklist-saved" id="biz-check-saved">勾选只保存在本机浏览器</p>
+      </div>
+      <div class="biz-check-groups">
+        {scenario.checklist.map((group, groupIndex) => (
+          <div class="biz-check-group">
+            <h3><span>{String(groupIndex + 1).padStart(2, '0')}</span>{group.group}</h3>
+            <ul>
+              {group.items.map((item, itemIndex) => {
+                const checkId = `${scenario.slug}-${groupIndex}-${itemIndex}`;
+                return (
+                  <li>
+                    <label class="biz-check">
+                      <input type="checkbox" data-check-id={checkId} />
+                      <span>{item}</span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="business-section" aria-labelledby="example-title">
+      <header class="business-section-head">
+        <div>
+          <p class="side-eyebrow">04 / Walkthrough</p>
+          <h2 id="example-title">场景推演：如果只测正常路径，会漏掉什么</h2>
+        </div>
+        <p>教学示例，用来练习从现象追到根因和测试缺口；不是真实客户事件。</p>
+      </header>
+      <div class="biz-example">
+        <h3>{scenario.example.title}</h3>
+        <p class="biz-example-premise"><strong>前提：</strong>{scenario.example.premise}</p>
+        <ol>
+          {scenario.example.walkthrough.map((line) => <li>{line}</li>)}
+        </ol>
+        <p class="biz-example-verdict"><span>判断</span>{scenario.example.verdict}</p>
+      </div>
+    </section>
+
+    <section class="business-section" aria-labelledby="related-title">
+      <header class="business-section-head">
+        <div>
+          <p class="side-eyebrow">05 / Back to Handbook</p>
+          <h2 id="related-title">串回教材、面试题和任务</h2>
+        </div>
+        <p>专题用于查漏和串业务；概念不熟就回对应章节，需要动手就进任务页按步骤做。</p>
+      </header>
+      <div class="biz-related-grid">
+        <div class="biz-related-card">
+          <h3>相关教材章节</h3>
+          <div class="biz-related-links">
+            {chapters.map((chapter) => (
+              <a href={chapterHref(chapter)}>第 {chapter.number} 章 · {chapter.title}</a>
+            ))}
+          </div>
+        </div>
+        {questions.length > 0 && (
+          <div class="biz-related-card">
+            <h3>相关面试题</h3>
+            <ul class="biz-related-list">
+              {questions.map((question) => (
+                <li><a href={`/interview/#q-${question.id}`}>{question.question}</a></li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {tasks.length > 0 && (
+          <div class="biz-related-card">
+            <h3>按任务找方法</h3>
+            <ul class="biz-related-list">
+              {tasks.map((task) => (
+                <li><a href={`/tasks/${task.slug}/`}>{task.title}</a></li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {cases.length > 0 && (
+          <div class="biz-related-card">
+            <h3>相关实战案例</h3>
+            <ul class="biz-related-list">
+              {cases.map((study) => (
+                <li><a href={`/cases/${study.slug}/`}>{study.title}</a></li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+      <div class="biz-related-actions">
+        <a class="btn btn-small" href="/interview/">去面试题库练表达 →</a>
+        <a class="btn btn-ghost btn-small" href="/business/">全部业务专题</a>
+        <a class="btn btn-ghost btn-small" href="/tasks/">按任务找方法</a>
+      </div>
+    </section>
+
+    <section class="business-section biz-boundary" aria-labelledby="refs-title">
+      <header class="business-section-head">
+        <div>
+          <p class="side-eyebrow">06 / References & Boundary</p>
+          <h2 id="refs-title">参考来源与适用边界</h2>
+        </div>
+      </header>
+      <ul class="biz-ref-list">
+        {scenario.references.map((ref) => (
+          <li><a href={ref.href} target="_blank" rel="noopener noreferrer">{ref.label} ↗</a></li>
+        ))}
+      </ul>
+      <p class="biz-boundary-note">{scenario.boundary}</p>
+    </section>
+
+    <nav class="biz-pager" aria-label="业务专题翻页">
+      {previous ? <a class="biz-pager-link" href={`/business/${previous.slug}/`}><span>上一个专题</span><strong>{previous.shortTitle}</strong></a> : <span />}
+      {next ? <a class="biz-pager-link biz-pager-next" href={`/business/${next.slug}/`}><span>下一个专题</span><strong>{next.shortTitle}</strong></a> : <span />}
+    </nav>
+  </div>
+</PageLayout>
+
+<script>
+  const slug = document.querySelector<HTMLElement>('.business-detail')?.dataset.sceneSlug || window.location.pathname.split('/').filter(Boolean).pop() || 'scene';
+  const storageKey = `qa-business-check-v1:${slug}`;
+  const checklistRoot = document.getElementById('checklist');
+  const boxes = checklistRoot
+    ? Array.from(checklistRoot.querySelectorAll<HTMLInputElement>('input[type="checkbox"][data-check-id]'))
+    : [];
+  const countEl = document.getElementById('biz-check-count');
+  const barEl = document.getElementById('biz-check-bar-fill');
+  const savedEl = document.getElementById('biz-check-saved');
+  const resetBtn = document.getElementById('biz-check-reset');
+
+  function readChecked(): Set<string> {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return new Set();
+      const parsed: unknown = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return new Set();
+      return new Set(parsed.filter((item): item is string => typeof item === 'string'));
+    } catch {
+      return new Set();
+    }
+  }
+
+  function updateChecklist(save = true) {
+    const checked = boxes.filter((box) => box.checked).map((box) => box.dataset.checkId || '');
+    if (countEl) countEl.textContent = `已核对 ${checked.length} / ${boxes.length} 项`;
+    if (barEl) barEl.style.width = `${boxes.length ? (checked.length / boxes.length) * 100 : 0}%`;
+    if (!save) return;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(checked));
+      if (savedEl) savedEl.textContent = checked.length > 0 ? '勾选已保存在当前浏览器' : '勾选只保存在本机浏览器';
+    } catch {
+      if (savedEl) savedEl.textContent = '当前浏览器无法保存勾选，仅在本次页面有效';
+    }
+  }
+
+  if (boxes.length > 0) {
+    const stored = readChecked();
+    for (const box of boxes) {
+      if (stored.has(box.dataset.checkId || '')) box.checked = true;
+      box.addEventListener('change', () => updateChecklist(true));
+    }
+    updateChecklist(false);
+    resetBtn?.addEventListener('click', () => {
+      for (const box of boxes) box.checked = false;
+      try {
+        localStorage.removeItem(storageKey);
+      } catch {
+        // 忽略
+      }
+      updateChecklist(false);
+      if (savedEl) savedEl.textContent = '已重置勾选';
+    });
+  }
+</script>

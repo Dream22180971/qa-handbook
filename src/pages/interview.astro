@@ -1,0 +1,536 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { SITE } from '../config';
+import { chapterByNumber, chapterHref } from '../data/chapters';
+import {
+  INTERVIEW_CATEGORIES,
+  INTERVIEW_DIFFICULTIES,
+  INTERVIEW_QUESTIONS,
+  SELF_CHECK_IDS,
+  selfCheckQuestions,
+} from '../data/interview-questions';
+
+const selfChecks = selfCheckQuestions();
+const pageUrl = new URL('/interview/', SITE.url).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `场景面试题与自评 · ${SITE.name}`,
+    url: pageUrl,
+    inLanguage: 'zh-CN',
+    description: `面向软件测试面试的 ${INTERVIEW_QUESTIONS.length} 道场景题，覆盖需求设计、接口自动化、缺陷质量、性能稳定性、AI 与 Agent、业务协作；含参考思路、追问、扣分点与 10 题本地自评。`,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: INTERVIEW_QUESTIONS.length,
+      itemListElement: INTERVIEW_QUESTIONS.map((question, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: question.question,
+        url: `${pageUrl}#q-${question.id}`,
+      })),
+    },
+  },
+];
+---
+
+<PageLayout
+  title="场景面试题与自评"
+  eyebrow={`Interview Lab · ${INTERVIEW_QUESTIONS.length} 道场景题 · 6 类能力`}
+  lead="不是背八股：每题给一个真实工作场景，先说你的判断，再看参考思路、面试官追问和容易扣分的点。先做 10 题本地自评找薄弱项，再按分类刷完整题库；所有作答只保存在当前浏览器。"
+  description="软件测试面试场景题库：36 道需求设计、接口自动化、缺陷质量、性能稳定性、AI 与 Agent、业务协作场景题，附参考思路、追问、扣分点、对应章节与 10 题本地自评。"
+  jsonLd={jsonLd}
+>
+  <div class="interview-page">
+    <div class="interview-summary" aria-label="题库概览">
+      <div><b>{INTERVIEW_QUESTIONS.length}</b><span>道场景题，按 6 类能力组织</span></div>
+      <div><b>{SELF_CHECK_IDS.length}</b><span>道题组成本地自评，约 15–20 分钟</span></div>
+      <div><b>0</b><span>账号与上传，自评只存在当前浏览器</span></div>
+    </div>
+
+    <nav class="interview-jump" aria-label="页内导航">
+      <a href="#selfcheck">先做 10 题自评</a>
+      <a href="#question-bank">查看全部题库</a>
+      <a href="/practice/">返回实训中心</a>
+    </nav>
+
+    <section class="selfcheck-panel" id="selfcheck" aria-labelledby="selfcheck-title">
+      <header class="selfcheck-head">
+        <div>
+          <p class="side-eyebrow">Self Check · 本地自评</p>
+          <h2 id="selfcheck-title">10 题自评：你现在能讲到哪一层？</h2>
+          <p>每题先口述或写下思路，再给自己打分。不要先展开参考答案；全部做完后再看总评和薄弱分类。结果只保存在本机浏览器，可随时重置。</p>
+        </div>
+        <div class="selfcheck-meter" aria-live="polite">
+          <div class="selfcheck-meter-row">
+            <span id="selfcheck-count">已评 0 / {selfChecks.length} 题</span>
+            <strong id="selfcheck-score">当前得分 0 / 0</strong>
+          </div>
+          <div class="selfcheck-bar" aria-hidden="true"><i id="selfcheck-bar-fill"></i></div>
+          <p class="selfcheck-meter-note" id="selfcheck-meter-note">完成全部 {selfChecks.length} 题后显示总分与建议。</p>
+        </div>
+      </header>
+
+      <ol class="selfcheck-list" id="selfcheck-list">
+        {selfChecks.map((question, index) => (
+          <li class="selfcheck-item" data-category={question.category} data-id={question.id}>
+            <div class="selfcheck-item-top">
+              <span class="selfcheck-no">{String(index + 1).padStart(2, '0')}</span>
+              <span class="q-badge q-badge-cat">{question.category}</span>
+            </div>
+            <h3>{question.question}</h3>
+            <fieldset class="selfcheck-scale">
+              <legend class="sr-only">给自己这道题打分：{question.question}</legend>
+              <label class="scale-option">
+                <input type="radio" name={`selfcheck-${question.id}`} value="0" />
+                <span><b>0</b> 答不上来 / 方向错</span>
+              </label>
+              <label class="scale-option">
+                <input type="radio" name={`selfcheck-${question.id}`} value="1" />
+                <span><b>1</b> 能说一部分，缺关键点</span>
+              </label>
+              <label class="scale-option">
+                <input type="radio" name={`selfcheck-${question.id}`} value="2" />
+                <span><b>2</b> 能讲清并举例</span>
+              </label>
+            </fieldset>
+            <details class="selfcheck-answer">
+              <summary>做完再展开：参考思路与追问</summary>
+              <ul>
+                {question.answer.map((line) => <li>{line}</li>)}
+              </ul>
+              <p><strong>面试官可能追问：</strong>{question.followup}</p>
+              <p><strong>容易扣分：</strong>{question.pitfall}</p>
+              <p class="selfcheck-answer-link">
+                <a href={`/interview/#q-${question.id}`}>在题库中查看完整题目与章节 →</a>
+              </p>
+            </details>
+          </li>
+        ))}
+      </ol>
+
+      <div class="selfcheck-result" id="selfcheck-result" aria-live="polite">
+        <p class="selfcheck-empty">还没有评分。按顺序做完 10 题，这里会给出总分、能力判断与优先回看的分类。</p>
+      </div>
+
+      <div class="selfcheck-actions">
+        <button class="btn btn-ghost btn-small" id="selfcheck-reset" type="button">重置自评</button>
+        <span class="selfcheck-saved" id="selfcheck-saved" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section class="question-bank" id="question-bank" aria-labelledby="bank-title">
+      <div class="bank-head">
+        <div>
+          <p class="side-eyebrow">Question Bank · 完整题库</p>
+          <h2 id="bank-title">按分类或关键词找题</h2>
+          <p>点开题目先自己回答，再对照参考思路和追问。每题关联到教材章节，答不顺就回对应章节补，不要只背答案。</p>
+        </div>
+        <a class="btn btn-ghost btn-small" href="/learn/">回教材地图</a>
+      </div>
+
+      <div class="bank-toolbar" aria-label="题库筛选">
+        <div class="bank-filter-row">
+          <span class="bank-filter-label">分类</span>
+          <div class="bank-chips" role="group" aria-label="按分类筛选">
+            <button type="button" class="filter-chip" data-filter-category="全部" aria-pressed="true">全部</button>
+            {INTERVIEW_CATEGORIES.map((category) => (
+              <button type="button" class="filter-chip" data-filter-category={category} aria-pressed="false">{category}</button>
+            ))}
+          </div>
+        </div>
+        <div class="bank-filter-row">
+          <span class="bank-filter-label">难度</span>
+          <div class="bank-chips" role="group" aria-label="按难度筛选">
+            <button type="button" class="filter-chip" data-filter-difficulty="全部" aria-pressed="true">全部</button>
+            {INTERVIEW_DIFFICULTIES.map((difficulty) => (
+              <button type="button" class="filter-chip" data-filter-difficulty={difficulty} aria-pressed="false">{difficulty}</button>
+            ))}
+          </div>
+          <label class="bank-search">
+            <span class="sr-only">搜索题目关键词</span>
+            <input type="search" id="bank-search" placeholder="搜题：幂等、RAG、多租户、回归…" autocomplete="off" />
+          </label>
+        </div>
+      </div>
+
+      <div class="bank-status-row">
+        <p class="bank-status" id="bank-status" aria-live="polite">显示 {INTERVIEW_QUESTIONS.length} / {INTERVIEW_QUESTIONS.length} 题</p>
+        <button class="btn btn-ghost btn-small" id="bank-toggle-all" type="button">展开当前结果</button>
+      </div>
+      <p class="bank-empty" id="bank-empty" hidden>没有匹配的题目。可以换一个关键词，或点「全部」恢复所有题目。</p>
+
+      <ol class="question-list" id="question-list">
+        {INTERVIEW_QUESTIONS.map((question, index) => {
+          const searchText = [
+            question.question,
+            question.category,
+            question.difficulty,
+            question.tags.join(' '),
+            question.answer.join(' '),
+            question.followup,
+            question.pitfall,
+          ].join(' ').toLowerCase();
+          return (
+            <li>
+              <details
+                class="question-card"
+                id={`q-${question.id}`}
+                data-category={question.category}
+                data-difficulty={question.difficulty}
+                data-search={searchText}
+              >
+                <summary>
+                  <span class="q-number">{String(index + 1).padStart(2, '0')}</span>
+                  <span class="q-summary-main">
+                    <h3>{question.question}</h3>
+                    <span class="q-badges">
+                      <span class="q-badge q-badge-cat">{question.category}</span>
+                      <span class={`q-badge q-badge-level level-${question.difficulty === '基础' ? 'basic' : question.difficulty === '进阶' ? 'practice' : 'advanced'}`}>{question.difficulty}</span>
+                      {question.tags.slice(0, 3).map((tag) => <span class="q-tag">#{tag}</span>)}
+                    </span>
+                  </span>
+                  <span class="q-toggle" aria-hidden="true"></span>
+                </summary>
+                <div class="q-body">
+                  <div class="q-block">
+                    <h4>参考思路</h4>
+                    <ul>
+                      {question.answer.map((line) => <li>{line}</li>)}
+                    </ul>
+                  </div>
+                  <div class="q-notes">
+                    <div class="q-note">
+                      <span>面试官可能追问</span>
+                      <p>{question.followup}</p>
+                    </div>
+                    <div class="q-note q-note-pitfall">
+                      <span>容易扣分</span>
+                      <p>{question.pitfall}</p>
+                    </div>
+                  </div>
+                  <div class="q-footer">
+                    <div class="q-chapters">
+                      <span>关联章节</span>
+                      {question.chapters.map((number) => {
+                        const chapter = chapterByNumber(number);
+                        return <a href={chapterHref(chapter)}>第 {number} 章 · {chapter.title}</a>;
+                      })}
+                    </div>
+                    {question.tags.length > 3 && (
+                      <span class="q-tag-more">{question.tags.slice(3).map((tag) => `#${tag}`).join(' ')}</span>
+                    )}
+                  </div>
+                </div>
+              </details>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+
+    <p class="tool-hint">
+      面试题与参考思路用于练习表达和查漏，不保证押中任何公司的原题。真实面试请结合自己的项目经历回答，数据与案例要能说明口径和边界；遇到不确定的问题，先说清假设与验证方法，比编一个答案更好。
+    </p>
+  </div>
+</PageLayout>
+
+<script>
+  // ---------- 10 题本地自评 ----------
+  const STORAGE_KEY = 'qa-interview-selfcheck-v1';
+  const selfcheckList = document.getElementById('selfcheck-list');
+  const selfcheckItems = selfcheckList
+    ? Array.from(selfcheckList.querySelectorAll<HTMLElement>('.selfcheck-item'))
+    : [];
+  const selfcheckCount = document.getElementById('selfcheck-count');
+  const selfcheckScore = document.getElementById('selfcheck-score');
+  const selfcheckBar = document.getElementById('selfcheck-bar-fill');
+  const selfcheckNote = document.getElementById('selfcheck-meter-note');
+  const selfcheckResult = document.getElementById('selfcheck-result');
+  const selfcheckSaved = document.getElementById('selfcheck-saved');
+  const selfcheckReset = document.getElementById('selfcheck-reset');
+
+  const BANDS = [
+    {
+      min: 18,
+      title: '能讲清判断与取舍',
+      desc: '回答比较完整，能举出自己的例子。下一步重点练追问、业务场景推演和表达精简，避免把简单问题答太长。',
+    },
+    {
+      min: 14,
+      title: '回答较完整，继续补边界',
+      desc: '核心方向基本对，但个别题还缺边界、证据或取舍。优先把薄弱分类的题目重新口述一遍，并补上项目例子。',
+    },
+    {
+      min: 8,
+      title: '能进一轮，按薄弱分类补例子',
+      desc: '方向感有了，但回答容易停在要点清单。挑 2–3 个薄弱分类回教材对应章节，用「场景—判断—做法—结果」重讲一遍。',
+    },
+    {
+      min: 0,
+      title: '先补基础，再练表达',
+      desc: '先别急着刷题。回到教材或任务页把基础概念和方法过一遍，再用这些题检查能否脱离提示说清楚。',
+    },
+  ];
+
+  let savedAnswers: Record<string, number> = {};
+
+  function readSaved(): Record<string, number> {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return {};
+      const parsed: unknown = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return {};
+      const result: Record<string, number> = {};
+      for (const item of selfcheckItems) {
+        const id = item.dataset.id || '';
+        const value = (parsed as Record<string, unknown>)[id];
+        if (value === 0 || value === 1 || value === 2) result[id] = value;
+      }
+      return result;
+    } catch {
+      return {};
+    }
+  }
+
+  function writeSaved() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedAnswers));
+    } catch {
+      // 隐私模式下忽略持久化失败
+    }
+  }
+
+  function escapeHtml(value: string): string {
+    return value.replace(/[&<>"']/g, (ch) => {
+      const map: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+      return map[ch] || ch;
+    });
+  }
+
+  function updateSelfcheck(save = true) {
+    if (!selfcheckList) return;
+    if (save) writeSaved();
+    const answered = selfcheckItems.filter((item) => {
+      const id = item.dataset.id || '';
+      return Object.prototype.hasOwnProperty.call(savedAnswers, id);
+    });
+    const total = selfcheckItems.length;
+    const score = answered.reduce((sum, item) => sum + (savedAnswers[item.dataset.id || ''] || 0), 0);
+    const ratedMax = answered.length * 2;
+    const allDone = total > 0 && answered.length === total;
+
+    if (selfcheckCount) selfcheckCount.textContent = `已评 ${answered.length} / ${total} 题`;
+    if (selfcheckScore) selfcheckScore.textContent = `当前得分 ${score} / ${ratedMax}`;
+    if (selfcheckBar) selfcheckBar.style.width = `${total ? (answered.length / total) * 100 : 0}%`;
+    if (selfcheckNote) {
+      selfcheckNote.textContent = allDone
+        ? `已完成全部 ${total} 题，满分 ${total * 2} 分。`
+        : answered.length === 0
+          ? `完成全部 ${total} 题后显示总分与建议。`
+          : `还剩 ${total - answered.length} 题，未评题目暂不计入总分。`;
+    }
+    if (selfcheckSaved) {
+      selfcheckSaved.textContent = answered.length > 0 ? '已保存在当前浏览器' : '';
+    }
+
+    if (!selfcheckResult) return;
+    if (answered.length === 0) {
+      selfcheckResult.innerHTML = '<p class="selfcheck-empty">还没有评分。按顺序做完 10 题，这里会给出总分、能力判断与优先回看的分类。</p>';
+      return;
+    }
+    if (!allDone) {
+      selfcheckResult.innerHTML = `<p class="selfcheck-empty">已评 ${answered.length} / ${total} 题，当前得分 ${score} / ${ratedMax}。完成全部题目后查看总评与薄弱分类。</p>`;
+      return;
+    }
+
+    const band = BANDS.find((item) => score >= item.min) || BANDS[BANDS.length - 1];
+    const byCategory = new Map<string, { score: number; count: number }>();
+    for (const item of selfcheckItems) {
+      const category = item.dataset.category || '其他';
+      const current = byCategory.get(category) || { score: 0, count: 0 };
+      current.score += savedAnswers[item.dataset.id || ''] || 0;
+      current.count += 1;
+      byCategory.set(category, current);
+    }
+    const weak = Array.from(byCategory.entries())
+      .filter(([, value]) => value.score / (value.count * 2) < 0.75)
+      .map(([category]) => category);
+
+    selfcheckResult.innerHTML = `
+      <div class="selfcheck-result-head">
+        <div>
+          <p class="side-eyebrow">Self Check Result · 得分 ${score} / ${total * 2}</p>
+          <h3>${band.title}</h3>
+        </div>
+        <div class="selfcheck-result-score"><strong>${score}</strong><span>/ ${total * 2}</span></div>
+      </div>
+      <p>${band.desc}</p>
+      <div class="selfcheck-breakdown">
+        ${Array.from(byCategory.entries())
+          .map(([category, value]) => {
+            const ratio = value.count ? value.score / (value.count * 2) : 0;
+            const level = ratio >= 0.75 ? 'good' : ratio >= 0.5 ? 'mid' : 'weak';
+            return `<span class="selfcheck-cat selfcheck-cat-${level}">${escapeHtml(category)} <b>${value.score}/${value.count * 2}</b></span>`;
+          })
+          .join('')}
+      </div>
+      ${
+        weak.length > 0
+          ? `<div class="selfcheck-weak">
+              <p><strong>优先回看：</strong>${weak.map((category) => escapeHtml(category)).join('、')}。回到对应章节补概念与例子，再回来复述一遍。</p>
+              <div class="selfcheck-weak-actions">
+                ${weak.map((category) => `<button type="button" class="filter-chip selfcheck-weak-btn" data-weak-category="${escapeHtml(category)}">筛选 ${escapeHtml(category)} 题目</button>`).join('')}
+                <a class="btn btn-ghost btn-small" href="/learn/">回教材地图</a>
+              </div>
+            </div>`
+          : `<p class="selfcheck-strong">六个分类都在 75% 以上。下一步练追问和业务案例，把答案压缩到 1 分钟内说清判断、做法和证据。</p>`
+      }
+    `;
+  }
+
+  if (selfcheckList) {
+    savedAnswers = readSaved();
+    for (const item of selfcheckItems) {
+      const id = item.dataset.id || '';
+      const radios = Array.from(item.querySelectorAll<HTMLInputElement>('input[type="radio"]'));
+      for (const radio of radios) {
+        if (Object.prototype.hasOwnProperty.call(savedAnswers, id) && Number(radio.value) === savedAnswers[id]) {
+          radio.checked = true;
+        }
+        radio.addEventListener('change', () => {
+          if (!radio.checked) return;
+          savedAnswers[id] = Number(radio.value);
+          updateSelfcheck(true);
+        });
+      }
+    }
+    updateSelfcheck(false);
+
+    selfcheckReset?.addEventListener('click', () => {
+      savedAnswers = {};
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // 忽略
+      }
+      for (const item of selfcheckItems) {
+        item.querySelectorAll<HTMLInputElement>('input[type="radio"]').forEach((radio) => { radio.checked = false; });
+        item.querySelectorAll<HTMLDetailsElement>('details').forEach((details) => { details.open = false; });
+      }
+      updateSelfcheck(false);
+      if (selfcheckSaved) selfcheckSaved.textContent = '已重置';
+    });
+  }
+
+  // ---------- 题库筛选 ----------
+  const bankRoot = document.querySelector<HTMLElement>('.question-bank');
+  const cards = bankRoot ? Array.from(bankRoot.querySelectorAll<HTMLElement>('.question-card')) : [];
+  const categoryButtons = bankRoot ? Array.from(bankRoot.querySelectorAll<HTMLButtonElement>('[data-filter-category]')) : [];
+  const difficultyButtons = bankRoot ? Array.from(bankRoot.querySelectorAll<HTMLButtonElement>('[data-filter-difficulty]')) : [];
+  const searchInput = document.getElementById('bank-search') as HTMLInputElement | null;
+  const bankStatus = document.getElementById('bank-status');
+  const bankEmpty = document.getElementById('bank-empty');
+  const bankToggleAll = document.getElementById('bank-toggle-all');
+  const filterState = { category: '全部', difficulty: '全部', query: '' };
+
+  function visibleCards(): HTMLElement[] {
+    return cards.filter((card) => !card.closest('li')?.hidden);
+  }
+
+  function applyBankFilters() {
+    if (!bankRoot) return;
+    const query = filterState.query.trim().toLowerCase();
+    let visible = 0;
+    for (const card of cards) {
+      const matchCategory = filterState.category === '全部' || card.dataset.category === filterState.category;
+      const matchDifficulty = filterState.difficulty === '全部' || card.dataset.difficulty === filterState.difficulty;
+      const matchQuery = !query || (card.dataset.search || '').includes(query);
+      const show = matchCategory && matchDifficulty && matchQuery;
+      const li = card.closest('li');
+      if (li) li.hidden = !show;
+      if (show) visible += 1;
+    }
+    for (const button of categoryButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.filterCategory === filterState.category));
+    }
+    for (const button of difficultyButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.filterDifficulty === filterState.difficulty));
+    }
+    if (bankStatus) {
+      const parts = [];
+      if (filterState.category !== '全部') parts.push(filterState.category);
+      if (filterState.difficulty !== '全部') parts.push(filterState.difficulty);
+      if (query) parts.push(`关键词「${filterState.query.trim()}」`);
+      bankStatus.textContent = `显示 ${visible} / ${cards.length} 题${parts.length ? ` · ${parts.join(' · ')}` : ''}`;
+    }
+    if (bankEmpty) bankEmpty.hidden = visible !== 0;
+    const visibleList = visibleCards();
+    const allOpen = visibleList.length > 0 && visibleList.every((card) => (card as HTMLDetailsElement).open);
+    if (bankToggleAll) {
+      (bankToggleAll as HTMLButtonElement).disabled = visibleList.length === 0;
+      bankToggleAll.textContent = allOpen ? '收起当前结果' : '展开当前结果';
+    }
+  }
+
+  function setCategoryFilter(category: string, scrollToBank = false) {
+    filterState.category = category;
+    applyBankFilters();
+    if (scrollToBank) {
+      document.getElementById('question-bank')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  categoryButtons.forEach((button) => {
+    button.addEventListener('click', () => setCategoryFilter(button.dataset.filterCategory || '全部'));
+  });
+  difficultyButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      filterState.difficulty = button.dataset.filterDifficulty || '全部';
+      applyBankFilters();
+    });
+  });
+  searchInput?.addEventListener('input', () => {
+    filterState.query = searchInput.value;
+    applyBankFilters();
+  });
+  bankToggleAll?.addEventListener('click', () => {
+    const visibleList = visibleCards() as HTMLDetailsElement[];
+    const shouldOpen = !visibleList.every((card) => card.open);
+    visibleList.forEach((card) => { card.open = shouldOpen; });
+    applyBankFilters();
+  });
+  cards.forEach((card) => {
+    card.addEventListener('toggle', () => {
+      if (bankRoot && !bankRoot.hidden) applyBankFilters();
+    });
+  });
+
+  selfcheckResult?.addEventListener('click', (event) => {
+    const target = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-weak-category]');
+    if (!target) return;
+    setCategoryFilter(target.dataset.weakCategory || '全部', true);
+  });
+
+  // 从搜索或自评链接跳到具体题目时，打开对应题目并清除筛选
+  function openFromHash() {
+    const hash = window.location.hash;
+    if (!hash.startsWith('#q-')) return;
+    const target = document.getElementById(decodeURIComponent(hash.slice(1))) as HTMLDetailsElement | null;
+    if (!target || !target.classList.contains('question-card')) return;
+    filterState.category = '全部';
+    filterState.difficulty = '全部';
+    filterState.query = '';
+    if (searchInput) searchInput.value = '';
+    applyBankFilters();
+    target.open = true;
+    window.setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+  }
+
+  applyBankFilters();
+  openFromHash();
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash.startsWith('#q-')) openFromHash();
+  });
+</script>

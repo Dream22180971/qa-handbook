@@ -9,6 +9,8 @@ import { EXAMPLES } from '../data/examples';
 import { CASES } from '../data/cases';
 import { TASKS } from '../data/tasks';
 import { LEARNING_PATHS, pathHours, pathChapterNumbers } from '../data/learning-paths';
+import { INTERVIEW_QUESTIONS, SELF_CHECK_IDS } from '../data/interview-questions';
+import { BUSINESS_SCENARIOS } from '../data/business-scenarios';
 
 function mdxToPlain(source: string): string {
   return source
@@ -146,10 +148,65 @@ export const GET: APIRoute = async () => {
   }
   out.push('---');
   out.push('');
+  out.push('# 附：场景面试题与本地自评');
+  out.push('');
+  out.push(`- 入口：${abs('/interview/')}`);
+  out.push(`- 说明：${INTERVIEW_QUESTIONS.length} 道场景题，覆盖 6 类能力；另有 ${SELF_CHECK_IDS.length} 题本地自评（结果只保存在当前浏览器）。以下为题目、参考思路、追问、扣分点与关联章节。`);
+  out.push('');
+  for (const question of INTERVIEW_QUESTIONS) {
+    out.push(`## ${question.question}`);
+    out.push('');
+    out.push(`- 题目 ID：${question.id}`);
+    out.push(`- 分类与难度：${question.category} · ${question.difficulty}`);
+    out.push(`- 原文链接：${abs(`/interview/#q-${question.id}`)}`);
+    out.push(`- 标签：${question.tags.join('、')}`);
+    out.push(`- 参考思路：${question.answer.map((line, index) => `${index + 1}. ${line}`).join(' ')}`);
+    out.push(`- 面试官可能追问：${question.followup}`);
+    out.push(`- 容易扣分：${question.pitfall}`);
+    out.push(`- 关联章节：${question.chapters.map((n) => `第${n}章`).join('、')}`);
+    out.push('');
+  }
+  out.push('---');
+  out.push('');
+  out.push('# 附：业务场景测试专题');
+  out.push('');
+  out.push(`- 入口：${abs('/business/')}`);
+  out.push('');
+  for (const scenario of BUSINESS_SCENARIOS) {
+    out.push(`## ${scenario.title}`);
+    out.push('');
+    out.push(`- 原文链接：${abs(`/business/${scenario.slug}/`)}`);
+    out.push(`- 关键词：${scenario.keywords.join('、')}`);
+    out.push(`- 摘要：${scenario.description}`);
+    out.push(`- 业务链路：${scenario.chain.map((step) => `${step.stage}：${step.what}（关注：${step.focus}）`).join(' ')}`);
+    out.push(`- 风险地图：${scenario.risks.map((risk) => `${risk.risk}（触发：${risk.trigger}；影响：${risk.impact}；验证：${risk.check}）`).join(' ')}`);
+    out.push(`- 检查表：${scenario.checklist.map((group) => `${group.group}：${group.items.join('；')}`).join(' ')}`);
+    out.push(`- 场景推演：${scenario.example.title} 前提：${scenario.example.premise} 推演：${scenario.example.walkthrough.join(' ')} 判断：${scenario.example.verdict}`);
+    out.push(`- 相关章节：${scenario.chapters.map((n) => `第${n}章`).join('、')}`);
+    out.push(`- 适用边界：${scenario.boundary}`);
+    out.push('');
+  }
+  out.push('---');
+  out.push('');
+  out.push('# 附：可运行实验项目 Mini Order Lab');
+  out.push('');
+  out.push(`- 实验说明：${abs('/lab/')}`);
+  out.push('- 公开仓库：https://github.com/Dream22180971/mini-order-lab （MIT）');
+  out.push(`- 下载包：${abs('/resources/mini-order-lab.zip')}`);
+  out.push('- 内容：Node.js 订单与支付接口服务（内存存储）、浏览器页面、9 条 node:test 接口测试、5 条 Playwright E2E（含网络中断后复用同一幂等键重试）与 12 条 AI 工单分诊评测样本（默认确定性 baseline，可接 OpenAI 兼容接口）。');
+  out.push('- 本地命令：npm install；npm run test:api；npm run test:e2e；npm run eval；npm start（http://127.0.0.1:4173）。');
+  out.push('- 边界：教学实验，不接入真实支付渠道，不包含用户认证与生产级持久化；baseline 是确定性规则基线，不代表真实大模型质量。');
+  out.push('');
+  out.push('---');
+  out.push('');
   out.push('# 附：站点栏目');
   out.push('');
   out.push(`- 教材地图：${abs('/learn/')}`);
   out.push(`- 按任务找方法：${abs('/tasks/')}`);
+  out.push(`- 实训中心：${abs('/practice/')}`);
+  out.push(`- 场景面试题与自评：${abs('/interview/')}`);
+  out.push(`- 业务场景测试专题：${abs('/business/')}`);
+  out.push(`- Mini Order Lab 实验项目：${abs('/lab/')}`);
   out.push(`- 岗位与转岗指南：${abs('/career/')}`);
   out.push(`- 能力矩阵：${abs('/skills/')}`);
   out.push(`- 术语表：${abs('/glossary/')}`);

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Mini Order Lab：一个用于练习接口幂等、Playwright 自动化和 AI 评测的小型订单实验项目。" />
+    <title>Mini Order Lab · 订单与支付实验</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="lab-header">
+      <div class="shell lab-header-row">
+        <div>
+          <p class="eyebrow">MINI ORDER LAB · 可运行实验</p>
+          <h1>订单与支付实验</h1>
+          <p class="lead">练习接口幂等、重复提交、支付失败与 E2E 自动化。数据只在内存里，重启服务后清空；不是真实支付系统。</p>
+        </div>
+        <div class="health" id="health" role="status" aria-live="polite">
+          <span class="health-dot" aria-hidden="true"></span>
+          <span id="health-text">连接 API 中…</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell lab-layout">
+      <section class="panel catalog-panel" aria-labelledby="catalog-title">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">CATALOG · 商品目录</p>
+            <h2 id="catalog-title">先下一笔订单</h2>
+          </div>
+        </div>
+        <p class="panel-hint">价格由服务端重新计算，不信任客户端传入的金额。每笔订单先处于「待支付」。</p>
+        <div id="catalog" class="catalog" aria-live="polite"></div>
+      </section>
+
+      <section class="panel orders-panel" aria-labelledby="orders-title">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">ORDERS · 订单列表</p>
+            <h2 id="orders-title">支付、重试与取消</h2>
+          </div>
+          <button class="btn btn-small btn-ghost" id="refresh-orders" type="button">刷新列表</button>
+        </div>
+
+        <div class="retry-banner" id="retry-banner" hidden>
+          <p id="retry-banner-text">上次支付网络中断，结果未知。重试会复用同一个幂等键，避免重复扣款。</p>
+          <button class="btn btn-small" id="retry-payment" type="button">重试上次支付</button>
+        </div>
+
+        <p class="orders-empty" id="orders-empty">还没有订单。从左侧选一件商品下单，再回来体验支付和重试。</p>
+        <div id="orders" class="orders" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer class="shell lab-footer">
+      <p>Mini Order Lab · 教学实验项目，不接入真实支付渠道；接口文档和验收标准见项目 README。</p>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

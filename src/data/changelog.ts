@@ -7,6 +7,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v2.4',
+    date: '2026-12-20',
+    title: '新增实训中心：场景面试题库、三个业务专题与可运行实验项目',
+    items: [
+      '新增 36 道场景面试题（6 类能力），附参考思路、追问、扣分点与章节映射；新增 10 题本地自评，结果只保存在当前浏览器',
+      '新增 3 个业务场景测试专题：支付与订单、IM 与消息、SaaS 多租户，含业务链路、风险地图、可勾选检查表与场景推演',
+      '新增可运行开源实验项目 Mini Order Lab：Node 接口服务 + 9 条接口测试 + 5 条 Playwright E2E + 12 条 AI 评测样本，提供 ZIP 下载与公开 GitHub 仓库',
+      '主导航、首页、关于页、搜索、sitemap、llms.txt 与 llms-full.txt 同步收录实训中心、面试题、业务专题与实验项目',
+    ],
+  },
+  {
     version: 'v2.3',
     date: '2026-12-20',
     title: '章节统计改为同域接口，不再依赖 workers.dev',

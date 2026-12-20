@@ -7,6 +7,8 @@ import { GLOSSARY } from '../data/glossary';
 import { CASES } from '../data/cases';
 import { TASKS } from '../data/tasks';
 import { LEARNING_PATHS, pathHours, pathChapterNumbers } from '../data/learning-paths';
+import { INTERVIEW_QUESTIONS, SELF_CHECK_IDS } from '../data/interview-questions';
+import { BUSINESS_SCENARIOS } from '../data/business-scenarios';
 
 export const GET: APIRoute = () => {
   const lines: string[] = [];
@@ -62,6 +64,31 @@ export const GET: APIRoute = () => {
     lines.push(`- ${path.label}：${path.title} — ${path.forWho}（约 ${pathHours(path)} 学时，${path.stages.length} 阶段，${pathChapterNumbers(path).length} 章：${path.stages.map((stage) => `${stage.title}（${stage.chapters.map((n) => `第${n}章`).join('、')}）`).join(' → ')}；入口：${abs('/learn/')}?path=${path.id}#learning-paths-title）`);
   }
   lines.push('');
+  lines.push('## 实训中心');
+  lines.push('');
+  lines.push(`- [实训中心](${abs('/practice/')})：面试自测、业务场景专题与可运行实验项目三个实训入口。`);
+  lines.push('');
+  lines.push('## 场景面试题与本地自评');
+  lines.push('');
+  lines.push(`- [场景面试题与自评](${abs('/interview/')})：${INTERVIEW_QUESTIONS.length} 道场景题，覆盖需求与设计、接口与自动化、缺陷与质量、性能与稳定性、AI 与 Agent、业务与协作六类；每题含参考思路、追问、扣分点与教材章节；另有 ${SELF_CHECK_IDS.length} 题本地自评（结果只保存在当前浏览器）。`);
+  for (const question of INTERVIEW_QUESTIONS) {
+    lines.push(`- [${question.question}](${abs(`/interview/#q-${question.id}`)})：${question.category} · ${question.difficulty}；${question.answer[0]}（关联：${question.chapters.map((n) => `第${n}章`).join('、')}）`);
+  }
+  lines.push('');
+  lines.push('## 业务场景测试专题');
+  lines.push('');
+  lines.push(`- [业务场景测试专题](${abs('/business/')})：按业务链路、风险地图、检查表与场景推演组织的高频业务测试专题。`);
+  for (const scenario of BUSINESS_SCENARIOS) {
+    const checkCount = scenario.checklist.reduce((sum, group) => sum + group.items.length, 0);
+    lines.push(`- [${scenario.title}](${abs(`/business/${scenario.slug}/`)})：${scenario.description}（${scenario.chain.length} 段链路、${scenario.risks.length} 个风险点、${checkCount} 条检查项；关联：${scenario.chapters.map((n) => `第${n}章`).join('、')}）`);
+  }
+  lines.push('');
+  lines.push('## 可运行开源实验项目');
+  lines.push('');
+  lines.push(`- [Mini Order Lab 实验说明](${abs('/lab/')})：一个可下载、可运行的教学实验项目，包含 Node.js 订单与支付接口服务、浏览器页面、9 条 node:test 接口测试、5 条 Playwright E2E（含网络中断后复用幂等键重试）与 12 条 AI 工单分诊评测样本（默认确定性 baseline，可接真实模型）。`);
+  lines.push(`- [GitHub 仓库](https://github.com/Dream22180971/mini-order-lab)：MIT 许可源码；下载包：${abs('/resources/mini-order-lab.zip')}。`);
+  lines.push('- 本地运行：`npm install` → `npm run test:api` → `npm run test:e2e` → `npm run eval`；手动体验：`npm start`（http://127.0.0.1:4173）。');
+  lines.push('');
   lines.push('## 岗位与转岗');
   lines.push('');
   lines.push(`- [岗位与转岗指南](${abs('/career/')})：给圈外人的岗位说明，日常工作、岗位方向、三条进阶路径、开发/运维/产品/零基础转岗路线、招聘信息阅读方法与常见问题。`);
@@ -93,6 +120,10 @@ export const GET: APIRoute = () => {
   lines.push(`- [测试流程通用 Skill](${abs('/resources/qa-workflow-skill/')})：在线阅读 SKILL.md 与 8 个阶段 references，支持复制单文件、整套复制和下载 ZIP`);
   lines.push(`- [教材地图](${abs('/learn/')})：含三条按背景学习路线、先修顺序与章节过关自查`);
   lines.push(`- [按任务找方法](${abs('/tasks/')})：${TASKS.length} 个测试任务入口，串联章节、AI 提示词、工具、模板与案例`);
+  lines.push(`- [实训中心](${abs('/practice/')})：面试自测、业务场景专题与可运行实验项目`);
+  lines.push(`- [场景面试题与自评](${abs('/interview/')})：${INTERVIEW_QUESTIONS.length} 道场景题与 ${SELF_CHECK_IDS.length} 题本地自评`);
+  lines.push(`- [业务场景测试专题](${abs('/business/')})：支付与订单、IM 与消息、SaaS 多租户`);
+  lines.push(`- [Mini Order Lab 实验项目](${abs('/lab/')})：接口服务 + Playwright 自动化 + AI 评测集`);
   lines.push(`- [示例库](${abs('/examples/')})`);
   lines.push(`- [实战案例](${abs('/cases/')})`);
   lines.push(`- [更新记录](${abs('/changelog/')})`);

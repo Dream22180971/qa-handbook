@@ -1,0 +1,93 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { INTERVIEW_QUESTIONS, SELF_CHECK_IDS } from '../../data/interview-questions';
+import { BUSINESS_SCENARIOS } from '../../data/business-scenarios';
+
+const riskCount = BUSINESS_SCENARIOS.reduce((sum, item) => sum + item.risks.length, 0);
+const checkCount = BUSINESS_SCENARIOS.reduce(
+  (sum, item) => sum + item.checklist.reduce((groupSum, group) => groupSum + group.items.length, 0),
+  0,
+);
+
+const modules = [
+  {
+    n: '01',
+    tone: 'vol1',
+    label: 'Interview Lab · 面试自测',
+    title: '场景面试题与自评',
+    desc: '用 36 道真实工作场景题检查表达和判断，而不是背定义；先做 10 题本地自评找薄弱分类，再按分类刷完整题库。',
+    bullets: [`${INTERVIEW_QUESTIONS.length} 道场景题 · 6 类能力`, `${SELF_CHECK_IDS.length} 题自评，结果只存当前浏览器`, '每题含参考思路、追问、扣分点与教材章节'],
+    href: '/interview/',
+    action: '去面试题库 →',
+  },
+  {
+    n: '02',
+    tone: 'vol2',
+    label: 'Business Scenarios · 业务专题',
+    title: '业务场景测试专题',
+    desc: '支付订单、IM 消息、SaaS 多租户三个高频业务场景：先画链路，再看风险地图和可勾选检查表，最后做一道场景推演。',
+    bullets: [`${BUSINESS_SCENARIOS.length} 个业务场景 · ${riskCount} 个风险点`, `${checkCount} 条检查项，勾选只存当前浏览器`, '连回教材章节、面试题、任务和实战案例'],
+    href: '/business/',
+    action: '打开业务专题 →',
+  },
+  {
+    n: '03',
+    tone: 'vol5',
+    label: 'Runnable Lab · 可运行实验',
+    title: 'Mini Order Lab 开源实验项目',
+    desc: '下载或克隆一个能运行的小项目：订单支付 API、浏览器页面、Playwright E2E 和 12 条 AI 工单分诊评测样本，亲手把幂等和重试跑一遍。',
+    bullets: ['Node 接口服务 + 9 条接口测试', '5 条 Playwright E2E（含网络中断重试）', '12 条 AI 评测样本 + 可执行评分脚本 · MIT'],
+    href: '/lab/',
+    action: '查看实验项目 →',
+  },
+];
+---
+
+<PageLayout
+  title="实训中心"
+  eyebrow="Practice · 面试、业务场景与实验"
+  lead="学完教材后，用三个实训入口把知识变成能说清、能查漏、能跑起来的能力：先做面试自评，再用业务专题串风险，最后下载开源实验项目动手验证。"
+  description="软件测试实训中心：36 道场景面试题与 10 题本地自评、支付订单/IM 消息/SaaS 多租户三个业务场景测试专题，以及可运行的 Mini Order Lab（接口服务 + Playwright 自动化 + AI 评测集）。"
+>
+  <div class="practice-page">
+    <div class="practice-summary" aria-label="实训内容概览">
+      <div><b>{INTERVIEW_QUESTIONS.length}</b><span>道场景面试题，覆盖 6 类能力</span></div>
+      <div><b>{BUSINESS_SCENARIOS.length}</b><span>个业务场景测试专题，含风险地图与检查表</span></div>
+      <div><b>1</b><span>个可运行开源实验项目，接口 + E2E + AI 评测</span></div>
+    </div>
+
+    <div class="practice-grid">
+      {modules.map((item) => (
+        <article class={`practice-card tone-${item.tone}`}>
+          <div class="practice-card-top">
+            <span class="practice-card-no">{item.n}</span>
+            <span class="practice-card-label">{item.label}</span>
+          </div>
+          <h2>{item.title}</h2>
+          <p class="practice-card-desc">{item.desc}</p>
+          <ul class="practice-card-list">
+            {item.bullets.map((line) => <li>{line}</li>)}
+          </ul>
+          <a class="practice-card-link" href={item.href}>{item.action}</a>
+        </article>
+      ))}
+    </div>
+
+    <div class="practice-order">
+      <div>
+        <p class="side-eyebrow">Suggested Order · 推荐顺序</p>
+        <h2>按「先诊断 → 再串业务 → 最后动手」使用</h2>
+        <p>时间有限就只做最需要的一项：面试前先刷自评，工作里遇到新业务先看专题，想补自动化或 AI 评测就直接跑实验项目。</p>
+      </div>
+      <ol class="practice-steps">
+        <li><span>1</span><div><strong>10 题自评找薄弱</strong><p>口述答案再打分，别先看参考思路；结果只存在当前浏览器。</p></div></li>
+        <li><span>2</span><div><strong>业务专题串风险</strong><p>把风险地图和检查表带进自己的项目，按实际情况增删。</p></div></li>
+        <li><span>3</span><div><strong>实验项目跑一遍</strong><p>跑通接口测试、Playwright 和评测脚本，验证自己真的会做。</p></div></li>
+      </ol>
+    </div>
+
+    <p class="tool-hint">
+      实训内容中的题目、业务流程和示例均为通用教学整理，不对应任何具体公司的内部资料。自评和检查表勾选只保存在当前浏览器，不会上传；实验项目中的支付和订单均为模拟数据。
+    </p>
+  </div>
+</PageLayout>
