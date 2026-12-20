@@ -19,7 +19,7 @@
   - 业务场景测试专题：`/business/`（支付与订单、IM 与消息、SaaS 多租户；每篇含业务链路、风险地图、可勾选检查表、场景推演、章节/面试/任务/案例关联与参考来源；勾选只存当前浏览器）
   - 可运行实验项目：`/lab/`（Mini Order Lab：Node 接口服务、9 条接口测试、5 条 Playwright E2E、12 条 AI 工单分诊评测样本；公开仓库 `https://github.com/Dream22180971/mini-order-lab` 与 ZIP `/resources/mini-order-lab.zip`；源码在 `labs/mini-order-lab/`，`npm run build` 的 `prebuild` 自动重新打包 ZIP）
 - 实战案例：`/cases/`（3 份脱敏项目复盘：单人全流程测试、第三方渠道数据透传反假通过、QA Agent 协作与证据门禁；附数据口径、适用边界与检查表，关联 20 个章节页脚）
-- 访问统计：Cloudflare Web Analytics 汇总统计（不关联账号、不用于跨站画像）；章节阅读/点赞由 Pages Function（同域 `/api/chapter-stats`）+ KV 累计，备用 Worker 同步提供同域接口，初始基线 1024
+- 访问统计：Cloudflare Web Analytics 汇总统计（不关联账号、不用于跨站画像）；可选配置 Umami Cloud 统计来源与 UTM（设置 `PUBLIC_UMAMI_WEBSITE_ID`，见 `.env.example`）；章节阅读/点赞由 Pages Function（同域 `/api/chapter-stats`）+ Cloudflare D1 累计，备用 Worker 同步提供同域接口，初始基线 1024
 - 站内搜索：`/search/`（含 41 章、8 个任务、3 条学习路线、36 道面试题、3 个业务专题、19 份资料、10 个工具、46 条术语与 3 份案例）
 - SEO/GEO：sitemap、JSON-LD、`llms.txt`、`llms-full.txt`、`robots.txt`、IndexNow
 
@@ -27,7 +27,8 @@
 
 - Astro 5 + MDX（静态输出）
 - 自托管 Noto Serif SC 字体（`@fontsource/noto-serif-sc`，不依赖 Google Fonts）
-- 工具页使用原生 TypeScript 脚本，纯浏览器本地运行，无账号系统；Pages Function 与备用 Worker 提供同域章节统计接口
+- 工具页使用原生 TypeScript 脚本，纯浏览器本地运行，无账号系统；Pages Function 与备用 Worker 提供同域章节统计接口（Cloudflare D1）
+- 章节统计表结构在 `worker/schema.sql`：`chapter_stats(slug, views, likes_base)` + `chapter_likes(slug, visitor_id)`；点赞按 `(slug, visitor_id)` 主键幂等去重
 
 ## 本地开发
 
@@ -38,7 +39,25 @@ npm run check    # astro check
 npm run build    # 输出到 dist/
  npm run preview  # 预览构建产物
  npm run deploy   # check + build + Cloudflare Pages + 备用 Worker + IndexNow
+ ```
+ 
+ ### 可选：本机环境变量
+
+- `PUBLIC_UMAMI_WEBSITE_ID`：在 [Umami Cloud](https://cloud.umami.is/) 创建站点后填入；未设置时不加载 Umami 脚本，关于页隐私说明只展示 Cloudflare Web Analytics
+- `PUBLIC_UMAMI_SCRIPT_URL`：可选，默认 `https://cloud.umami.is/script.js`；自托管 Umami 时可覆盖
+
+### D1 初始化与统计迁移
+
+```bash
+# 新环境首次建库（已有数据库可跳过）
+wrangler d1 create qa-handbook-stats
+wrangler d1 execute qa-handbook-stats --remote --file=worker/schema.sql
+
+# 本地开发库
+wrangler d1 execute qa-handbook-stats --local --file=worker/schema.sql
 ```
+
+本地开发无需 KV；`QA_HANDBOOK_KV` 现在只作为统计快照备份的冷存储，由备用 Worker 的定时任务每周一写入 `qa:backup:stats:YYYY-MM-DD`（保留 90 天）和 `qa:backup:stats:latest`。
 
 ## 目录结构
 
@@ -111,5 +130,8 @@ import Answer from '../../components/Answer.astro';
 - 正式地址：`https://qatest.seanwalter.cn`（Cloudflare Pages 项目 `qatest-handbook`，已验证 active）
 - 备用地址：`https://qa-handbook-site.seanwalter.workers.dev`（Cloudflare Worker 静态资源；随 `npm run deploy` 一并部署，使用仓库根目录 `wrangler.jsonc`）
 - DNS：阿里云云解析 `qatest` CNAME → `qatest-handbook.pages.dev`；canonical、OG、sitemap 与配置均使用 `https://qatest.seanwalter.cn`
-- 章节阅读量与点赞：`worker/index.js` 同时作为 Pages `_worker.js` 部署，正式站同域调用 `POST /api/chapter-stats`（不再依赖 workers.dev 域名）；备用 Worker 也提供同域接口；计数保存在同一 KV `QA_HANDBOOK_KV`（新章节默认阅读量、点赞量基数各 1024，之后累加；点赞按浏览器记录是否已赞）
-- 一键部署与索引提交：`npm run deploy` 依次执行检查、构建、生成带 `_worker.js` 与 KV 绑定的 Pages 生产部署、备用 Worker 部署，再运行 `scripts/indexnow.mjs` 把 `dist/sitemap-0.xml` 中全部地址提交至 IndexNow（需要本机 Wrangler 已登录；可用 `WRANGLER_JS` 指定 Wrangler 入口路径）
+- 章节阅读量与点赞：`worker/index.js` 同时作为 Pages `_worker.js` 部署，正式站同域调用 `POST /api/chapter-stats`（不再依赖 workers.dev 域名）；备用 Worker 也提供同域接口；计数保存在 Cloudflare D1 `qa-handbook-stats`（绑定 `DB`，新章节默认阅读量、点赞量基数各 1024，之后累加；点赞按浏览器 localStorage 的 visitorId 幂等，可取消；历史 KV 计数已导入）
+- 健康检查：`GET /api/health` 检查 D1 可查询后返回 `{"ok":true,"db":"ok","service":"qa-handbook-stats"}`（200），D1 不可用时返回 503；用于 UptimeRobot 等外部监控
+- 一键部署与索引提交：`npm run deploy` 依次执行检查、构建、生成带 `_worker.js` 与 D1/KV 绑定的 Pages 生产部署、备用 Worker 部署（同时注册每周一定时备份触发器），再运行 `scripts/indexnow.mjs` 把 `dist/sitemap-0.xml` 中全部地址提交至 IndexNow（需要本机 Wrangler 已登录；可用 `WRANGLER_JS` 指定 Wrangler 入口路径）
+- 统计备份：根目录 `wrangler.jsonc` 的 Cron Trigger `15 3 * * 1` 让备用 Worker 每周一导出 D1 统计快照到 KV `QA_HANDBOOK_KV`（`qa:backup:stats:YYYY-MM-DD` 保留 90 天 + `qa:backup:stats:latest`）；可选配置 `HEALTHCHECKS_PING_URL` 让定时任务完成后 ping Healthchecks.io
+- 运维监控建议：UptimeRobot 免费档监控 `/`、`/learn/`、`/api/health`、`/sitemap-index.xml`（5 分钟间隔）；Cloudflare 控制台查看 Workers/Pages/D1 用量

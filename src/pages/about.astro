@@ -1,6 +1,6 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
-import { SITE } from '../config';
+import { ANALYTICS, SITE } from '../config';
 import { CHAPTERS, PUBLISHED_CHAPTERS, SITE_COUNTS } from '../data/chapters';
 import { GLOSSARY } from '../data/glossary';
 import { TOOLS } from '../data/tools';
@@ -81,7 +81,9 @@ import { CASES } from '../data/cases';
        这里没有账号系统，也不需要注册。工具箱里的所有计算（生成数据、解析 JWT、对比文本等）都在你的浏览器中完成，输入不会被上传或保存；刷新页面后结果即清空。章节阅读量和点赞为全站累计，所有访客共用；学习进度和工具箱数据只保存在当前浏览器。
     </p>
     <p>
-      页面访问使用 Cloudflare Web Analytics 做汇总统计，不关联账号，也不用于广告或跨站画像；该统计不设置用于跨站追踪的 Cookie。章节点赞与阅读计数保存在本站服务端，不要求登录。
+      {ANALYTICS.hasUmami
+        ? '页面访问使用 Cloudflare Web Analytics 与 Umami Cloud 做汇总、来源和活动参数（UTM）统计，不关联账号，也不用于广告或跨站画像；两项统计均不设置用于跨站追踪的 Cookie。章节点赞与阅读计数保存在本站服务端，不要求登录。'
+        : '页面访问使用 Cloudflare Web Analytics 做汇总统计，不关联账号，也不用于广告或跨站画像；该统计不设置用于跨站追踪的 Cookie。章节点赞与阅读计数保存在本站服务端，不要求登录。'}
     </p>
 
     <h2>发现错漏？欢迎反馈</h2>

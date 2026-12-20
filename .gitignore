@@ -5,3 +5,6 @@ dist/
 *.log
 
 .vercel/
+.wrangler/
+.env
+.dev.vars

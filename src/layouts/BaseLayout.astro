@@ -7,7 +7,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteWidgets from '../components/SiteWidgets.astro';
 import BookmarkHint from '../components/BookmarkHint.astro';
-import { SITE } from '../config';
+import { ANALYTICS, SITE } from '../config';
 import { OG_IMAGE, breadcrumbJsonLd } from '../utils/seo';
 
 interface Props {
@@ -93,5 +93,14 @@ const schemas = crumbs ? [...jsonLd, crumbs] : jsonLd;
       src="https://static.cloudflareinsights.com/beacon.min.js"
       data-cf-beacon='{"token":"17581992aa694908b2cf5fcf2b6c97d2"}'
     ></script>
+    {ANALYTICS.hasUmami && (
+      <script
+        is:inline
+        defer
+        src={ANALYTICS.umamiScriptUrl}
+        data-website-id={ANALYTICS.umamiWebsiteId}
+        data-domains={new URL(SITE.url).hostname}
+      ></script>
+    )}
   </body>
 </html>

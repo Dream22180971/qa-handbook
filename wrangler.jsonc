@@ -15,5 +15,15 @@
       "binding": "QA_HANDBOOK_KV",
       "id": "29046b98376c4c2d92e95cbd3b5f2031"
     }
-  ]
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "qa-handbook-stats",
+      "database_id": "3c065dab-cf20-4c48-9b08-f5d1a7ee52af"
+    }
+  ],
+  "triggers": {
+    "crons": ["15 3 * * 1"]
+  }
 }

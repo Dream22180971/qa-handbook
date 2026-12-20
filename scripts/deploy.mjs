@@ -1,5 +1,5 @@
 // One-command production release:
-// check -> build -> Cloudflare Pages (with _worker.js + KV binding) -> backup Worker -> IndexNow.
+// check -> build -> Cloudflare Pages (with _worker.js + D1/KV bindings) -> backup Worker -> IndexNow.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -21,6 +21,7 @@ function preparePagesStaging() {
     compatibility_date: workerConfig.compatibility_date || '2026-12-19',
     pages_build_output_dir: './dist',
     kv_namespaces: workerConfig.kv_namespaces || [],
+    d1_databases: workerConfig.d1_databases || [],
   };
   fs.writeFileSync(path.join(staging, 'wrangler.jsonc'), `${JSON.stringify(pagesConfig, null, 2)}\n`);
   return staging;

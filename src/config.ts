@@ -15,6 +15,17 @@ export const SITE = {
   newFeedbackIssueUrl: 'https://github.com/Dream22180971/qa-handbook-feedback/issues/new',
 } as const;
 
+const umamiWebsiteId = (import.meta.env.PUBLIC_UMAMI_WEBSITE_ID || '').trim();
+const umamiScriptUrl = (
+  import.meta.env.PUBLIC_UMAMI_SCRIPT_URL || 'https://cloud.umami.is/script.js'
+).trim();
+
+export const ANALYTICS = {
+  hasUmami: umamiWebsiteId.length > 0,
+  umamiWebsiteId,
+  umamiScriptUrl,
+} as const;
+
 export type Level = 'basic' | 'practice' | 'advanced';
 
 export const LEVELS = {
