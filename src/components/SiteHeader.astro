@@ -3,23 +3,63 @@ import { SITE } from '../config';
 import Icon from './Icon.astro';
 
 const path = Astro.url.pathname;
-const links = [
-  { href: '/learn/', label: '教材', match: '/learn' },
-  { href: '/tasks/', label: '任务', match: '/tasks' },
-  { href: '/practice/', label: '实训', match: ['/practice', '/interview', '/business', '/lab'] },
-  { href: '/cases/', label: '案例', match: '/cases' },
-  { href: '/career/', label: '岗位与转岗', match: '/career' },
-  { href: '/skills/', label: '能力矩阵', match: '/skills' },
-  { href: '/ai-tutor/', label: 'AI 教学', match: '/ai-tutor' },
-  { href: '/tools/', label: '工具箱', match: '/tools' },
-  { href: '/resources/', label: '资料', match: '/resources' },
-  { href: '/glossary/', label: '术语表', match: '/glossary' },
-  { href: '/search/', label: '搜索', match: '/search' },
+const groups = [
+  {
+    id: 'learn',
+    label: '教材',
+    items: [
+      { href: '/learn/', title: '教材地图', desc: '8 卷 41 章，按先修顺序系统学' },
+      { href: '/tasks/', title: '按任务找方法', desc: '需求、用例、接口、提测等 8 个任务' },
+      { href: '/learn/#learning-paths-title', title: '按背景选路线', desc: '零基础 / 在职补强 / 开发转测开' },
+    ],
+  },
+  {
+    id: 'practice',
+    label: '实训',
+    items: [
+      { href: '/practice/', title: '实训中心', desc: '面试、业务专题与实验项目入口' },
+      { href: '/interview/', title: '场景面试题', desc: '36 道场景题 + 10 题本地自评' },
+      { href: '/business/', title: '业务场景专题', desc: '支付订单 / IM 消息 / SaaS 多租户' },
+      { href: '/lab/', title: '实验项目', desc: 'Mini Order Lab：接口、E2E 与 AI 评测' },
+    ],
+  },
+  {
+    id: 'cases',
+    label: '案例与岗位',
+    items: [
+      { href: '/cases/', title: '实战案例', desc: '3 份脱敏项目复盘与检查表' },
+      { href: '/career/', title: '岗位与转岗指南', desc: '岗位日常、方向与转岗路线' },
+      { href: '/skills/', title: '能力矩阵', desc: '4 级 × 6 维能力对照' },
+    ],
+  },
+  {
+    id: 'resources',
+    label: '工具与资料',
+    items: [
+      { href: '/tools/', title: '工具箱', desc: '10 个浏览器本地测试工具' },
+      { href: '/resources/', title: '资料中心', desc: '规范、模板、提示词与可下载资料' },
+      { href: '/ai-tutor/', title: 'AI 教学提示词', desc: '4 种学习目标与 8 阶段流程提示词' },
+      { href: '/glossary/', title: '术语表', desc: '46 条中英对照术语' },
+      { href: '/search/', title: '站内搜索', desc: '搜索章节、面试题、业务专题与资料' },
+    ],
+  },
 ];
-const isActive = (match: string | string[]) => {
-  const list = Array.isArray(match) ? match : [match];
-  return list.some((item) => path === item || path.startsWith(`${item}/`));
-};
+
+function baseOf(href: string): string {
+  const index = href.indexOf('#');
+  const raw = index >= 0 ? href.slice(0, index) : href;
+  return raw || '/';
+}
+
+function isActive(href: string): boolean {
+  const base = baseOf(href);
+  if (base === '/') return false;
+  return path === base || path.startsWith(base.endsWith('/') ? base : `${base}/`);
+}
+
+function groupActive(group: (typeof groups)[number]): boolean {
+  return group.items.some((item) => isActive(item.href));
+}
 ---
 <header class="site-header">
   <div class="wrap header-row">
@@ -31,15 +71,37 @@ const isActive = (match: string | string[]) => {
       </span>
     </a>
     <nav class="site-nav" aria-label="主导航">
-      {links.map((link) => (
-        <a
-          href={link.href}
-          class={isActive(link.match) ? 'active' : undefined}
-          aria-current={isActive(link.match) ? 'page' : undefined}
-        >
-          {link.label}
-        </a>
-      ))}
+      {groups.map((group) => {
+        const active = groupActive(group);
+        return (
+          <div class="nav-group" data-nav-group>
+            <button
+              class:list={['nav-trigger', { active }]}
+              type="button"
+              aria-expanded="false"
+              aria-haspopup="true"
+              aria-controls={`nav-menu-${group.id}`}
+            >
+              <span>{group.label}</span>
+              <svg class="nav-caret" viewBox="0 0 12 12" aria-hidden="true">
+                <path d="M2.5 4.5L6 8l3.5-3.5" />
+              </svg>
+            </button>
+            <div class="nav-dropdown" id={`nav-menu-${group.id}`}>
+              {group.items.map((item) => (
+                <a
+                  href={item.href}
+                  class:list={[{ active: isActive(item.href) }]}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
+                >
+                  <span class="nav-item-title">{item.title}</span>
+                  <span class="nav-item-desc">{item.desc}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        );
+      })}
     </nav>
     <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换日间/暗夜模式" title="切换日间/暗夜模式">
       <span class="theme-icon theme-icon-moon"><Icon name="moon" /></span>
@@ -76,4 +138,84 @@ const isActive = (match: string | string[]) => {
     mq.addEventListener('change', sync);
     sync();
   }
+
+  // ---------- 主导航下拉菜单 ----------
+  const navGroups = Array.from(document.querySelectorAll<HTMLElement>('[data-nav-group]'));
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  let closeTimer = 0;
+
+  const setOpen = (group: HTMLElement, open: boolean, source = 'click') => {
+    group.classList.toggle('open', open);
+    group.querySelector<HTMLElement>('.nav-trigger')?.setAttribute('aria-expanded', String(open));
+    if (open) group.dataset.openedBy = source;
+    else delete group.dataset.openedBy;
+  };
+
+  const closeAll = (except?: HTMLElement) => {
+    for (const group of navGroups) {
+      if (group !== except) setOpen(group, false);
+    }
+  };
+
+  for (const group of navGroups) {
+    const trigger = group.querySelector<HTMLElement>('.nav-trigger');
+    if (!trigger) continue;
+
+    trigger.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (group.classList.contains('open') && group.dataset.openedBy === 'hover') {
+        group.dataset.openedBy = 'click';
+        return;
+      }
+      const willOpen = !group.classList.contains('open');
+      closeAll(group);
+      setOpen(group, willOpen, 'click');
+    });
+
+    group.addEventListener('mouseenter', () => {
+      if (!finePointer.matches) return;
+      window.clearTimeout(closeTimer);
+      closeAll(group);
+      setOpen(group, true, 'hover');
+    });
+
+    group.addEventListener('mouseleave', () => {
+      if (!finePointer.matches) return;
+      window.clearTimeout(closeTimer);
+      closeTimer = window.setTimeout(() => setOpen(group, false), 160);
+    });
+
+    group.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget as Node | null;
+      if (next && !group.contains(next)) setOpen(group, false);
+    });
+
+    trigger.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        closeAll(group);
+        setOpen(group, true, 'keyboard');
+        window.requestAnimationFrame(() => group.querySelector<HTMLElement>('.nav-dropdown a')?.focus());
+      }
+    });
+
+    group.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      setOpen(group, false);
+      trigger.focus();
+    });
+  }
+
+  document.addEventListener('click', (event) => {
+    if (!(event.target as HTMLElement | null)?.closest('[data-nav-group]')) closeAll();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const openGroup = navGroups.find((group) => group.classList.contains('open'));
+    if (!openGroup) return;
+    setOpen(openGroup, false);
+    openGroup.querySelector<HTMLElement>('.nav-trigger')?.focus();
+  });
 </script>
