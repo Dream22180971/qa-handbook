@@ -171,20 +171,24 @@ const quiz = [
       <div class="masthead-copy">
         <p class="masthead-kicker">
           <span class="kicker-dot" aria-hidden="true"></span>
-          软件测试 · 零基础教材与测试知识库 · {SITE.version}
-          <span class="kicker-ver">最近修订 {SITE.updated}</span>
+          零基础 · 转岗 · 在职补基础
+          <span class="kicker-ver">{SITE.version}</span>
         </p>
         <h1 class="masthead-title">软件测试<span class="title-mark">入门</span>手册</h1>
-        <p class="masthead-latin">QA HANDBOOK · FROM ZERO TO QA ENGINEER</p>
         <p class="masthead-lead">
-          写给第一次接触软件测试的人：<strong>{SITE_COUNTS.volumes} 卷 {SITE_COUNTS.chaptersTotal} 章</strong>，从「软件是怎么做出来的」讲到接口测试、自动化、AI 原生测试工程、AI 产品评测与安全、后端工程和客户端专项；每章有学习目标、练习和一件拿得出手的产出，配套<strong>工具箱</strong>、<strong>模板</strong>、<strong>术语表</strong>与<strong>能力矩阵</strong>。
+          <strong>{SITE_COUNTS.volumes} 卷 {SITE_COUNTS.chaptersTotal} 章</strong>，从软件测试基础讲到接口自动化、AI 测试与求职。每章先给结论，再用例子和练习讲清楚。
         </p>
+        <div class="hero-levels" aria-label="教材阅读层级">
+          <span><b>01</b>先看懂</span>
+          <span><b>02</b>学会做</span>
+          <span><b>03</b>再深入</span>
+        </div>
         <form class="home-search" action="/search/" method="get" role="search">
           <input
             id="home-q"
             name="q"
             type="search"
-            placeholder="搜索章节、术语、工具，如「边界值」「幂等性」"
+            placeholder="搜索章节、术语、工具"
             aria-label="搜索站内内容"
           />
           <button type="submit">搜索</button>
@@ -204,11 +208,10 @@ const quiz = [
       <div class="wrap">
         <div class="hero-stats">
           <div class="hero-stat"><b>{SITE_COUNTS.volumes}</b><span>卷学习路线</span></div>
-          <div class="hero-stat"><b>{SITE_COUNTS.chaptersTotal}</b><span>章课程目录</span></div>
-          <div class="hero-stat"><b>{SITE_COUNTS.chaptersPublished}</b><span>章已上线正文</span></div>
-          <div class="hero-stat"><b>{TOOLS.length}</b><span>个本地工具</span></div>
-          <div class="hero-stat"><b>{GLOSSARY.length}</b><span>条中英术语</span></div>
+          <div class="hero-stat"><b>{SITE_COUNTS.chaptersTotal}</b><span>章完整教材</span></div>
+          <div class="hero-stat"><b>{TOOLS.length}</b><span>个实操工具</span></div>
           <div class="hero-stat"><b>{RESOURCES.length}</b><span>份可下载资料</span></div>
+          <div class="hero-stat"><b>{GLOSSARY.length}</b><span>条中英术语</span></div>
         </div>
       </div>
     </div>

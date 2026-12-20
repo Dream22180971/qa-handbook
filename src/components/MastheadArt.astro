@@ -1,13 +1,7 @@
 ---
-import { LEVELS } from '../config';
-import { chapterHref, chaptersOfVolume, PUBLISHED_CHAPTERS, SITE_COUNTS } from '../data/chapters';
-import { GLOSSARY } from '../data/glossary';
-import { TOOLS } from '../data/tools';
+import { chapterHref, PUBLISHED_CHAPTERS, SITE_COUNTS } from '../data/chapters';
 
 const first = PUBLISHED_CHAPTERS[0]!;
-const vol1 = chaptersOfVolume(1);
-const vol1Published = vol1.filter((c) => c.published).length;
-const remaining = SITE_COUNTS.chaptersTotal - SITE_COUNTS.chaptersPublished;
 const segs = Array.from({ length: SITE_COUNTS.chaptersTotal }, (_, i) => i);
 ---
 <div class="hero-scene">
@@ -56,35 +50,28 @@ const segs = Array.from({ length: SITE_COUNTS.chaptersTotal }, (_, i) => i);
     <path d="M48 121h24" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".5" />
   </svg>
 
-  <!-- 学习工作台卡片 -->
+  <!-- 学习工作台卡片：只保留进度和第一章入口 -->
   <div class="dash-card">
     <div class="dash-top">
-      <span class="dash-label">MY LEARNING / 学习工作台</span>
-      <span class="dash-badge">持续更新</span>
+      <span class="dash-label">学习工作台</span>
+      <span class="dash-badge">全部上线</span>
     </div>
     <div class="dash-progress">
       <div class="dash-big">{SITE_COUNTS.chaptersPublished}<span>/ {SITE_COUNTS.chaptersTotal}</span></div>
-      <span class="dash-cap">章已上线正文</span>
+      <span class="dash-cap">章可学</span>
     </div>
     <div class="dash-segs" aria-hidden="true">
       {segs.map((i) => (
         <i class={i < SITE_COUNTS.chaptersPublished ? 'on' : i === SITE_COUNTS.chaptersPublished ? 'now' : undefined}></i>
       ))}
     </div>
-    <p class="dash-note">卷一已发布 {vol1Published} 章 · 全书还有 {remaining} 章正在编写</p>
     <a class="dash-next" href={chapterHref(first)}>
       <div class="dash-next-top">
-        <span>UP NEXT / 下一章</span>
+        <span>从第 1 章开始</span>
         <span>约 {first.hours} 学时</span>
       </div>
       <strong>{String(first.number).padStart(2, '0')} · {first.title}</strong>
-      <p>{LEVELS[first.level].label} · 测试在研发流程里的位置与日常职责</p>
       <span class="dash-go">开始学习 →</span>
     </a>
-    <div class="dash-mini">
-      <div><b>{SITE_COUNTS.volumes}</b><span>卷路线</span></div>
-      <div><b>{TOOLS.length}</b><span>个工具</span></div>
-      <div><b>{GLOSSARY.length}</b><span>条术语</span></div>
-    </div>
   </div>
 </div>
