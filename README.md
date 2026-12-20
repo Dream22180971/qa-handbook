@@ -1,6 +1,12 @@
 # 软件测试入门手册（QA Handbook）
 
+[![Website](https://img.shields.io/badge/website-qatest.seanwalter.cn-1f2937)](https://qatest.seanwalter.cn/) [![Astro](https://img.shields.io/badge/Astro-5.18-bc52ee)](https://astro.build/) [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e)](LICENSE) [![Content: CC BY-NC-SA 4.0](https://img.shields.io/badge/content-CC%20BY--NC--SA%204.0-f59e0b)](CONTENT-LICENSE.md)
+
 面向零基础到中级测试工程师的软件测试教材与资料站：八卷四十一章，配套在线阅读资料、示例、本地工具箱、可下载模板、术语表、能力矩阵、岗位转岗指南、场景面试题、业务场景专题与可运行开源实验项目。学术纸面风格，全站静态公开、可索引。
+
+- 线上站点：<https://qatest.seanwalter.cn>
+- 开源仓库：<https://github.com/Dream22180971/qa-handbook>
+- 代码许可：[MIT](LICENSE)；教材与资料内容许可：[CC BY-NC-SA 4.0](CONTENT-LICENSE.md)
 
 ## 当前版本（v2.4）
 
@@ -113,11 +119,20 @@ import Answer from '../../components/Answer.astro';
 - 中立：不承诺排名与就业结果，不导向任何机构或厂商。
 - 工具生成内容仅用于测试环境；安全内容仅限授权或靶场环境。
 
+## 开源与许可
+
+- 源码已开源：<https://github.com/Dream22180971/qa-handbook>（`master` 分支）。
+- **代码**（`worker/`、`scripts/`、`src/` 程序代码与配置等）：MIT License，全文见 [LICENSE](LICENSE)。
+- **教材与资料内容**（章节正文、图示、题目、术语、案例文案、模板与测试数据等）：CC BY-NC-SA 4.0，详见 [CONTENT-LICENSE.md](CONTENT-LICENSE.md)。
+- `labs/mini-order-lab/` 实验项目代码按其自带的 MIT License；第三方商标、标准名称与引用来源归原权利人。
+- 欢迎在修复代码、链接或排版问题的 PR 中说明改动范围；内容纠错与站点建议可继续提交到反馈仓库。提交前请遵守 `src/content/book/` 的编辑原则：可核验、不编造、不泄露真实客户与内部信息。
+
 ## 纠错与反馈
 
-- 源码仓库保持私有：`https://github.com/Dream22180971/qa-handbook`。
-- 站点公开纠错入口使用独立反馈仓库（只放 Issue 模板，不含源码）：`https://github.com/Dream22180971/qa-handbook-feedback/issues`。每章页脚的纠错链接会自动预填章节标题、链接与修订日期。
+- 源码仓库公开：`https://github.com/Dream22180971/qa-handbook`（MIT）；教材与资料内容采用 CC BY-NC-SA 4.0（非商业使用，详见 `CONTENT-LICENSE.md`）。
+- 站点公开纠错入口使用独立反馈仓库（只放 Issue 模板）：`https://github.com/Dream22180971/qa-handbook-feedback/issues`。每章页脚的纠错链接会自动预填章节标题、链接与修订日期。
 - 相关地址集中在 `src/config.ts` 的 `repoUrl`、`feedbackIssuesUrl`、`newFeedbackIssueUrl`。
+- 公开仓库不包含任何部署密钥或 `.env` 文件；本地配置请复制 `.env.example`，Wrangler 登录信息由本机凭证管理。
 
 ## 部署
 
