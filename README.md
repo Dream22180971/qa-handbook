@@ -8,7 +8,7 @@
 - 开源仓库：<https://github.com/Dream22180971/qa-handbook>
 - 代码许可：[MIT](LICENSE)；教材与资料内容许可：[CC BY-NC-SA 4.0](CONTENT-LICENSE.md)
 
-## 当前版本（v2.4）
+## 当前版本（v0.10）
 
 - 教材：8 卷 41 章（`/learn/`），含学习目标、正文、图示、练习题与参考答案、参考来源
 - 示例库：`/examples/`（4 个按章索引的代码示例）
