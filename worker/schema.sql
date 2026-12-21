@@ -11,3 +11,10 @@ CREATE TABLE IF NOT EXISTS chapter_likes (
   visitor_id TEXT NOT NULL,
   PRIMARY KEY (slug, visitor_id)
 );
+
+CREATE TABLE IF NOT EXISTS chapter_views_dedup (
+  slug TEXT NOT NULL,
+  visitor_id TEXT NOT NULL,
+  day TEXT NOT NULL,
+  PRIMARY KEY (slug, visitor_id, day)
+);

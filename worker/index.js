@@ -8,6 +8,70 @@ const ALLOWED_ORIGINS = new Set([
   'https://qatest.seanwalter.cn',
   'https://qa-handbook-site.seanwalter.workers.dev',
 ]);
+const CHAPTER_SLUGS = new Set([
+  '01-software-and-testing',
+  '02-computer-network-database',
+  '03-requirements-and-business',
+  '04-testing-concepts-principles',
+  '05-testing-process-documents',
+  '06-test-case-design-methods',
+  '07-test-case-writing-review',
+  '08-defect-management',
+  '09-web-app-functional-testing',
+  '10-linux-test-environment',
+  '11-database-sql-validation',
+  '12-api-testing-postman',
+  '13-packet-capture',
+  '14-python-pytest',
+  '15-playwright-git-ci',
+  '16-performance-testing-basics',
+  '17-security-testing-basics',
+  '18-ai-assisted-testing',
+  '19-resume-interview-portfolio',
+  '20-ai-native-testing-foundations',
+  '21-test-assets-traceability',
+  '22-test-agent-building-blocks',
+  '23-multi-agent-gates-evidence',
+  '24-agent-evaluation-data-finops',
+  '25-ai-qa-roadmap-portfolio',
+  '26-llm-ai-product-testing-basics',
+  '27-llm-rag-agent-evaluation',
+  '28-agent-tools-multimodal-client-ai',
+  '29-ai-security-testing',
+  '30-ai-eval-engineering-portfolio',
+  '31-backend-middleware-testing',
+  '32-api-contract-mock-virtualization',
+  '33-automation-framework-engineering',
+  '34-container-test-environment-cloudnative',
+  '35-observability-and-production-diagnosis',
+  '36-performance-stability-engineering',
+  '37-quality-metrics-test-platform',
+  '38-native-app-desktop-client-testing',
+  '39-multidevice-compatibility-cloud-testing',
+  '40-privacy-compliance-data-security',
+  '41-i18n-l10n-accessibility-testing',
+]);
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const RATE_LIMIT_MAX_POSTS = 30;
+const rateBuckets = new Map();
+
+function isRateLimited(request) {
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  const now = Date.now();
+  if (rateBuckets.size > 5000) {
+    for (const [key, bucket] of rateBuckets) {
+      if (bucket.resetAt <= now) rateBuckets.delete(key);
+    }
+    if (rateBuckets.size > 5000) rateBuckets.clear();
+  }
+  const bucket = rateBuckets.get(ip);
+  if (!bucket || bucket.resetAt <= now) {
+    rateBuckets.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return false;
+  }
+  bucket.count += 1;
+  return bucket.count > RATE_LIMIT_MAX_POSTS;
+}
 
 const STATS_SQL = `
   SELECT
@@ -40,6 +104,7 @@ function jsonResponse(data, status = 200, extraHeaders = {}) {
     headers: {
       'content-type': 'application/json; charset=utf-8',
       'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff',
       ...extraHeaders,
     },
   });
@@ -79,14 +144,13 @@ async function handleStats(request, env, cors) {
   if (!body || typeof body !== 'object') return jsonResponse({ error: 'invalid_body' }, 400, cors);
 
   const { slug, action, visitorId } = body;
-  if (typeof slug !== 'string' || !SLUG_RE.test(slug)) {
-    return jsonResponse({ error: 'invalid_slug' }, 400, cors);
+  if (typeof slug !== 'string' || !SLUG_RE.test(slug) || !CHAPTER_SLUGS.has(slug)) {
+    return jsonResponse({ error: 'unknown_slug' }, 400, cors);
   }
   if (action !== 'view' && action !== 'like' && action !== 'unlike') {
     return jsonResponse({ error: 'invalid_action' }, 400, cors);
   }
-  const hasVisitor = typeof visitorId === 'string' && VISITOR_RE.test(visitorId);
-  if ((action === 'like' || action === 'unlike') && !hasVisitor) {
+  if (typeof visitorId !== 'string' || !VISITOR_RE.test(visitorId)) {
     return jsonResponse({ error: 'invalid_visitor' }, 400, cors);
   }
 
@@ -95,14 +159,24 @@ async function handleStats(request, env, cors) {
 
   try {
     if (action === 'view') {
-      await db
+      const day = new Date().toISOString().slice(0, 10);
+      const dedup = await db
         .prepare(
-          `INSERT INTO chapter_stats (slug, views, likes_base)
-           VALUES (?1, ?2, ?3)
-           ON CONFLICT(slug) DO UPDATE SET views = views + 1`,
+          `INSERT OR IGNORE INTO chapter_views_dedup (slug, visitor_id, day)
+           VALUES (?1, ?2, ?3)`,
         )
-        .bind(slug, INITIAL_VIEWS + 1, INITIAL_LIKES)
+        .bind(slug, visitorId, day)
         .run();
+      if (dedup.meta && dedup.meta.changes > 0) {
+        await db
+          .prepare(
+            `INSERT INTO chapter_stats (slug, views, likes_base)
+             VALUES (?1, ?2, ?3)
+             ON CONFLICT(slug) DO UPDATE SET views = views + 1`,
+          )
+          .bind(slug, INITIAL_VIEWS + 1, INITIAL_LIKES)
+          .run();
+      }
     } else if (action === 'like') {
       await db.batch([
         db
@@ -123,7 +197,7 @@ async function handleStats(request, env, cors) {
         .run();
     }
 
-    const result = await readStats(db, slug, hasVisitor ? visitorId : '');
+    const result = await readStats(db, slug, visitorId);
     return jsonResponse(result, 200, cors);
   } catch (error) {
     console.error('chapter-stats failed', error);
@@ -160,6 +234,8 @@ async function handleScheduled(event, env) {
   });
 
   if (!env.QA_HANDBOOK_KV) throw new Error('QA_HANDBOOK_KV binding missing');
+  const cutoffDay = new Date(scheduledAt.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  await env.DB.prepare('DELETE FROM chapter_views_dedup WHERE day < ?1').bind(cutoffDay).run();
   const day = scheduledAt.toISOString().slice(0, 10);
   await Promise.all([
     env.QA_HANDBOOK_KV.put(`${BACKUP_PREFIX}${day}`, snapshot, {
@@ -184,7 +260,12 @@ export default {
     if (url.pathname.startsWith('/api/')) {
       const cors = corsHeaders(request);
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-      if (url.pathname === '/api/chapter-stats') return handleStats(request, env, cors);
+      if (url.pathname === '/api/chapter-stats') {
+        if (request.method === 'POST' && isRateLimited(request)) {
+          return jsonResponse({ error: 'rate_limited' }, 429, { ...cors, 'Retry-After': '60' });
+        }
+        return handleStats(request, env, cors);
+      }
       if (url.pathname === '/api/health') {
         if (request.method !== 'GET' && request.method !== 'HEAD') {
           return jsonResponse({ error: 'method_not_allowed' }, 405, { ...cors, Allow: 'GET, HEAD' });

@@ -6,7 +6,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node scripts/build-qa-skill.mjs && node scripts/build-lab-zip.mjs",
+    "prebuild": "node scripts/build-qa-skill.mjs && node scripts/build-lab-zip.mjs && node scripts/verify-worker-slugs.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
