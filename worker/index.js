@@ -53,24 +53,22 @@ const CHAPTER_SLUGS = new Set([
 ]);
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX_POSTS = 30;
-const rateBuckets = new Map();
 
-function isRateLimited(request) {
+async function isRateLimited(db, request) {
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-  const now = Date.now();
-  if (rateBuckets.size > 5000) {
-    for (const [key, bucket] of rateBuckets) {
-      if (bucket.resetAt <= now) rateBuckets.delete(key);
-    }
-    if (rateBuckets.size > 5000) rateBuckets.clear();
-  }
-  const bucket = rateBuckets.get(ip);
-  if (!bucket || bucket.resetAt <= now) {
-    rateBuckets.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    return false;
-  }
-  bucket.count += 1;
-  return bucket.count > RATE_LIMIT_MAX_POSTS;
+  const windowStart = Math.floor(Date.now() / RATE_LIMIT_WINDOW_MS) * RATE_LIMIT_WINDOW_MS;
+  const bucket = `${ip}:${windowStart}`;
+  const row = await db.prepare('SELECT count FROM api_rate_limits WHERE bucket = ?1').bind(bucket).first();
+  if (row && Number(row.count) >= RATE_LIMIT_MAX_POSTS) return true;
+  await db
+    .prepare(
+      `INSERT INTO api_rate_limits (bucket, window_start, count)
+       VALUES (?1, ?2, 1)
+       ON CONFLICT(bucket) DO UPDATE SET count = count + 1`,
+    )
+    .bind(bucket, windowStart)
+    .run();
+  return false;
 }
 
 const STATS_SQL = `
@@ -158,6 +156,9 @@ async function handleStats(request, env, cors) {
   if (!db) return jsonResponse({ error: 'stats_unavailable' }, 503, cors);
 
   try {
+    if (await isRateLimited(db, request)) {
+      return jsonResponse({ error: 'rate_limited' }, 429, { ...cors, 'Retry-After': '60' });
+    }
     if (action === 'view') {
       const day = new Date().toISOString().slice(0, 10);
       const dedup = await db
@@ -236,6 +237,9 @@ async function handleScheduled(event, env) {
   if (!env.QA_HANDBOOK_KV) throw new Error('QA_HANDBOOK_KV binding missing');
   const cutoffDay = new Date(scheduledAt.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
   await env.DB.prepare('DELETE FROM chapter_views_dedup WHERE day < ?1').bind(cutoffDay).run();
+  await env.DB.prepare('DELETE FROM api_rate_limits WHERE window_start < ?1')
+    .bind(scheduledAt.getTime() - 60 * 60 * 1000)
+    .run();
   const day = scheduledAt.toISOString().slice(0, 10);
   await Promise.all([
     env.QA_HANDBOOK_KV.put(`${BACKUP_PREFIX}${day}`, snapshot, {
@@ -260,12 +264,7 @@ export default {
     if (url.pathname.startsWith('/api/')) {
       const cors = corsHeaders(request);
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-      if (url.pathname === '/api/chapter-stats') {
-        if (request.method === 'POST' && isRateLimited(request)) {
-          return jsonResponse({ error: 'rate_limited' }, 429, { ...cors, 'Retry-After': '60' });
-        }
-        return handleStats(request, env, cors);
-      }
+      if (url.pathname === '/api/chapter-stats') return handleStats(request, env, cors);
       if (url.pathname === '/api/health') {
         if (request.method !== 'GET' && request.method !== 'HEAD') {
           return jsonResponse({ error: 'method_not_allowed' }, 405, { ...cors, Allow: 'GET, HEAD' });

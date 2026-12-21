@@ -18,3 +18,9 @@ CREATE TABLE IF NOT EXISTS chapter_views_dedup (
   day TEXT NOT NULL,
   PRIMARY KEY (slug, visitor_id, day)
 );
+
+CREATE TABLE IF NOT EXISTS api_rate_limits (
+  bucket TEXT PRIMARY KEY,
+  window_start INTEGER NOT NULL,
+  count INTEGER NOT NULL
+);
