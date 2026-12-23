@@ -117,6 +117,7 @@ export const GET: APIRoute = () => {
   lines.push('');
   lines.push(`- [完整教材文本 llms-full.txt](${abs('/llms-full.txt')})：已发布章节全文（图示省略）、术语表、工具、资料与示例清单，便于模型直接引用`);
   lines.push(`- [AI 教学提示词](${abs('/ai-tutor/')})：统一版本的互动工作台，可切换 4 种学习目标的教学提示词与 8 个测试流程阶段提示词，在线预览、复制或下载`);
+  lines.push(`- [测试岗简历模板与在线制作](${abs('/resume/')})：10 份按应届生、转行、社招与 AI 方向划分的测试岗简历模板（Markdown / Word 下载），可在线编辑、切换版式与配色、预览并打印导出 PDF`);
   lines.push(`- [测试流程通用 Skill](${abs('/resources/qa-workflow-skill/')})：在线阅读 SKILL.md 与 8 个阶段 references，支持复制单文件、整套复制和下载 ZIP`);
   lines.push(`- [教材地图](${abs('/learn/')})：含三条按背景学习路线、先修顺序与章节过关自查`);
   lines.push(`- [按任务找方法](${abs('/tasks/')})：${TASKS.length} 个测试任务入口，串联章节、AI 提示词、工具、模板与案例`);

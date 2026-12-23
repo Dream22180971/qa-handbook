@@ -12,6 +12,7 @@
     "check": "astro check",
     "indexnow": "node scripts/indexnow.mjs",
     "backup": "node scripts/backup-stats.mjs",
+    "build:resumes": "node scripts/build-resume-templates.mjs && python scripts/build-resume-docx.py",
     "deploy": "node scripts/deploy.mjs"
   },
   "dependencies": {

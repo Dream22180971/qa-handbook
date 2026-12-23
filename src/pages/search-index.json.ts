@@ -174,6 +174,12 @@ export const GET: APIRoute = async () => {
     },
     {
       type: '页面',
+      title: '测试岗简历模板与在线制作',
+      url: '/resume/',
+      text: '软件测试简历模板 在线简历编辑器 应届生 转行 社招 AI评测 简历模板 版式 配色 实时预览 打印 PDF 下载 Markdown Word 模板 写作原则 投递自查',
+    },
+    {
+      type: '页面',
       title: '岗位与转岗指南',
       url: '/career/',
       text: '软件测试岗位是做什么的 岗位方向 进阶路线 转岗 开发转测试 运维转测试 产品转测试 零基础 招聘信息怎么看',

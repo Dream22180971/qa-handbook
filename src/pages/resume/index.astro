@@ -1,0 +1,363 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { SITE } from '../../config';
+import { RESUME_TEMPLATES } from '../../data/resume-templates';
+
+const audiences = ['全部', '应届生', '转行', '社招', '进阶'] as const;
+
+const faqs = [
+  {
+    q: '简历一定要控制在一页吗？',
+    a: '应届生和 1–3 年经验通常优先一页；经历较多或申请管理岗可以 1–2 页，但每段都要有筛选价值。把最匹配目标岗位的内容放在最前面。',
+  },
+  {
+    q: '没有正式测试经验，可以写课程项目或练习吗？',
+    a: '可以，但要注明是课程项目、团队项目还是个人练习，不要写成公司任职经历。写清你负责的部分、使用的方法和可核对的产出。',
+  },
+  {
+    q: '简历要不要放照片、年龄、性别或婚姻状况？',
+    a: '除非招聘方明确要求，不必放。技术岗更看项目、技能与证据，少放无关个人信息也能减少隐私暴露。',
+  },
+  {
+    q: '在线编辑的内容会上传吗？',
+    a: '不会。编辑器只在你的浏览器里运行，草稿保存在当前浏览器本地，不上传服务器；换设备或清除浏览器数据后不会同步。',
+  },
+  {
+    q: '在线编辑可以导出什么？',
+    a: '可以打印或另存为 PDF、下载 Markdown、导出和导入 JSON 草稿。需要 Word 时可下载对应空白模板，在 Word 中填写；版式与配色可随时切换。',
+  },
+  {
+    q: '这些模板和通用简历模板有什么不同？',
+    a: '按测试岗的人群与阶段拆分，强调真实经历、证据和可核对的口径；示例中的姓名、学校、公司、项目与数字均为虚构，只示意写法，请不要照抄。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: `测试岗简历模板 · ${SITE.name}`,
+    itemListElement: RESUME_TEMPLATES.map((tpl, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: tpl.name,
+      description: tpl.summary,
+      url: `${SITE.url}/resources/${tpl.id}/`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<PageLayout
+  title="测试岗简历模板与在线制作"
+  eyebrow="Resume · 测试岗简历模板与在线编辑器"
+  lead="学完教材之后，下一步是把真实经历、练习项目与可验证的成果整理成一页简历。这里按人群准备了 10 份测试岗简历模板：可以在线编辑、切换版式与配色、打印为 PDF，也可以下载 Markdown 或 Word 后自己填写。示例数据均为虚构，请只写真实经历。"
+  description="软件测试简历模板与在线简历编辑器：10 份面向应届生、转行者和社招测试工程师的简历模板，支持切换版式与配色、实时预览、打印导出 PDF 与 Markdown 下载，并附写作要点与投递自查清单。"
+  jsonLd={jsonLd}
+>
+  <div class="resume-hero-actions">
+    <a class="btn" href="/resume/editor/">打开在线简历编辑器 →</a>
+    <a class="btn btn-ghost" href="#templates">浏览 10 份模板</a>
+    <a class="btn btn-ghost" href="/resources/#cat-resume">资料中心 · 简历模板</a>
+    <a class="btn btn-ghost" href="/learn/19-resume-interview-portfolio/">先读第 19 章</a>
+  </div>
+  <p class="resume-privacy-note">
+    在线编辑器不使用账号、不保存云端：草稿只保存在当前浏览器本地，可随时导出或清除。
+  </p>
+
+  <section id="templates" aria-labelledby="templates-title">
+    <div class="resume-section-head">
+      <h2 id="templates-title" class="section-title"><span class="kicker">Templates</span>10 份按人群划分的模板</h2>
+      <p class="resume-section-note" id="resume-count">共 {RESUME_TEMPLATES.length} 份模板</p>
+    </div>
+    <div class="tier-bar resume-filter-bar" role="group" aria-label="按人群筛选简历模板">
+      <span class="tier-label">人群</span>
+      {audiences.map((audience) => (
+        <button
+          type="button"
+          class="tier-btn resume-filter"
+          data-filter={audience}
+          aria-pressed={audience === '全部' ? 'true' : 'false'}
+        >
+          {audience}
+        </button>
+      ))}
+    </div>
+    <ul class="resume-grid">
+      {RESUME_TEMPLATES.map((tpl) => (
+        <li class="resume-card" data-audience={tpl.audience}>
+          <div class="resume-card-meta">
+            <span class="resume-badge">{tpl.audience}</span>
+            <span class="resume-stage">{tpl.stage}</span>
+          </div>
+          <h3>{tpl.shortName}</h3>
+          <p class="resume-card-summary">{tpl.summary}</p>
+          <p class="resume-card-order">
+            <span>结构</span>
+            {tpl.sections.map((s) => s.label).join(' → ')}
+          </p>
+          <div class="resume-card-actions">
+            <a class="btn btn-small" href={`/resume/editor/?template=${tpl.id}`}>在线编辑 →</a>
+            <a class="btn btn-ghost btn-small" href={`/resources/${tpl.id}/`}>在线阅读</a>
+            <a class="btn btn-ghost btn-small" href={`/resources/${tpl.id}.docx`} download>Word ↓</a>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section aria-labelledby="principles-title">
+    <h2 id="principles-title" class="section-title"><span class="kicker">Principles</span>怎么写才可信</h2>
+    <div class="resume-principles">
+      <article>
+        <h3>先真实，再美观</h3>
+        <p>模板只解决排版起点。学校、公司、时间、项目与数字必须真实可核对；没有的经历不编，练习项目注明是练习。</p>
+      </article>
+      <article>
+        <h3>用证据代替形容词</h3>
+        <p>删掉「认真负责、学习能力强」，换成你能讲清的事实：设计了哪些用例、发现了什么缺陷、用什么工具验证、产出了什么链接。</p>
+      </article>
+      <article>
+        <h3>每条写清个人贡献</h3>
+        <p>团队项目里写清你负责的范围；用「参与 / 协助」还是「负责 / 主导」，按真实程度写，面试一定会追问。</p>
+      </article>
+      <article>
+        <h3>数字要有口径</h3>
+        <p>「120 条用例」要能说出模块与时间范围，「回归从 2 天到 4 小时」要能讲清环境与统计方式，避免看起来漂亮却经不起追问。</p>
+      </article>
+      <article>
+        <h3>技能不写「精通」</h3>
+        <p>区分了解、用过、能独立使用。技能栏里的每一项都要准备一个真实例子、一个踩过的坑和已知边界。</p>
+      </article>
+      <article>
+        <h3>对照 JD，保护隐私</h3>
+        <p>按目标岗位调整前 1/3 的顺序；不放照片、身份证号、住址等无关信息；项目与截图先脱敏，再公开链接。</p>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="checklist-title">
+    <h2 id="checklist-title" class="section-title"><span class="kicker">Checklist</span>投递前自查</h2>
+    <ul class="resume-checklist">
+      <li>所有学校、公司、时间、项目与数字都真实可核对，没有把练习写成工作经历</li>
+      <li>每条经历写清了「做了什么 + 方法或工具 + 结果或证据」</li>
+      <li>没有「精通」「零缺陷」「保证通过」等无法证实的表述</li>
+      <li>项目已脱敏：没有客户名、内网地址、账号、密钥和真实用户数据</li>
+      <li>手机号、邮箱、作品链接可正常打开；PDF 文件名为「姓名-求职方向-简历.pdf」</li>
+      <li>对照目标岗位 JD 调整了前 1/3 的内容顺序，技能与项目能互相印证</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="faq-title">
+    <h2 id="faq-title" class="section-title"><span class="kicker">FAQ</span>常见问题</h2>
+    <div class="resume-faq">
+      {faqs.map((f) => (
+        <details>
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <div class="resume-bottom-cta">
+    <p>不想从空白页开始？选一个最接近你的模板，在线填写并实时预览。</p>
+    <a class="btn" href="/resume/editor/">打开在线简历编辑器 →</a>
+  </div>
+</PageLayout>
+
+<style>
+  .resume-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 18px 0 10px;
+  }
+  .resume-privacy-note {
+    margin: 0 0 26px;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .resume-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .resume-section-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .resume-filter-bar {
+    margin: 8px 0 18px;
+  }
+  .resume-grid {
+    list-style: none;
+    margin: 0 0 30px;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .resume-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px 18px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent);
+    border-radius: 8px;
+    min-width: 0;
+  }
+  .resume-card[hidden] {
+    display: none;
+  }
+  .resume-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-size: 0.82rem;
+  }
+  .resume-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-2);
+    font-weight: 700;
+  }
+  .resume-stage {
+    color: var(--muted);
+  }
+  .resume-card h3 {
+    margin: 0;
+    font-size: 1.14rem;
+    line-height: 1.35;
+  }
+  .resume-card-summary {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+  .resume-card-order {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+  .resume-card-order span {
+    display: inline-block;
+    margin-right: 6px;
+    color: var(--seal-ink);
+    font-weight: 700;
+  }
+  .resume-card-actions {
+    margin-top: auto;
+    padding-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .resume-principles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 30px;
+  }
+  .resume-principles article {
+    padding: 16px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    min-width: 0;
+  }
+  .resume-principles h3 {
+    margin: 0 0 6px;
+    font-size: 1rem;
+  }
+  .resume-principles p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.92rem;
+    line-height: 1.65;
+  }
+  .resume-checklist {
+    margin: 0 0 30px;
+    padding-left: 20px;
+    display: grid;
+    gap: 6px;
+    color: var(--ink-2);
+    line-height: 1.7;
+  }
+  .resume-faq {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 30px;
+  }
+  .resume-faq details {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    padding: 0 14px;
+  }
+  .resume-faq summary {
+    cursor: pointer;
+    padding: 12px 0;
+    font-weight: 700;
+  }
+  .resume-faq details p {
+    margin: 0 0 12px;
+    color: var(--ink-2);
+    line-height: 1.7;
+  }
+  .resume-bottom-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper-2);
+    margin-bottom: 20px;
+  }
+  .resume-bottom-cta p {
+    margin: 0;
+  }
+  @media (max-width: 900px) {
+    .resume-grid,
+    .resume-principles {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.resume-filter'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.resume-card'));
+  const countEl = document.getElementById('resume-count');
+  for (const btn of filterButtons) {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.filter || '全部';
+      for (const b of filterButtons) b.setAttribute('aria-pressed', String(b === btn));
+      for (const card of cards) {
+        card.hidden = filter !== '全部' && card.dataset.audience !== filter;
+      }
+      if (countEl) countEl.textContent = `共 ${cards.filter((card) => !card.hidden).length} 份模板`;
+    });
+  }
+</script>

@@ -350,7 +350,7 @@ export const CHAPTERS: Chapter[] = [
     prereqs: [7, 8, 12],
     keywords: ['简历', '面试', '作品集', '职业发展'],
     deliverable: '完成一页简历与一个测试项目作品说明',
-    updated: '2026-12-19',
+    updated: '2026-12-23',
     published: true,
   },
   {

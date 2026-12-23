@@ -1,0 +1,1395 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  RESUME_TEMPLATES,
+  RESUME_LAYOUTS,
+  RESUME_THEMES,
+  RESUME_SECTION_META,
+} from '../../data/resume-templates';
+
+const payload = {
+  templates: RESUME_TEMPLATES.map((tpl) => ({
+    id: tpl.id,
+    name: tpl.name,
+    shortName: tpl.shortName,
+    audience: tpl.audience,
+    stage: tpl.stage,
+    summary: tpl.summary,
+    layout: tpl.layout,
+    theme: tpl.theme,
+    sections: tpl.sections,
+    tips: tpl.tips,
+    sample: tpl.sample,
+  })),
+  layouts: RESUME_LAYOUTS,
+  themes: RESUME_THEMES,
+  sectionMeta: RESUME_SECTION_META,
+};
+const json = JSON.stringify(payload).replace(/</g, '\\u003c');
+---
+
+<BaseLayout
+  title="在线简历编辑器"
+  description="软件测试岗在线简历编辑器：选择 10 份测试岗模板，切换版式与配色，实时预览，打印为 PDF 或下载 Markdown，草稿只保存在本机浏览器。"
+  noindex
+>
+  <div class="rse-app" id="rse-app">
+    <div class="rse-topbar">
+      <div class="rse-topbar-inner">
+        <div class="rse-topbar-title">
+          <a class="rse-back" href="/resume/">← 简历模板</a>
+          <h1>在线简历编辑器</h1>
+          <p>本机运行 · 草稿自动保存在当前浏览器 · 不上传内容</p>
+        </div>
+        <div class="rse-actions">
+          <button type="button" class="btn btn-small" id="rse-print">打印 / 另存为 PDF</button>
+          <button type="button" class="btn btn-ghost btn-small" id="rse-export-md">下载 Markdown</button>
+          <button type="button" class="btn btn-ghost btn-small" id="rse-export-json">导出草稿 JSON</button>
+          <label class="btn btn-ghost btn-small rse-import-label">
+            导入草稿
+            <input type="file" id="rse-import-json" accept="application/json,.json" hidden />
+          </label>
+          <a class="btn btn-ghost btn-small" id="rse-word-link" href="/resources/resume-fresh-grad-qa.docx" download>
+            Word 空白模板 ↓
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <noscript>
+      <p class="rse-noscript">
+        在线编辑器需要启用 JavaScript；也可以直接前往 <a href="/resume/">简历模板页</a> 阅读模板并下载 Word 文件。
+      </p>
+    </noscript>
+
+    <div class="rse-mobile-tabs" role="group" aria-label="切换编辑与预览">
+      <button type="button" class="rse-tab is-active" id="rse-tab-edit" aria-pressed="true">编辑</button>
+      <button type="button" class="rse-tab" id="rse-tab-preview" aria-pressed="false">预览</button>
+    </div>
+
+    <div class="rse-layout">
+      <aside class="rse-panel" id="rse-panel" aria-label="简历内容与设置">
+        <section class="rse-block">
+          <div class="rse-row">
+            <label class="rse-label" for="rse-template-select">模板</label>
+            <a class="rse-link" href="/resume/">全部模板与说明</a>
+          </div>
+          <select id="rse-template-select" class="rse-select">
+            {RESUME_TEMPLATES.map((tpl) => (
+              <option value={tpl.id}>{tpl.name}</option>
+            ))}
+          </select>
+          <p class="rse-hint" id="rse-template-summary"></p>
+          <ul class="rse-tips" id="rse-template-tips"></ul>
+          <p class="rse-hint">切换模板只调整区块顺序与提示，不会清空你已经填写的内容。</p>
+        </section>
+
+        <section class="rse-block">
+          <p class="rse-label" id="rse-layout-label">版式</p>
+          <div class="rse-chips" id="rse-layouts" role="group" aria-labelledby="rse-layout-label"></div>
+          <p class="rse-hint" id="rse-layout-note"></p>
+          <p class="rse-label" id="rse-theme-label">配色</p>
+          <div class="rse-chips" id="rse-themes" role="group" aria-labelledby="rse-theme-label"></div>
+        </section>
+
+        <section class="rse-block">
+          <div class="rse-row">
+            <h2 class="rse-block-title">基本信息</h2>
+          </div>
+          <div class="rse-grid2">
+            <label class="rse-field">
+              <span>姓名</span>
+              <input type="text" data-basic="name" autocomplete="name" placeholder="你的姓名" />
+            </label>
+            <label class="rse-field">
+              <span>求职意向</span>
+              <input type="text" data-basic="target" placeholder="例如：软件测试工程师（校招）" />
+            </label>
+            <label class="rse-field">
+              <span>当前状态 / 可到岗时间</span>
+              <input type="text" data-basic="status" placeholder="例如：2027 届应届生 · 可实习 6 个月" />
+            </label>
+            <label class="rse-field">
+              <span>手机</span>
+              <input type="text" data-basic="phone" autocomplete="tel" placeholder="138 0000 0000" />
+            </label>
+            <label class="rse-field">
+              <span>邮箱</span>
+              <input type="email" data-basic="email" autocomplete="email" placeholder="name@example.com" />
+            </label>
+            <label class="rse-field">
+              <span>城市</span>
+              <input type="text" data-basic="city" placeholder="南京 / 杭州 / 远程" />
+            </label>
+            <label class="rse-field rse-field-wide">
+              <span>作品集 / GitHub 链接</span>
+              <input type="text" data-basic="links" placeholder="github.com/your-name 或项目链接" />
+            </label>
+          </div>
+        </section>
+
+        {(['education', 'work', 'projects'] as const).map((sid) => (
+          <section class="rse-block" data-block={sid}>
+            <div class="rse-row">
+              <h2 class="rse-block-title" data-title={sid}></h2>
+              <button type="button" class="rse-add" data-add={sid}>+ 添加一条</button>
+            </div>
+            <div class="rse-list" data-list={sid}></div>
+            <p class="rse-hint" data-hint={sid}></p>
+          </section>
+        ))}
+
+        <section class="rse-block" data-block="skills">
+          <h2 class="rse-block-title" data-title="skills"></h2>
+          <textarea class="rse-textarea" data-lines="skills" rows="5" placeholder="每行一条，例如：&#10;测试基础：等价类、边界值、场景法&#10;工具：Postman、Charles、MySQL、Git"></textarea>
+          <p class="rse-hint" data-hint="skills"></p>
+        </section>
+
+        <section class="rse-block" data-block="awards">
+          <h2 class="rse-block-title" data-title="awards"></h2>
+          <textarea class="rse-textarea" data-lines="awards" rows="3" placeholder="每行一条，例如：&#10;2025 年校级二等奖学金&#10;英语 CET-6"></textarea>
+          <p class="rse-hint" data-hint="awards"></p>
+        </section>
+
+        <section class="rse-block" data-block="selfEval">
+          <h2 class="rse-block-title" data-title="selfEval"></h2>
+          <textarea class="rse-textarea" data-text="selfEval" rows="4" placeholder="2–3 句：你是谁、与目标岗位匹配的证据、希望发展的方向；不写空泛形容词。"></textarea>
+          <p class="rse-hint" data-hint="selfEval"></p>
+        </section>
+
+        <section class="rse-block rse-block-actions">
+          <div class="rse-chips">
+            <button type="button" class="btn btn-small" id="rse-fill-sample">填入示例（虚构）</button>
+            <button type="button" class="btn btn-ghost btn-small" id="rse-clear">清空</button>
+          </div>
+          <p class="rse-hint">
+            示例仅示意写法，姓名、学校、公司、项目与数字均为虚构，请勿照抄。草稿只保存在本机浏览器；换设备前请先「导出草稿 JSON」。
+          </p>
+        </section>
+      </aside>
+
+      <section class="rse-preview-col" aria-label="简历预览">
+        <div class="rse-preview-tools">
+          <span class="rse-save-state" id="rse-save-state" role="status" aria-live="polite">草稿只保存在本机浏览器</span>
+          <span class="rse-preview-note">A4 预览 · 打印时自动适配纸张</span>
+        </div>
+        <div class="rse-preview-stage" id="rse-preview-stage">
+          <div class="rse-preview-fit" id="rse-preview-fit">
+            <article class="resume-paper" id="resume-paper" aria-label="A4 简历预览"></article>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="application/json" id="rse-data" is:inline set:html={json}></script>
+</BaseLayout>
+
+<style is:global>
+  .rse-app {
+    background: var(--paper-2);
+    border-top: 1px solid var(--line);
+    min-height: calc(100vh - 64px);
+  }
+  .rse-topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .rse-topbar-inner {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .rse-topbar-title h1 {
+    margin: 2px 0 0;
+    font-size: 1.35rem;
+    line-height: 1.3;
+  }
+  .rse-topbar-title p {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 0.84rem;
+  }
+  .rse-back {
+    font-size: 0.84rem;
+    color: var(--accent-2);
+    text-decoration: none;
+    font-weight: 700;
+  }
+  .rse-back:hover {
+    text-decoration: underline;
+  }
+  .rse-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .rse-import-label {
+    cursor: pointer;
+  }
+  .rse-noscript {
+    max-width: 1480px;
+    margin: 16px auto 0;
+    padding: 12px 24px;
+    color: var(--seal-ink);
+  }
+  .rse-mobile-tabs {
+    display: none;
+    max-width: 1480px;
+    margin: 12px auto 0;
+    padding: 0 16px;
+    gap: 8px;
+  }
+  .rse-tab {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .rse-tab.is-active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-contrast);
+  }
+  .rse-layout {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 20px 24px 56px;
+    display: grid;
+    grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .rse-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+  .rse-block {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    min-width: 0;
+  }
+  .rse-block[hidden] {
+    display: none;
+  }
+  .rse-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .rse-label {
+    display: block;
+    margin: 0 0 6px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--ink-2);
+  }
+  .rse-row .rse-label {
+    margin: 0;
+  }
+  .rse-block-title {
+    margin: 0;
+    font-size: 0.98rem;
+  }
+  .rse-block > .rse-block-title {
+    margin-bottom: 8px;
+  }
+  .rse-link {
+    font-size: 0.82rem;
+    color: var(--accent-2);
+    text-decoration: none;
+  }
+  .rse-link:hover {
+    text-decoration: underline;
+  }
+  .rse-select,
+  .rse-field input,
+  .rse-field textarea,
+  .rse-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    padding: 7px 9px;
+    line-height: 1.5;
+  }
+  .rse-select:focus,
+  .rse-field input:focus,
+  .rse-field textarea:focus,
+  .rse-textarea:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .rse-textarea {
+    resize: vertical;
+    min-height: 76px;
+  }
+  .rse-hint {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.6;
+  }
+  .rse-tips {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    color: var(--ink-2);
+    font-size: 0.82rem;
+    line-height: 1.6;
+    display: grid;
+    gap: 2px;
+  }
+  .rse-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .rse-chip,
+  .rse-swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+  .rse-chip.is-active,
+  .rse-swatch.is-active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-2);
+    font-weight: 700;
+  }
+  .rse-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+  }
+  .rse-grid2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .rse-grid3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .rse-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .rse-field-wide {
+    grid-column: 1 / -1;
+  }
+  .rse-field > span {
+    font-weight: 600;
+  }
+  .rse-field textarea {
+    resize: vertical;
+  }
+  .rse-list {
+    display: grid;
+    gap: 10px;
+  }
+  .rse-item {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px;
+    background: var(--paper-2);
+    display: grid;
+    gap: 8px;
+  }
+  .rse-item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .rse-remove,
+  .rse-add {
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.8rem;
+    padding: 3px 9px;
+    cursor: pointer;
+  }
+  .rse-remove:hover {
+    border-color: var(--seal);
+    color: var(--seal-ink);
+  }
+  .rse-add:hover {
+    border-color: var(--accent);
+    color: var(--accent-2);
+  }
+  .rse-block-actions {
+    display: grid;
+    gap: 4px;
+  }
+  .rse-preview-col {
+    position: sticky;
+    top: 88px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .rse-preview-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .rse-save-state {
+    color: var(--accent-2);
+    font-weight: 600;
+  }
+  .rse-preview-stage {
+    background: var(--paper-3);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+    overflow: auto;
+    min-height: 300px;
+  }
+  .rse-preview-fit {
+    position: relative;
+    margin: 0 auto;
+  }
+
+  /* ---------- A4 preview (fixed print-like colors, independent of site theme) ---------- */
+  .resume-paper {
+    --rp-accent: #1f2937;
+    --rp-soft: #f3f4f6;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 794px;
+    min-height: 1123px;
+    box-sizing: border-box;
+    padding: 52px 58px;
+    background: #ffffff;
+    color: #1f2937;
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    font-size: 13px;
+    line-height: 1.55;
+    transform-origin: top left;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .resume-paper[data-theme="pine"] {
+    --rp-accent: #14503a;
+    --rp-soft: #edf5f0;
+  }
+  .resume-paper[data-theme="indigo"] {
+    --rp-accent: #2543c9;
+    --rp-soft: #eef1fb;
+  }
+  .resume-paper[data-theme="rust"] {
+    --rp-accent: #9a3412;
+    --rp-soft: #fbf1ea;
+  }
+  .resume-paper[data-theme="violet"] {
+    --rp-accent: #5b21b6;
+    --rp-soft: #f3effb;
+  }
+  .rp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--rp-accent);
+    margin-bottom: 18px;
+  }
+  .rp-name {
+    margin: 0;
+    font-size: 30px;
+    line-height: 1.15;
+    font-weight: 800;
+    color: var(--rp-accent);
+    letter-spacing: 0.02em;
+  }
+  .rp-target {
+    margin: 5px 0 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #111827;
+  }
+  .rp-status {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: #4b5563;
+  }
+  .rp-contact {
+    list-style: none;
+    margin: 2px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+    color: #374151;
+    text-align: right;
+    max-width: 300px;
+    word-break: break-word;
+  }
+  .rp-section {
+    margin-bottom: 15px;
+  }
+  .rp-h2 {
+    margin: 0 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--rp-accent);
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--rp-accent);
+    letter-spacing: 0.02em;
+  }
+  .rp-entry {
+    margin-bottom: 10px;
+  }
+  .rp-entry:last-child {
+    margin-bottom: 0;
+  }
+  .rp-entry-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    font-size: 13.5px;
+  }
+  .rp-org {
+    font-weight: 700;
+  }
+  .rp-role {
+    color: #374151;
+  }
+  .rp-time {
+    margin-left: auto;
+    color: #6b7280;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .rp-bullets {
+    margin: 4px 0 0;
+    padding-left: 18px;
+  }
+  .rp-bullets li {
+    margin: 2px 0;
+    word-break: break-word;
+  }
+  .rp-lines {
+    margin-top: 2px;
+  }
+  .rp-summary {
+    margin: 0;
+    word-break: break-word;
+  }
+  .rp-placeholder {
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 4px;
+    color: #9ca3af;
+    font-size: 12px;
+  }
+  .resume-paper[data-layout="compact"] {
+    padding: 40px 48px;
+    font-size: 12.2px;
+    line-height: 1.45;
+  }
+  .resume-paper[data-layout="compact"] .rp-head {
+    margin-bottom: 13px;
+    padding-bottom: 9px;
+  }
+  .resume-paper[data-layout="compact"] .rp-name {
+    font-size: 26px;
+  }
+  .resume-paper[data-layout="compact"] .rp-section {
+    margin-bottom: 11px;
+  }
+  .resume-paper[data-layout="compact"] .rp-h2 {
+    font-size: 13.5px;
+    margin-bottom: 6px;
+  }
+  .resume-paper[data-layout="compact"] .rp-entry {
+    margin-bottom: 7px;
+  }
+  .resume-paper[data-layout="sidebar"] {
+    padding: 0;
+  }
+  .rp-cols {
+    display: grid;
+    grid-template-columns: 224px minmax(0, 1fr);
+    min-height: 1123px;
+  }
+  .rp-side {
+    background: var(--rp-soft);
+    padding: 44px 22px;
+    box-sizing: border-box;
+    border-right: 1px solid color-mix(in srgb, var(--rp-accent) 18%, transparent);
+  }
+  .rp-side .rp-name {
+    font-size: 26px;
+  }
+  .rp-side .rp-target {
+    font-size: 13px;
+  }
+  .rp-side .rp-contact {
+    text-align: left;
+    max-width: none;
+    margin-top: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid color-mix(in srgb, var(--rp-accent) 25%, transparent);
+    font-size: 11.5px;
+  }
+  .rp-side .rp-section {
+    margin-top: 14px;
+    margin-bottom: 0;
+  }
+  .rp-side .rp-h2 {
+    font-size: 12.5px;
+    border-bottom-color: var(--rp-accent);
+  }
+  .rp-side .rp-entry-head {
+    flex-direction: column;
+    gap: 0;
+    font-size: 12px;
+  }
+  .rp-side .rp-time {
+    margin-left: 0;
+  }
+  .rp-side .rp-bullets {
+    padding-left: 15px;
+    font-size: 11.5px;
+  }
+  .rp-main {
+    padding: 44px 32px;
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
+  /* ---------- Responsive editor ---------- */
+  @media (max-width: 1000px) {
+    .rse-layout {
+      grid-template-columns: 1fr;
+      padding: 14px 16px 48px;
+    }
+    .rse-mobile-tabs {
+      display: flex;
+    }
+    .rse-app:not(.is-preview) .rse-preview-col {
+      display: none;
+    }
+    .rse-app.is-preview .rse-panel {
+      display: none;
+    }
+    .rse-preview-col {
+      position: static;
+    }
+  }
+  @media (max-width: 560px) {
+    .rse-grid2,
+    .rse-grid3 {
+      grid-template-columns: 1fr;
+    }
+    .rse-topbar-inner {
+      padding: 12px 16px;
+    }
+    .rse-preview-stage {
+      padding: 10px;
+    }
+  }
+
+  /* ---------- Print: only the A4 resume ---------- */
+  @media print {
+    @page {
+      size: A4;
+      margin: 0;
+    }
+    html,
+    body {
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #ffffff !important;
+    }
+    body > *:not(main) {
+      display: none !important;
+    }
+    .rse-topbar,
+    .rse-mobile-tabs,
+    .rse-panel,
+    .rse-preview-tools,
+    .rse-noscript,
+    .site-header,
+    .site-footer,
+    .skip-link {
+      display: none !important;
+    }
+    .rse-app,
+    .rse-layout,
+    .rse-preview-col,
+    .rse-preview-stage,
+    .rse-preview-fit {
+      display: block !important;
+      position: static !important;
+      width: auto !important;
+      max-width: none !important;
+      height: auto !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      background: #ffffff !important;
+      overflow: visible !important;
+    }
+    .rse-app {
+      min-height: 0 !important;
+    }
+    .resume-paper {
+      position: static !important;
+      transform: none !important;
+      box-shadow: none !important;
+      width: 210mm !important;
+      min-height: 297mm !important;
+      margin: 0 !important;
+    }
+    .rp-section,
+    .rp-entry {
+      break-inside: avoid;
+    }
+  }
+</style>
+
+<script>
+  interface Entry {
+    time: string;
+    org: string;
+    role: string;
+    detail: string;
+  }
+  interface Basic {
+    name: string;
+    target: string;
+    status: string;
+    phone: string;
+    email: string;
+    city: string;
+    links: string;
+  }
+  interface ResumeContent {
+    basic: Basic;
+    education: Entry[];
+    work: Entry[];
+    projects: Entry[];
+    skills: string[];
+    awards: string[];
+    selfEval: string;
+  }
+  interface SectionDef {
+    id: 'education' | 'work' | 'projects' | 'skills' | 'awards' | 'selfEval';
+    label: string;
+  }
+  interface TemplateDef {
+    id: string;
+    name: string;
+    shortName: string;
+    audience: string;
+    stage: string;
+    summary: string;
+    layout: string;
+    theme: string;
+    sections: SectionDef[];
+    tips: string[];
+    sample: ResumeContent;
+  }
+  interface EditorState {
+    templateId: string;
+    layout: string;
+    theme: string;
+    data: ResumeContent;
+  }
+
+  const STORAGE_KEY = 'qa-resume-editor-v1';
+  const ENTRY_FIELDS = ['education', 'work', 'projects'] as const;
+  type EntryField = (typeof ENTRY_FIELDS)[number];
+
+  const dataEl = document.getElementById('rse-data');
+  const payload = JSON.parse(dataEl?.textContent || '{}') as {
+    templates: TemplateDef[];
+    layouts: { id: string; label: string; note: string }[];
+    themes: { id: string; label: string; accent: string; soft: string }[];
+    sectionMeta: Record<string, { label: string; guide: string; avoid: string }>;
+  };
+  const templates = payload.templates;
+
+  const app = document.getElementById('rse-app') as HTMLElement;
+  const panel = document.getElementById('rse-panel') as HTMLElement;
+  const paper = document.getElementById('resume-paper') as HTMLElement;
+  const stage = document.getElementById('rse-preview-stage') as HTMLElement;
+  const fit = document.getElementById('rse-preview-fit') as HTMLElement;
+  const templateSelect = document.getElementById('rse-template-select') as HTMLSelectElement;
+  const templateSummary = document.getElementById('rse-template-summary') as HTMLElement;
+  const templateTips = document.getElementById('rse-template-tips') as HTMLElement;
+  const layoutsEl = document.getElementById('rse-layouts') as HTMLElement;
+  const themesEl = document.getElementById('rse-themes') as HTMLElement;
+  const layoutNote = document.getElementById('rse-layout-note') as HTMLElement;
+  const saveState = document.getElementById('rse-save-state') as HTMLElement;
+  const wordLink = document.getElementById('rse-word-link') as HTMLAnchorElement;
+
+  const ENTRY_META: Record<
+    EntryField,
+    { time: string; orgLabel: string; org: string; roleLabel: string; role: string; detail: string }
+  > = {
+    education: {
+      time: '2023.09 – 2027.06',
+      orgLabel: '学校',
+      org: '学校名称',
+      roleLabel: '专业 · 学历',
+      role: '专业 · 学历',
+      detail: '每行一条：主修课程 / 课程项目 / 成绩排名（有依据再写）',
+    },
+    work: {
+      time: '2024.03 – 至今',
+      orgLabel: '公司 / 组织',
+      org: '公司或组织',
+      roleLabel: '岗位',
+      role: '岗位',
+      detail: '每行一条：做了什么 + 方法或工具 + 结果或证据',
+    },
+    projects: {
+      time: '2026.03 – 2026.06',
+      orgLabel: '项目名称',
+      org: '项目名称（课程 / 练习请注明）',
+      roleLabel: '你的角色',
+      role: '负责的角色',
+      detail: '每行一条：背景 / 我的工作 / 结果与链接',
+    },
+  };
+
+  const emptyBasic = (): Basic => ({
+    name: '',
+    target: '',
+    status: '',
+    phone: '',
+    email: '',
+    city: '',
+    links: '',
+  });
+  const emptyContent = (): ResumeContent => ({
+    basic: emptyBasic(),
+    education: [],
+    work: [],
+    projects: [],
+    skills: [],
+    awards: [],
+    selfEval: '',
+  });
+  const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+
+  function normalizeContent(raw: Partial<ResumeContent> | undefined): ResumeContent {
+    const base = emptyContent();
+    if (!raw || typeof raw !== 'object') return base;
+    const basic = raw.basic && typeof raw.basic === 'object' ? raw.basic : {};
+    for (const key of Object.keys(base.basic) as (keyof Basic)[]) {
+      const value = (basic as Record<string, unknown>)[key];
+      base.basic[key] = typeof value === 'string' ? value : '';
+    }
+    for (const field of ENTRY_FIELDS) {
+      const list = Array.isArray(raw[field]) ? raw[field] : [];
+      base[field] = list
+        .filter((item): item is Entry => Boolean(item) && typeof item === 'object')
+        .map((item) => ({
+          time: typeof item.time === 'string' ? item.time : '',
+          org: typeof item.org === 'string' ? item.org : '',
+          role: typeof item.role === 'string' ? item.role : '',
+          detail: typeof item.detail === 'string' ? item.detail : '',
+        }));
+    }
+    base.skills = Array.isArray(raw.skills) ? raw.skills.filter((x): x is string => typeof x === 'string') : [];
+    base.awards = Array.isArray(raw.awards) ? raw.awards.filter((x): x is string => typeof x === 'string') : [];
+    base.selfEval = typeof raw.selfEval === 'string' ? raw.selfEval : '';
+    return base;
+  }
+
+  function currentTemplate(): TemplateDef {
+    return templates.find((item) => item.id === state.templateId) ?? templates[0];
+  }
+
+  let state: EditorState = (() => {
+    const params = new URLSearchParams(window.location.search);
+    const queryTpl = params.get('template');
+    const initial = templates.find((item) => item.id === queryTpl) ?? templates[0];
+    return { templateId: initial.id, layout: initial.layout, theme: initial.theme, data: emptyContent() };
+  })();
+
+  const esc = (value: unknown): string =>
+    String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch] || ch);
+
+  const toLines = (value: unknown): string[] =>
+    String(value ?? '')
+      .split('\n')
+      .map((line) => line.replace(/^[-•·]\s*/, '').trim())
+      .filter(Boolean);
+
+  /* ---------- Draft persistence ---------- */
+  let saveTimer: number | undefined;
+  function writeDraft(): void {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, savedAt: Date.now() }));
+      const time = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+      saveState.textContent = `草稿已自动保存到本机浏览器 · ${time}`;
+    } catch {
+      saveState.textContent = '浏览器禁用了本地存储，草稿无法自动保存，请用「导出草稿 JSON」备份';
+    }
+  }
+  function saveDraft(immediate = false): void {
+    if (immediate) {
+      window.clearTimeout(saveTimer);
+      writeDraft();
+      return;
+    }
+    window.clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(writeDraft, 350);
+  }
+  function loadDraft(): EditorState | null {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as Partial<EditorState>;
+      if (!parsed || typeof parsed !== 'object' || !parsed.data) return null;
+      const tpl = templates.find((item) => item.id === parsed.templateId);
+      if (!tpl) return null;
+      return {
+        templateId: tpl.id,
+        layout: payload.layouts.some((l) => l.id === parsed.layout) ? (parsed.layout as string) : tpl.layout,
+        theme: payload.themes.some((t) => t.id === parsed.theme) ? (parsed.theme as string) : tpl.theme,
+        data: normalizeContent(parsed.data),
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  /* ---------- Form controls ---------- */
+  function setValue(selector: string, value: string): void {
+    const el = document.querySelector(selector) as HTMLInputElement | HTMLTextAreaElement | null;
+    if (el) el.value = value;
+  }
+
+  function renderList(sid: EntryField): void {
+    const wrap = document.querySelector(`[data-list="${sid}"]`) as HTMLElement | null;
+    if (!wrap) return;
+    const meta = ENTRY_META[sid];
+    const items = state.data[sid] || [];
+    wrap.innerHTML = items
+      .map(
+        (item, index) => `
+      <div class="rse-item">
+        <div class="rse-item-head">
+          <span>第 ${index + 1} 条</span>
+          <button type="button" class="rse-remove" data-remove="${sid}" data-index="${index}" aria-label="删除第 ${index + 1} 条">删除</button>
+        </div>
+        <div class="rse-grid3">
+          <label class="rse-field"><span>时间</span><input type="text" data-entry="${sid}" data-index="${index}" data-key="time" value="${esc(item.time)}" placeholder="${esc(meta.time)}" /></label>
+          <label class="rse-field"><span>${esc(meta.orgLabel)}</span><input type="text" data-entry="${sid}" data-index="${index}" data-key="org" value="${esc(item.org)}" placeholder="${esc(meta.org)}" /></label>
+          <label class="rse-field"><span>${esc(meta.roleLabel)}</span><input type="text" data-entry="${sid}" data-index="${index}" data-key="role" value="${esc(item.role)}" placeholder="${esc(meta.role)}" /></label>
+        </div>
+        <label class="rse-field"><span>内容（每行一条）</span><textarea rows="3" data-entry="${sid}" data-index="${index}" data-key="detail" placeholder="${esc(meta.detail)}">${esc(item.detail)}</textarea></label>
+      </div>`
+      )
+      .join('');
+  }
+
+  function syncForm(): void {
+    for (const key of Object.keys(emptyBasic()) as (keyof Basic)[]) {
+      setValue(`[data-basic="${key}"]`, state.data.basic[key] ?? '');
+    }
+    setValue('[data-lines="skills"]', (state.data.skills || []).join('\n'));
+    setValue('[data-lines="awards"]', (state.data.awards || []).join('\n'));
+    setValue('[data-text="selfEval"]', state.data.selfEval || '');
+    for (const sid of ENTRY_FIELDS) renderList(sid);
+  }
+
+  function renderControls(): void {
+    layoutsEl.innerHTML = payload.layouts
+      .map(
+        (item) =>
+          `<button type="button" class="rse-chip${state.layout === item.id ? ' is-active' : ''}" data-layout="${item.id}" aria-pressed="${state.layout === item.id}">${esc(item.label)}</button>`
+      )
+      .join('');
+    themesEl.innerHTML = payload.themes
+      .map(
+        (item) =>
+          `<button type="button" class="rse-swatch${state.theme === item.id ? ' is-active' : ''}" data-theme="${item.id}" aria-pressed="${state.theme === item.id}"><span class="rse-dot" style="background:${esc(item.accent)}"></span>${esc(item.label)}</button>`
+      )
+      .join('');
+    layoutNote.textContent = payload.layouts.find((item) => item.id === state.layout)?.note ?? '';
+  }
+
+  function updateTemplateInfo(): void {
+    const tpl = currentTemplate();
+    templateSelect.value = tpl.id;
+    templateSummary.textContent = tpl.summary;
+    templateTips.innerHTML = tpl.tips.map((tip) => `<li>${esc(tip)}</li>`).join('');
+    wordLink.href = `/resources/${tpl.id}.docx`;
+  }
+
+  function updateBlocks(): void {
+    const tpl = currentTemplate();
+    const byId = new Map(tpl.sections.map((section) => [section.id, section]));
+    for (const block of Array.from(document.querySelectorAll<HTMLElement>('[data-block]'))) {
+      const id = block.dataset.block as SectionDef['id'];
+      block.hidden = !byId.has(id);
+      const title = block.querySelector<HTMLElement>(`[data-title="${id}"]`);
+      const hint = block.querySelector<HTMLElement>(`[data-hint="${id}"]`);
+      const section = byId.get(id);
+      if (title) title.textContent = section?.label ?? '';
+      if (hint) hint.textContent = payload.sectionMeta[id]?.guide ?? '';
+    }
+  }
+
+  /* ---------- Preview rendering ---------- */
+  function entryHtml(entry: Entry, emptyLabel: string): string {
+    const org = entry.org.trim();
+    const role = entry.role.trim();
+    const time = entry.time.trim();
+    const details = toLines(entry.detail);
+    if (!org && !role && !time && !details.length) {
+      return `<div class="rp-entry"><p class="rp-placeholder">填写${esc(emptyLabel)}后这里实时更新：时间、名称、角色与每行一条的内容</p></div>`;
+    }
+    const head = `<div class="rp-entry-head">${org ? `<span class="rp-org">${esc(org)}</span>` : ''}${role ? `<span class="rp-role">${esc(role)}</span>` : ''}${time ? `<span class="rp-time">${esc(time)}</span>` : ''}</div>`;
+    const list = details.length ? `<ul class="rp-bullets">${details.map((line) => `<li>${esc(line)}</li>`).join('')}</ul>` : '';
+    return `<div class="rp-entry">${head}${list}</div>`;
+  }
+
+  function sectionHtml(section: SectionDef): string {
+    let body = '';
+    if (section.id === 'education' || section.id === 'work' || section.id === 'projects') {
+      const entries = state.data[section.id] || [];
+      body = entries.length
+        ? entries.map((entry) => entryHtml(entry, section.label)).join('')
+        : `<p class="rp-placeholder">在左侧「${esc(section.label)}」添加内容后这里实时更新</p>`;
+    } else if (section.id === 'skills' || section.id === 'awards') {
+      const lines = toLines((state.data[section.id] || []).join('\n'));
+      body = lines.length
+        ? `<ul class="rp-bullets rp-lines">${lines.map((line) => `<li>${esc(line)}</li>`).join('')}</ul>`
+        : `<p class="rp-placeholder">在左侧填写「${esc(section.label)}」后这里实时更新</p>`;
+    } else {
+      const text = state.data.selfEval.trim();
+      body = text
+        ? `<p class="rp-summary">${esc(text)}</p>`
+        : `<p class="rp-placeholder">在左侧填写「${esc(section.label)}」后这里实时更新</p>`;
+    }
+    return `<section class="rp-section rp-sec-${section.id}"><h2 class="rp-h2">${esc(section.label)}</h2>${body}</section>`;
+  }
+
+  function contactHtml(): string {
+    const b = state.data.basic;
+    const contacts = [b.phone, b.email, b.city, b.links].map((item) => item.trim()).filter(Boolean);
+    const list = contacts.length ? contacts : ['电话 · 邮箱 · 城市 · 作品集链接'];
+    return `<ul class="rp-contact">${list.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>`;
+  }
+
+  function headerHtml(): string {
+    const b = state.data.basic;
+    const name = b.name.trim() || '姓名';
+    const target = b.target.trim() ? `求职意向：${b.target.trim()}` : '求职意向：目标岗位';
+    const status = b.status.trim();
+    return `<header class="rp-head"><div class="rp-head-main"><h1 class="rp-name">${esc(name)}</h1><p class="rp-target">${esc(target)}</p>${status ? `<p class="rp-status">${esc(status)}</p>` : ''}</div>${contactHtml()}</header>`;
+  }
+
+  function renderPreview(): void {
+    const tpl = currentTemplate();
+    paper.dataset.layout = state.layout;
+    paper.dataset.theme = state.theme;
+    if (state.layout === 'sidebar') {
+      const sideIds: SectionDef['id'][] = ['education', 'skills', 'awards'];
+      const side = tpl.sections.filter((section) => sideIds.includes(section.id));
+      const main = tpl.sections.filter((section) => !sideIds.includes(section.id));
+      const b = state.data.basic;
+      const name = b.name.trim() || '姓名';
+      const target = b.target.trim() ? `求职意向：${b.target.trim()}` : '求职意向：目标岗位';
+      const status = b.status.trim();
+      paper.innerHTML = `<div class="rp-cols"><aside class="rp-side"><h1 class="rp-name">${esc(name)}</h1><p class="rp-target">${esc(target)}</p>${status ? `<p class="rp-status">${esc(status)}</p>` : ''}${contactHtml()}${side.map(sectionHtml).join('')}</aside><div class="rp-main">${main.map(sectionHtml).join('')}</div></div>`;
+    } else {
+      paper.innerHTML = `${headerHtml()}${tpl.sections.map(sectionHtml).join('')}`;
+    }
+    fitPreview();
+  }
+
+  function fitPreview(): void {
+    if (stage.clientWidth < 80) return;
+    const available = Math.max(220, stage.clientWidth - 32);
+    const scale = Math.min(1, available / 794);
+    const height = paper.offsetHeight;
+    fit.style.width = `${Math.round(794 * scale)}px`;
+    fit.style.height = `${Math.round(height * scale)}px`;
+    paper.style.transform = `scale(${scale})`;
+  }
+
+  /* ---------- Markdown / JSON export ---------- */
+  function buildMarkdown(): string {
+    const tpl = currentTemplate();
+    const b = state.data.basic;
+    const out: string[] = [`# ${b.name.trim() || '姓名'}`, ''];
+    const head = [b.target.trim() ? `求职意向：${b.target.trim()}` : '', b.status.trim()].filter(Boolean).join(' ｜ ');
+    if (head) out.push(head, '');
+    const contact = [b.phone.trim() && `电话：${b.phone.trim()}`, b.email.trim() && `邮箱：${b.email.trim()}`, b.city.trim() && `城市：${b.city.trim()}`, b.links.trim() && `链接：${b.links.trim()}`]
+      .filter(Boolean)
+      .join(' ｜ ');
+    if (contact) out.push(contact, '');
+
+    for (const section of tpl.sections) {
+      const lines: string[] = [];
+      if (section.id === 'education' || section.id === 'work' || section.id === 'projects') {
+        for (const entry of state.data[section.id] || []) {
+          const title = [entry.time.trim(), entry.org.trim(), entry.role.trim()].filter(Boolean).join('　');
+          const details = toLines(entry.detail);
+          if (!title && !details.length) continue;
+          if (title) lines.push(`**${title}**`);
+          for (const detail of details) lines.push(`- ${detail}`);
+          lines.push('');
+        }
+      } else if (section.id === 'skills' || section.id === 'awards') {
+        for (const line of toLines((state.data[section.id] || []).join('\n'))) lines.push(`- ${line}`);
+        if (lines.length) lines.push('');
+      } else {
+        const text = state.data.selfEval.trim();
+        if (text) lines.push(text, '');
+      }
+      if (lines.length) out.push(`## ${section.label}`, '', ...lines);
+    }
+    return `${out.join('\n').trim()}\n`;
+  }
+
+  function downloadFile(filename: string, content: string, mime: string): void {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  function safeName(): string {
+    return (state.data.basic.name.trim() || 'resume').replace(/[\\/:*?"<>|\s]+/g, '-');
+  }
+
+  /* ---------- Wiring ---------- */
+  function refreshAll(): void {
+    syncForm();
+    renderControls();
+    updateTemplateInfo();
+    updateBlocks();
+    renderPreview();
+  }
+
+  templateSelect.addEventListener('change', () => {
+    const tpl = templates.find((item) => item.id === templateSelect.value);
+    if (!tpl) return;
+    state.templateId = tpl.id;
+    state.layout = tpl.layout;
+    state.theme = tpl.theme;
+    const url = new URL(window.location.href);
+    url.searchParams.set('template', tpl.id);
+    window.history.replaceState(null, '', url);
+    renderControls();
+    updateTemplateInfo();
+    updateBlocks();
+    renderPreview();
+    saveDraft();
+  });
+
+  layoutsEl.addEventListener('click', (event) => {
+    const btn = (event.target as HTMLElement).closest<HTMLElement>('[data-layout]');
+    if (!btn?.dataset.layout) return;
+    state.layout = btn.dataset.layout;
+    renderControls();
+    renderPreview();
+    saveDraft();
+  });
+
+  themesEl.addEventListener('click', (event) => {
+    const btn = (event.target as HTMLElement).closest<HTMLElement>('[data-theme]');
+    if (!btn?.dataset.theme) return;
+    state.theme = btn.dataset.theme;
+    renderControls();
+    renderPreview();
+    saveDraft();
+  });
+
+  panel.addEventListener('input', (event) => {
+    const target = event.target as HTMLInputElement | HTMLTextAreaElement;
+    if (target.matches('[data-basic]')) {
+      const key = target.dataset.basic as keyof Basic;
+      state.data.basic[key] = target.value;
+    } else if (target.matches('[data-lines]')) {
+      const key = target.dataset.lines as 'skills' | 'awards';
+      state.data[key] = target.value.split('\n');
+    } else if (target.matches('[data-text="selfEval"]')) {
+      state.data.selfEval = target.value;
+    } else if (target.matches('[data-entry]')) {
+      const sid = target.dataset.entry as EntryField;
+      const index = Number(target.dataset.index);
+      const key = target.dataset.key as keyof Entry;
+      const entry = state.data[sid]?.[index];
+      if (entry && key) entry[key] = target.value;
+    }
+    renderPreview();
+    saveDraft();
+  });
+
+  panel.addEventListener('click', (event) => {
+    const btn = (event.target as HTMLElement).closest<HTMLButtonElement>('button');
+    if (!btn) return;
+    if (btn.dataset.add) {
+      const sid = btn.dataset.add as EntryField;
+      state.data[sid].push({ time: '', org: '', role: '', detail: '' });
+      renderList(sid);
+      renderPreview();
+      saveDraft();
+    } else if (btn.dataset.remove) {
+      const sid = btn.dataset.remove as EntryField;
+      const index = Number(btn.dataset.index);
+      if (Number.isInteger(index)) state.data[sid].splice(index, 1);
+      renderList(sid);
+      renderPreview();
+      saveDraft();
+    }
+  });
+
+  document.getElementById('rse-fill-sample')?.addEventListener('click', () => {
+    state.data = clone(currentTemplate().sample);
+    syncForm();
+    renderPreview();
+    saveDraft(true);
+    saveState.textContent = '已填入虚构示例；修改内容后会自动保存草稿';
+  });
+
+  document.getElementById('rse-clear')?.addEventListener('click', () => {
+    if (!window.confirm('确定清空当前简历内容吗？本机草稿也会被清空。')) return;
+    state.data = emptyContent();
+    syncForm();
+    renderPreview();
+    saveDraft(true);
+  });
+
+  document.getElementById('rse-print')?.addEventListener('click', () => {
+    window.print();
+  });
+
+  document.getElementById('rse-export-md')?.addEventListener('click', () => {
+    downloadFile(`${safeName()}-简历.md`, buildMarkdown(), 'text/markdown;charset=utf-8');
+    saveState.textContent = '已下载 Markdown 文件';
+  });
+
+  document.getElementById('rse-export-json')?.addEventListener('click', () => {
+    const payloadOut = JSON.stringify({ version: 1, ...state, exportedAt: new Date().toISOString() }, null, 2);
+    downloadFile(`${safeName()}-resume-draft.json`, payloadOut, 'application/json;charset=utf-8');
+    saveState.textContent = '已导出草稿 JSON（换设备时可导入）';
+  });
+
+  const importInput = document.getElementById('rse-import-json') as HTMLInputElement | null;
+  importInput?.addEventListener('change', async () => {
+    const file = importInput.files?.[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text()) as Partial<EditorState>;
+      if (!parsed || typeof parsed !== 'object' || !parsed.data) throw new Error('格式不正确');
+      if (parsed.templateId && templates.some((item) => item.id === parsed.templateId)) state.templateId = parsed.templateId;
+      if (parsed.layout && payload.layouts.some((item) => item.id === parsed.layout)) state.layout = parsed.layout;
+      if (parsed.theme && payload.themes.some((item) => item.id === parsed.theme)) state.theme = parsed.theme;
+      state.data = normalizeContent(parsed.data);
+      refreshAll();
+      saveDraft(true);
+      saveState.textContent = '已导入草稿 JSON';
+    } catch {
+      saveState.textContent = '导入失败：请选择由本编辑器导出的 JSON 文件';
+    } finally {
+      importInput.value = '';
+    }
+  });
+
+  const tabEdit = document.getElementById('rse-tab-edit');
+  const tabPreview = document.getElementById('rse-tab-preview');
+  function setMobileView(view: 'edit' | 'preview'): void {
+    app.classList.toggle('is-preview', view === 'preview');
+    tabEdit?.classList.toggle('is-active', view === 'edit');
+    tabPreview?.classList.toggle('is-active', view === 'preview');
+    tabEdit?.setAttribute('aria-pressed', String(view === 'edit'));
+    tabPreview?.setAttribute('aria-pressed', String(view === 'preview'));
+    if (view === 'preview') window.requestAnimationFrame(fitPreview);
+  }
+  tabEdit?.addEventListener('click', () => setMobileView('edit'));
+  tabPreview?.addEventListener('click', () => setMobileView('preview'));
+
+  /* ---------- Boot ---------- */
+  const params = new URLSearchParams(window.location.search);
+  const queryTpl = templates.find((item) => item.id === params.get('template'));
+  const saved = loadDraft();
+  if (saved) {
+    state = saved;
+    if (queryTpl && queryTpl.id !== state.templateId) {
+      state.templateId = queryTpl.id;
+      state.layout = queryTpl.layout;
+      state.theme = queryTpl.theme;
+      saveState.textContent = '已恢复上次草稿，并套用你选择的模板（已填内容保留）';
+    } else {
+      saveState.textContent = '已恢复上次保存的草稿（本机浏览器）';
+    }
+  } else {
+    if (queryTpl) {
+      state.templateId = queryTpl.id;
+      state.layout = queryTpl.layout;
+      state.theme = queryTpl.theme;
+    }
+    saveState.textContent = '草稿只保存在本机浏览器';
+  }
+  refreshAll();
+  window.addEventListener('resize', fitPreview);
+  if (document.fonts?.ready) document.fonts.ready.then(() => fitPreview());
+</script>

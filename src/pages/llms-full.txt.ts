@@ -218,6 +218,7 @@ export const GET: APIRoute = async () => {
   out.push(`- 关于这本手册与参考来源：${abs('/about/')}`);
   out.push(`- 联系与支持：${abs('/support/')}`);
   out.push(`- AI 教学提示词：${abs('/ai-tutor/')}`);
+  out.push(`- 测试岗简历模板与在线制作：${abs('/resume/')}`);
   out.push('');
 
   return new Response(out.join('\n'), {

@@ -8,6 +8,9 @@
 /search/
   X-Robots-Tag: noindex, follow
 
+/resume/editor/
+  X-Robots-Tag: noindex, follow
+
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 

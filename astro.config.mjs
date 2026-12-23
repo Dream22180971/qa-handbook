@@ -31,7 +31,7 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
-      filter: (page) => !page.includes('/search'),
+      filter: (page) => !page.includes('/search') && !page.includes('/resume/editor'),
       serialize(item) {
         const url = item.url;
         let priority = 0.6;
@@ -45,7 +45,7 @@ export default defineConfig({
         } else if (url.startsWith(`${SITE}/learn/`)) {
           priority = 0.8;
         } else if (
-          ['/career/', '/skills/', '/tools/', '/resources/', '/glossary/'].some((p) => url === `${SITE}${p}`)
+          ['/career/', '/skills/', '/tools/', '/resources/', '/glossary/', '/resume/'].some((p) => url === `${SITE}${p}`)
         ) {
           priority = 0.8;
         } else if (url.startsWith(`${SITE}/tools/`)) {

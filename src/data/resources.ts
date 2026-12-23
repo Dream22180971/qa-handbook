@@ -1,3 +1,5 @@
+import { RESUME_TEMPLATES } from './resume-templates';
+
 export interface ResourceFile {
   label: string;
   href: string;
@@ -7,11 +9,23 @@ export interface ResourceFile {
 export interface Resource {
   id: string;
   name: string;
-  category: '规范与指南' | '文档模板' | '测试数据' | '配置模板' | '实验项目';
+  category: '规范与指南' | '文档模板' | '简历模板' | '测试数据' | '配置模板' | '实验项目';
   description: string;
   files: ResourceFile[];
   updated: string;
 }
+
+const RESUME_RESOURCES: Resource[] = RESUME_TEMPLATES.map((tpl) => ({
+  id: tpl.id,
+  name: tpl.name,
+  category: '简历模板',
+  description: tpl.description,
+  files: [
+    { label: 'Markdown', href: `/resources/${tpl.id}.md` },
+    { label: 'Word', href: `/resources/${tpl.id}.docx` },
+  ],
+  updated: tpl.updated,
+}));
 
 export const RESOURCES: Resource[] = [
   {
@@ -185,9 +199,10 @@ export const RESOURCES: Resource[] = [
     ],
     updated: '2026-12-20',
   },
+  ...RESUME_RESOURCES,
 ];
 
-export const RESOURCE_CATEGORIES = ['规范与指南', '文档模板', '测试数据', '配置模板', '实验项目'] as const;
+export const RESOURCE_CATEGORIES = ['规范与指南', '文档模板', '简历模板', '测试数据', '配置模板', '实验项目'] as const;
 
 export type ResourceReaderKind = 'markdown' | 'code' | 'skill';
 
