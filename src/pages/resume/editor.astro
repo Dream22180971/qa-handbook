@@ -854,12 +854,13 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
     margin-top: 2px;
     border-radius: 50%;
     background: var(--accent);
-    color: #fff;
+    color: var(--accent-contrast);
     font-size: 0.7rem;
     font-weight: 800;
   }
   .rse-check-item.is-warn .rse-check-icon {
     background: var(--seal);
+    color: var(--accent-contrast);
   }
   .rse-preview-meta {
     display: inline-flex;

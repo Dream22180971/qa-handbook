@@ -3359,6 +3359,18 @@ a.chapter-title:hover {
   font-weight: 800;
 }
 
+:root[data-theme="dark"] .tier-btn[aria-pressed="true"] {
+  background: var(--lime);
+  color: #111512;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tier-btn[aria-pressed="true"] {
+    background: var(--lime);
+    color: #111512;
+  }
+}
+
 .tier-note {
   margin: 0 0 1.5rem;
   font-family: var(--font-sans);
@@ -5882,7 +5894,7 @@ a.chapter-title:hover {
 }
 
 .crumbs span[aria-hidden] {
-  color: var(--line-strong);
+  color: var(--muted);
 }
 
 .support-grid {
@@ -11219,7 +11231,7 @@ h3 {
 .resource-files .resource-read-btn:hover {
   background: var(--accent);
   border-color: var(--accent);
-  color: #ffffff;
+  color: var(--accent-contrast);
 }
 
 .resource-reader-shell {
