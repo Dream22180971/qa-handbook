@@ -116,6 +116,62 @@ def add_paragraph(doc: Document, text: str) -> None:
     add_text(p, text, size=10)
 
 
+SECTION_PLACEHOLDERS_EN = {
+    "education": {
+        "entries": [
+            {
+                "title": "20XX.09 – 20XX.06　<University>　<Major> · <Degree>",
+                "bullets": [
+                    "Relevant coursework: <3–5 courses related to testing>",
+                    "GPA / ranking: <include only if verifiable, otherwise delete this line>",
+                    "<Course project or thesis related to testing>",
+                ],
+            }
+        ]
+    },
+    "work": {
+        "entries": [
+            {
+                "title": "20XX.XX – 20XX.XX　<Company / Organization>　<Role>",
+                "bullets": [
+                    "<Action + method or tool + result or evidence>",
+                    "<Another responsibility or achievement related to quality>",
+                ],
+            }
+        ]
+    },
+    "projects": {
+        "entries": [
+            {
+                "title": "20XX.XX – 20XX.XX　<Project name>　<Your role>",
+                "bullets": [
+                    "Context & goal: <one line on the problem the project solves>",
+                    "My work: <design / execution / automation / analysis; state your scope>",
+                    "Result & link: <verifiable output or link; mark practice projects as practice>",
+                ],
+            }
+        ]
+    },
+    "skills": {
+        "bullets": [
+            "Testing: <test design methods you can explain>",
+            "Tools: <Postman / Charles / MySQL / Git / Linux>",
+            "Programming & automation: <Python / Pytest / Playwright, by real level>",
+            "Other: <tailor to the job description; do not list unused tools>",
+        ]
+    },
+    "awards": {
+        "bullets": [
+            "<Certifications / scholarships / awards, with year>",
+            "<Keep 1–3 relevant items>",
+        ]
+    },
+    "selfEval": {
+        "paragraph": "<2–3 sentences: who you are, evidence matching the role, and your direction>",
+    },
+}
+
+
 SECTION_PLACEHOLDERS = {
     "education": {
         "entries": [
@@ -172,7 +228,7 @@ SECTION_PLACEHOLDERS = {
 }
 
 
-def set_page(doc: Document) -> None:
+def set_page(doc: Document, lang: str = "zh") -> None:
     section = doc.sections[0]
     section.page_width = Cm(21.0)
     section.page_height = Cm(29.7)
@@ -184,15 +240,21 @@ def set_page(doc: Document) -> None:
     footer = section.footer
     p = footer.paragraphs[0]
     p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    run = p.add_run("软件测试入门手册 · 简历模板 · qatest.seanwalter.cn/resume/　｜　示例数据均为虚构")
+    if lang == "en":
+        footer_text = "QA Handbook · Resume Template · qatest.seanwalter.cn/resume/　｜　Sample data is fictional"
+    else:
+        footer_text = "软件测试入门手册 · 简历模板 · qatest.seanwalter.cn/resume/　｜　示例数据均为虚构"
+    run = p.add_run(footer_text)
     set_font(run, size=7.5, color=MUTED)
 
 
 def build_docx(tpl: dict) -> Path:
+    lang = tpl.get("lang") or "zh"
+    placeholders = SECTION_PLACEHOLDERS_EN if lang == "en" else SECTION_PLACEHOLDERS
     accent_hex = tpl.get("accent") or "#1f2937"
     accent = accent_rgb(accent_hex)
     doc = Document()
-    set_page(doc)
+    set_page(doc, lang)
 
     props = doc.core_properties
     props.title = tpl["name"]
@@ -214,28 +276,38 @@ def build_docx(tpl: dict) -> Path:
 
     name_p = doc.add_paragraph()
     name_p.paragraph_format.space_after = Pt(2)
-    run = name_p.add_run("<姓名>")
+    run = name_p.add_run("<Your Name>" if lang == "en" else "<姓名>")
     set_font(run, size=20, bold=True, color=accent)
 
     target_p = doc.add_paragraph()
     target_p.paragraph_format.space_after = Pt(1)
-    add_text(target_p, "求职意向：<目标岗位>　｜　<当前状态 / 可到岗时间>", size=10, color=INK)
+    if lang == "en":
+        add_text(target_p, "Target role: <Role>　｜　<Status / Availability>", size=10, color=INK)
+    else:
+        add_text(target_p, "求职意向：<目标岗位>　｜　<当前状态 / 可到岗时间>", size=10, color=INK)
 
     contact_p = doc.add_paragraph()
     contact_p.paragraph_format.space_after = Pt(4)
-    add_text(contact_p, "电话：<手机>　｜　邮箱：<邮箱>　｜　城市：<城市>　｜　链接：<GitHub / 作品集>", size=9.5, color=MUTED)
+    if lang == "en":
+        add_text(contact_p, "Phone: <Phone>　｜　Email: <Email>　｜　Location: <City>　｜　Links: <GitHub / Portfolio>", size=9.5, color=MUTED)
+    else:
+        add_text(contact_p, "电话：<手机>　｜　邮箱：<邮箱>　｜　城市：<城市>　｜　链接：<GitHub / 作品集>", size=9.5, color=MUTED)
     add_bottom_border(contact_p, accent_hex, 10)
 
     note_p = doc.add_paragraph()
     note_p.paragraph_format.space_before = Pt(4)
     note_p.paragraph_format.space_after = Pt(2)
-    note_run = note_p.add_run("使用说明：把 <...> 替换为真实信息；没有的条目直接删除，不要编造经历或数据。")
+    if lang == "en":
+        note_text = "How to use: replace <...> with real information; delete sections you do not have; do not invent experience or numbers."
+    else:
+        note_text = "使用说明：把 <...> 替换为真实信息；没有的条目直接删除，不要编造经历或数据。"
+    note_run = note_p.add_run(note_text)
     set_font(note_run, size=8.5, color=MUTED)
 
     for section in tpl["sections"]:
         sid = section["id"]
         add_heading(doc, section["label"], accent_hex, accent)
-        data = SECTION_PLACEHOLDERS.get(sid, {})
+        data = placeholders.get(sid, {})
         for entry in data.get("entries", []):
             add_entry_title(doc, entry["title"])
             for bullet in entry.get("bullets", []):

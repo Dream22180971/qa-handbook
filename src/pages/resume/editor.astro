@@ -19,7 +19,7 @@ const payload = {
     theme: tpl.theme,
     sections: tpl.sections,
     tips: tpl.tips,
-    sample: tpl.sample,
+    samples: tpl.samples,
   })),
   layouts: RESUME_LAYOUTS,
   themes: RESUME_THEMES,
@@ -30,7 +30,7 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
 
 <BaseLayout
   title="在线简历编辑器"
-  description="软件测试岗在线简历编辑器：选择 10 份测试岗模板，切换版式与配色，实时预览，打印为 PDF 或下载 Markdown，草稿只保存在本机浏览器。"
+  description="软件测试岗在线简历编辑器：选择 33 份测试岗模板（应届/转行/1–3 年/3–5 年/5–10 年/专项/16 类行业/英文，每份 2 套虚构示例），切换版式与配色，调整区块顺序与显示，可选本机照片，实时 A4 预览与自查，打印为 PDF 或下载 Markdown，草稿只保存在本机浏览器。"
   noindex
 >
   <div class="rse-app" id="rse-app">
@@ -41,14 +41,10 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
           <h1>在线简历编辑器</h1>
           <p>本机运行 · 草稿自动保存在当前浏览器 · 不上传内容</p>
         </div>
-        <div class="rse-actions">
+        <div class="rse-actions" id="rse-actions">
           <button type="button" class="btn btn-small" id="rse-print">打印 / 另存为 PDF</button>
+          <button type="button" class="btn btn-ghost btn-small" id="rse-undo-btn" hidden title="撤销最近一次填入示例、清空、恢复默认或移除照片">撤销</button>
           <button type="button" class="btn btn-ghost btn-small" id="rse-export-md">下载 Markdown</button>
-          <button type="button" class="btn btn-ghost btn-small" id="rse-export-json">导出草稿 JSON</button>
-          <label class="btn btn-ghost btn-small rse-import-label">
-            导入草稿
-            <input type="file" id="rse-import-json" accept="application/json,.json" hidden />
-          </label>
           <a class="btn btn-ghost btn-small" id="rse-word-link" href="/resources/resume-fresh-grad-qa.docx" download>
             Word 空白模板 ↓
           </a>
@@ -80,7 +76,18 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
             ))}
           </select>
           <p class="rse-hint" id="rse-template-summary"></p>
-          <ul class="rse-tips" id="rse-template-tips"></ul>
+          <details class="rse-tips-box">
+            <summary>写作提示</summary>
+            <ul class="rse-tips" id="rse-template-tips"></ul>
+          </details>
+          <div class="rse-sample-box">
+            <div class="rse-row">
+              <span class="rse-label" id="rse-sample-label">虚构示例（每份模板 2 套）</span>
+              <div class="rse-chips rse-sample-picker" id="rse-sample-picker" role="group" aria-labelledby="rse-sample-label"></div>
+            </div>
+            <p class="rse-hint" id="rse-sample-hint"></p>
+            <button type="button" class="btn btn-ghost btn-small" id="rse-fill-sample">填入所选示例（虚构）</button>
+          </div>
           <p class="rse-hint">切换模板只调整区块顺序与提示，不会清空你已经填写的内容。</p>
         </section>
 
@@ -90,6 +97,36 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
           <p class="rse-hint" id="rse-layout-note"></p>
           <p class="rse-label" id="rse-theme-label">配色</p>
           <div class="rse-chips" id="rse-themes" role="group" aria-labelledby="rse-theme-label"></div>
+        </section>
+
+        <section class="rse-block" id="rse-blocks-block">
+          <div class="rse-row">
+            <h2 class="rse-block-title">区块顺序与显示</h2>
+            <button type="button" class="rse-link rse-link-btn" id="rse-blocks-reset">恢复模板默认</button>
+          </div>
+          <ol class="rse-sort-list" id="rse-sort-list"></ol>
+          <p class="rse-hint">按目标岗位的重点调整顺序，或隐藏不需要的区块（例如没有证书时）。切换模板会按新模板的区块重置。</p>
+        </section>
+
+        <section class="rse-block" id="rse-photo-block">
+          <div class="rse-row">
+            <h2 class="rse-block-title">照片（可选）</h2>
+            <span class="rse-optional">默认不放</span>
+          </div>
+          <div class="rse-photo-row">
+            <div class="rse-photo-thumb" id="rse-photo-thumb" hidden><img id="rse-photo-img" alt="照片预览" /></div>
+            <div class="rse-photo-controls">
+              <div class="rse-photo-buttons">
+                <label class="btn btn-ghost btn-small rse-import-label">
+                  <span id="rse-photo-label-text">选择照片</span>
+                  <input type="file" id="rse-photo-input" accept="image/*" hidden />
+                </label>
+                <button type="button" class="rse-link rse-link-btn" id="rse-photo-remove" hidden>移除照片</button>
+              </div>
+              <label class="rse-check"><input type="checkbox" id="rse-photo-show" checked disabled /> 在简历中显示照片</label>
+            </div>
+          </div>
+          <p class="rse-hint" id="rse-photo-hint">技术岗简历通常不需要照片，除非招聘方明确要求。支持选择、拖入或 Ctrl+V 粘贴图片；照片只在本机裁剪为 3:4 并保存在当前浏览器，不会上传。</p>
         </section>
 
         <section class="rse-block">
@@ -131,7 +168,10 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
         {(['education', 'work', 'projects'] as const).map((sid) => (
           <section class="rse-block" data-block={sid}>
             <div class="rse-row">
-              <h2 class="rse-block-title" data-title={sid}></h2>
+              <div class="rse-row-title">
+                <h2 class="rse-block-title" data-title={sid}></h2>
+                <span class="rse-sec-state" data-sec-state={sid}></span>
+              </div>
               <button type="button" class="rse-add" data-add={sid}>+ 添加一条</button>
             </div>
             <div class="rse-list" data-list={sid}></div>
@@ -140,38 +180,68 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
         ))}
 
         <section class="rse-block" data-block="skills">
-          <h2 class="rse-block-title" data-title="skills"></h2>
+          <div class="rse-row">
+            <div class="rse-row-title">
+              <h2 class="rse-block-title" data-title="skills"></h2>
+              <span class="rse-sec-state" data-sec-state="skills"></span>
+            </div>
+          </div>
           <textarea class="rse-textarea" data-lines="skills" rows="5" placeholder="每行一条，例如：&#10;测试基础：等价类、边界值、场景法&#10;工具：Postman、Charles、MySQL、Git"></textarea>
           <p class="rse-hint" data-hint="skills"></p>
         </section>
 
         <section class="rse-block" data-block="awards">
-          <h2 class="rse-block-title" data-title="awards"></h2>
+          <div class="rse-row">
+            <div class="rse-row-title">
+              <h2 class="rse-block-title" data-title="awards"></h2>
+              <span class="rse-sec-state" data-sec-state="awards"></span>
+            </div>
+          </div>
           <textarea class="rse-textarea" data-lines="awards" rows="3" placeholder="每行一条，例如：&#10;2025 年校级二等奖学金&#10;英语 CET-6"></textarea>
           <p class="rse-hint" data-hint="awards"></p>
         </section>
 
         <section class="rse-block" data-block="selfEval">
-          <h2 class="rse-block-title" data-title="selfEval"></h2>
+          <div class="rse-row">
+            <div class="rse-row-title">
+              <h2 class="rse-block-title" data-title="selfEval"></h2>
+              <span class="rse-sec-state" data-sec-state="selfEval"></span>
+            </div>
+          </div>
           <textarea class="rse-textarea" data-text="selfEval" rows="4" placeholder="2–3 句：你是谁、与目标岗位匹配的证据、希望发展的方向；不写空泛形容词。"></textarea>
           <p class="rse-hint" data-hint="selfEval"></p>
         </section>
 
+        <section class="rse-block" id="rse-check-block">
+          <div class="rse-row">
+            <h2 class="rse-block-title">投递前自查（实时）</h2>
+            <span class="rse-check-count" id="rse-check-count"></span>
+          </div>
+          <ul class="rse-check-list" id="rse-check-list"></ul>
+        </section>
+
         <section class="rse-block rse-block-actions">
           <div class="rse-chips">
-            <button type="button" class="btn btn-small" id="rse-fill-sample">填入示例（虚构）</button>
-            <button type="button" class="btn btn-ghost btn-small" id="rse-clear">清空</button>
+            <button type="button" class="btn btn-ghost btn-small" id="rse-clear">清空简历</button>
           </div>
           <p class="rse-hint">
-            示例仅示意写法，姓名、学校、公司、项目与数字均为虚构，请勿照抄。草稿只保存在本机浏览器；换设备前请先「导出草稿 JSON」。
+            示例仅示意写法，姓名、学校、公司、项目与数字均为虚构，请勿照抄。草稿只保存在本机浏览器；换设备或清理浏览器数据后不会同步，请先打印为 PDF 或下载 Markdown 保存成品。
           </p>
         </section>
       </aside>
 
       <section class="rse-preview-col" aria-label="简历预览">
+        <div class="rse-preview-quick">
+          <button type="button" class="btn btn-small" data-quick-print>打印 / 存 PDF</button>
+          <button type="button" class="btn btn-ghost btn-small" data-quick-md>下载 Markdown</button>
+          <button type="button" class="btn btn-ghost btn-small" data-quick-back>返回编辑</button>
+        </div>
         <div class="rse-preview-tools">
           <span class="rse-save-state" id="rse-save-state" role="status" aria-live="polite">草稿只保存在本机浏览器</span>
-          <span class="rse-preview-note">A4 预览 · 打印时自动适配纸张</span>
+          <span class="rse-preview-meta">
+            <span class="rse-page-pill" id="rse-page-count" title="按 A4 纸张高度估算，打印时可能因字体与边距略有差异">A4 · 约 1 页</span>
+            <span class="rse-preview-note">打印 / 另存 PDF 时自动适配 A4</span>
+          </span>
         </div>
         <div class="rse-preview-stage" id="rse-preview-stage">
           <div class="rse-preview-fit" id="rse-preview-fit">
@@ -179,6 +249,11 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
           </div>
         </div>
       </section>
+    </div>
+
+    <div class="rse-toast" id="rse-toast" role="status" aria-live="polite">
+      <span id="rse-toast-text"></span>
+      <button type="button" class="rse-toast-action" id="rse-toast-action" hidden></button>
     </div>
   </div>
 
@@ -190,6 +265,23 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
     background: var(--paper-2);
     border-top: 1px solid var(--line);
     min-height: calc(100vh - 64px);
+  }
+  .bookmark-hint {
+    display: none !important;
+  }
+  .rse-app button.btn-ghost {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+  .rse-app button.btn-ghost:hover:not(:disabled) {
+    background: var(--paper-2);
+    color: var(--ink);
+    border-color: var(--ink);
+    box-shadow: none;
+  }
+  .rse-app input[type="checkbox"] {
+    accent-color: var(--accent);
   }
   .rse-topbar {
     background: var(--surface);
@@ -227,7 +319,11 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
   .rse-actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 8px;
+  }
+  .rse-actions button[hidden] {
+    display: none !important;
   }
   .rse-import-label {
     cursor: pointer;
@@ -349,6 +445,10 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
     font-size: 0.8rem;
     line-height: 1.6;
   }
+  .rse-hint.is-error {
+    color: var(--seal-ink);
+    font-weight: 600;
+  }
   .rse-tips {
     margin: 8px 0 0;
     padding-left: 18px;
@@ -461,6 +561,328 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
     display: grid;
     gap: 4px;
   }
+  .rse-tips-box {
+    margin-top: 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper-2);
+  }
+  .rse-tips-box summary {
+    padding: 6px 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ink-2);
+    cursor: pointer;
+    list-style: none;
+  }
+  .rse-tips-box summary::-webkit-details-marker {
+    display: none;
+  }
+  .rse-tips-box summary::before {
+    content: "▸";
+    display: inline-block;
+    margin-right: 6px;
+    transition: transform 0.15s ease;
+  }
+  .rse-tips-box[open] summary::before {
+    transform: rotate(90deg);
+  }
+  .rse-tips-box .rse-tips {
+    margin: 0;
+    padding: 0 12px 10px 26px;
+  }
+  .rse-chip,
+  .rse-swatch,
+  .rse-icon-btn,
+  .rse-tab,
+  .rse-add,
+  .rse-remove,
+  .rse-sort-item,
+  .rse-chip,
+  .rse-link-btn {
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+  }
+  .rse-chip:hover,
+  .rse-swatch:hover {
+    border-color: var(--accent);
+  }
+  .rse-chip:active,
+  .rse-swatch:active,
+  .rse-icon-btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .rse-chip:focus-visible,
+  .rse-swatch:focus-visible,
+  .rse-icon-btn:focus-visible,
+  .rse-tab:focus-visible,
+  .rse-add:focus-visible,
+  .rse-remove:focus-visible,
+  .rse-link-btn:focus-visible,
+  .rse-tips-box summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .rse-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 90;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    max-width: min(92vw, 520px);
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #111827;
+    color: #f9fafb;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.28);
+    opacity: 0;
+    transform: translate(-50%, 10px);
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  .rse-toast.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    pointer-events: auto;
+  }
+  .rse-toast-action {
+    flex: none;
+    padding: 3px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 6px;
+    background: transparent;
+    color: #fde68a;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .rse-toast-action:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .rse-preview-quick {
+    display: none;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .rse-row-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    min-width: 0;
+  }
+  .rse-sec-state {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--seal-ink);
+  }
+  .rse-sec-state:empty {
+    display: none;
+  }
+  .rse-optional {
+    flex: none;
+    padding: 1px 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+  .rse-sample-box {
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 8px;
+    background: var(--paper-2);
+  }
+  .rse-sample-box .rse-row {
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+  .rse-sample-picker {
+    margin-bottom: 0;
+  }
+  .rse-sample-box .btn {
+    margin-top: 6px;
+  }
+  .rse-link-btn {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    font: inherit;
+  }
+  .rse-sort-list {
+    list-style: none;
+    margin: 0 0 6px;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .rse-sort-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--paper-2);
+    font-size: 0.84rem;
+  }
+  .rse-sort-item.is-off .rse-sort-name {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+  .rse-sort-name {
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .rse-sort-actions {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+  }
+  .rse-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 0.78rem;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .rse-icon-btn {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .rse-icon-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .rse-photo-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: 8px;
+  }
+  .rse-photo-row.is-dragover {
+    outline: 2px dashed var(--accent);
+    outline-offset: 4px;
+    background: var(--accent-soft);
+  }
+  .rse-photo-thumb {
+    flex: none;
+    width: 66px;
+    height: 88px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--paper-2);
+  }
+  .rse-photo-thumb[hidden] {
+    display: none;
+  }
+  .rse-photo-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .rse-photo-controls {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  .rse-photo-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .rse-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--ink-2);
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .rse-check-count {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent-2);
+  }
+  .rse-check-count.is-warn {
+    color: var(--seal-ink);
+  }
+  .rse-check-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .rse-check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    color: var(--ink-2);
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
+  .rse-check-icon {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 800;
+  }
+  .rse-check-item.is-warn .rse-check-icon {
+    background: var(--seal);
+  }
+  .rse-preview-meta {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
+  .rse-page-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--accent-2);
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .rse-page-pill.is-over {
+    border-color: var(--seal);
+    color: var(--seal-ink);
+  }
   .rse-preview-col {
     position: sticky;
     top: 88px;
@@ -479,8 +901,45 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
     color: var(--muted);
   }
   .rse-save-state {
+    display: inline-flex;
+    align-items: center;
     color: var(--accent-2);
     font-weight: 600;
+  }
+  .rse-save-state::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .rse-save-state.is-saving::before {
+    animation: rse-pulse 0.9s ease-in-out infinite;
+  }
+  @keyframes rse-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.3;
+    }
+  }
+  @keyframes rse-paper-in {
+    from {
+      opacity: 0.55;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .resume-paper.is-flash {
+    animation: rse-paper-in 0.18s ease;
+  }
+  .rse-preview-fit {
+    transition: width 0.18s ease, height 0.18s ease;
   }
   .rse-preview-stage {
     background: var(--paper-3);
@@ -540,6 +999,53 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
     padding-bottom: 12px;
     border-bottom: 2px solid var(--rp-accent);
     margin-bottom: 18px;
+  }
+  .rp-head-right {
+    flex: none;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .rp-head.has-photo .rp-head-main {
+    flex: 1;
+    min-width: 0;
+  }
+  .rp-head.has-photo .rp-contact {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 2px 16px;
+    text-align: left;
+    max-width: none;
+    margin-top: 8px;
+  }
+  .rp-photo {
+    flex: none;
+    width: 78px;
+    height: 104px;
+    object-fit: cover;
+    border: 1px solid #d1d5db;
+    border-radius: 5px;
+    background: #f3f4f6;
+  }
+  .resume-paper[data-layout="compact"] .rp-head.has-photo .rp-contact {
+    gap: 1px 12px;
+    margin-top: 6px;
+    font-size: 11.5px;
+  }
+  .resume-paper[data-layout="compact"] .rp-photo {
+    width: 64px;
+    height: 85px;
+  }
+  .rp-side-photo {
+    margin-bottom: 12px;
+  }
+  .rp-side-photo img {
+    display: block;
+    width: 104px;
+    height: 138px;
+    object-fit: cover;
+    border: 1px solid color-mix(in srgb, var(--rp-accent) 25%, transparent);
+    border-radius: 4px;
   }
   .rp-name {
     margin: 0;
@@ -710,13 +1216,20 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
   }
 
   /* ---------- Responsive editor ---------- */
-  @media (max-width: 1000px) {
+  @media screen and (max-width: 1000px) {
     .rse-layout {
       grid-template-columns: 1fr;
       padding: 14px 16px 48px;
     }
     .rse-mobile-tabs {
       display: flex;
+      position: sticky;
+      top: var(--rse-header-h, 0px);
+      z-index: 50;
+      margin: 0 auto;
+      padding: 8px 16px;
+      background: var(--paper-2);
+      border-bottom: 1px solid var(--line);
     }
     .rse-app:not(.is-preview) .rse-preview-col {
       display: none;
@@ -727,8 +1240,18 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
     .rse-preview-col {
       position: static;
     }
+    .rse-actions {
+      width: 100%;
+    }
+    .rse-preview-quick {
+      display: flex;
+    }
+    .rse-toast {
+      bottom: 16px;
+      width: max-content;
+    }
   }
-  @media (max-width: 560px) {
+  @media screen and (max-width: 560px) {
     .rse-grid2,
     .rse-grid3 {
       grid-template-columns: 1fr;
@@ -760,6 +1283,8 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
     .rse-mobile-tabs,
     .rse-panel,
     .rse-preview-tools,
+    .rse-preview-quick,
+    .rse-toast,
     .rse-noscript,
     .site-header,
     .site-footer,
@@ -791,12 +1316,37 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
       transform: none !important;
       box-shadow: none !important;
       width: 210mm !important;
-      min-height: 297mm !important;
+      min-height: 0 !important;
       margin: 0 !important;
+    }
+    .rp-cols {
+      min-height: 296mm !important;
     }
     .rp-section,
     .rp-entry {
       break-inside: avoid;
+    }
+    .rp-placeholder,
+    .rp-section-empty {
+      display: none !important;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rse-chip,
+    .rse-swatch,
+    .rse-icon-btn,
+    .rse-tab,
+    .rse-add,
+    .rse-remove,
+    .rse-sort-item,
+    .rse-link-btn,
+    .rse-preview-fit,
+    .rse-toast,
+    .rse-tips-box summary::before,
+    .resume-paper.is-flash,
+    .rse-save-state.is-saving::before {
+      transition: none !important;
+      animation: none !important;
     }
   }
 </style>
@@ -830,6 +1380,11 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
     id: 'education' | 'work' | 'projects' | 'skills' | 'awards' | 'selfEval';
     label: string;
   }
+  interface ResumeSample {
+    label: string;
+    hint: string;
+    content: ResumeContent;
+  }
   interface TemplateDef {
     id: string;
     name: string;
@@ -841,13 +1396,20 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
     theme: string;
     sections: SectionDef[];
     tips: string[];
-    sample: ResumeContent;
+    samples: ResumeSample[];
+  }
+  interface BlockState {
+    id: SectionDef['id'];
+    visible: boolean;
   }
   interface EditorState {
     templateId: string;
     layout: string;
     theme: string;
     data: ResumeContent;
+    blocks: BlockState[];
+    photo: string;
+    photoVisible: boolean;
   }
 
   const STORAGE_KEY = 'qa-resume-editor-v1';
@@ -876,6 +1438,25 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
   const layoutNote = document.getElementById('rse-layout-note') as HTMLElement;
   const saveState = document.getElementById('rse-save-state') as HTMLElement;
   const wordLink = document.getElementById('rse-word-link') as HTMLAnchorElement;
+  const samplePicker = document.getElementById('rse-sample-picker') as HTMLElement;
+  const sampleHint = document.getElementById('rse-sample-hint') as HTMLElement;
+  const sortList = document.getElementById('rse-sort-list') as HTMLElement;
+  const pageCount = document.getElementById('rse-page-count') as HTMLElement;
+  const checkList = document.getElementById('rse-check-list') as HTMLElement;
+  const checkCount = document.getElementById('rse-check-count') as HTMLElement;
+  const photoInput = document.getElementById('rse-photo-input') as HTMLInputElement;
+  const photoThumb = document.getElementById('rse-photo-thumb') as HTMLElement;
+  const photoImg = document.getElementById('rse-photo-img') as HTMLImageElement;
+  const photoShow = document.getElementById('rse-photo-show') as HTMLInputElement;
+  const photoRemove = document.getElementById('rse-photo-remove') as HTMLButtonElement;
+  const photoHint = document.getElementById('rse-photo-hint') as HTMLElement;
+  const photoLabelText = document.getElementById('rse-photo-label-text') as HTMLElement;
+  const PHOTO_DEFAULT_HINT = photoHint.textContent ?? '';
+  const undoBtn = document.getElementById('rse-undo-btn') as HTMLButtonElement;
+  const toastEl = document.getElementById('rse-toast') as HTMLElement;
+  const toastText = document.getElementById('rse-toast-text') as HTMLElement;
+  const toastAction = document.getElementById('rse-toast-action') as HTMLButtonElement;
+  const photoRow = document.querySelector<HTMLElement>('#rse-photo-block .rse-photo-row') as HTMLElement;
 
   const ENTRY_META: Record<
     EntryField,
@@ -955,12 +1536,46 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
   function currentTemplate(): TemplateDef {
     return templates.find((item) => item.id === state.templateId) ?? templates[0];
   }
+  function isEnglishTemplate(): boolean {
+    return currentTemplate().audience === '英文';
+  }
+  function defaultBlocks(tpl: TemplateDef): BlockState[] {
+    return tpl.sections.map((section) => ({ id: section.id, visible: true }));
+  }
+  function normalizeBlocks(raw: unknown, tpl: TemplateDef): BlockState[] {
+    const validIds = new Set(tpl.sections.map((section) => section.id));
+    const out: BlockState[] = [];
+    if (Array.isArray(raw)) {
+      for (const item of raw) {
+        if (!item || typeof item !== 'object') continue;
+        const id = (item as { id?: unknown }).id;
+        if (typeof id !== 'string' || !validIds.has(id as SectionDef['id'])) continue;
+        if (out.some((block) => block.id === id)) continue;
+        out.push({ id: id as SectionDef['id'], visible: (item as { visible?: unknown }).visible !== false });
+      }
+    }
+    for (const section of tpl.sections) {
+      if (!out.some((block) => block.id === section.id)) out.push({ id: section.id, visible: true });
+    }
+    return out;
+  }
+
+  let selectedSampleIndex = 0;
+  let currentPages = 1;
 
   let state: EditorState = (() => {
     const params = new URLSearchParams(window.location.search);
     const queryTpl = params.get('template');
     const initial = templates.find((item) => item.id === queryTpl) ?? templates[0];
-    return { templateId: initial.id, layout: initial.layout, theme: initial.theme, data: emptyContent() };
+    return {
+      templateId: initial.id,
+      layout: initial.layout,
+      theme: initial.theme,
+      data: emptyContent(),
+      blocks: defaultBlocks(initial),
+      photo: '',
+      photoVisible: true,
+    };
   })();
 
   const esc = (value: unknown): string =>
@@ -975,15 +1590,18 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
   /* ---------- Draft persistence ---------- */
   let saveTimer: number | undefined;
   function writeDraft(): void {
+    saveState.classList.remove('is-saving');
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, savedAt: Date.now() }));
       const time = new Date().toLocaleTimeString('zh-CN', { hour12: false });
-      saveState.textContent = `草稿已自动保存到本机浏览器 · ${time}`;
+      saveState.textContent = `已保存 · ${time}（仅本机浏览器）`;
     } catch {
-      saveState.textContent = '浏览器禁用了本地存储，草稿无法自动保存，请用「导出草稿 JSON」备份';
+      saveState.textContent = '浏览器禁用了本地存储，草稿无法自动保存，请先打印为 PDF 或下载 Markdown';
     }
   }
   function saveDraft(immediate = false): void {
+    saveState.classList.add('is-saving');
+    saveState.textContent = '正在保存…';
     if (immediate) {
       window.clearTimeout(saveTimer);
       writeDraft();
@@ -1005,10 +1623,70 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
         layout: payload.layouts.some((l) => l.id === parsed.layout) ? (parsed.layout as string) : tpl.layout,
         theme: payload.themes.some((t) => t.id === parsed.theme) ? (parsed.theme as string) : tpl.theme,
         data: normalizeContent(parsed.data),
+        blocks: normalizeBlocks(parsed.blocks, tpl),
+        photo: typeof parsed.photo === 'string' && parsed.photo.startsWith('data:image/') ? parsed.photo : '',
+        photoVisible: parsed.photoVisible !== false,
       };
     } catch {
       return null;
     }
+  }
+
+  /* ---------- Toast & undo ---------- */
+  let toastTimer: number | undefined;
+  let toastActionHandler: (() => void) | null = null;
+  function hideToast(): void {
+    toastEl.classList.remove('is-visible');
+    toastActionHandler = null;
+  }
+  function showToast(
+    message: string,
+    options: { actionLabel?: string; onAction?: () => void; duration?: number } = {}
+  ): void {
+    toastText.textContent = message;
+    if (options.actionLabel && options.onAction) {
+      toastAction.textContent = options.actionLabel;
+      toastAction.hidden = false;
+      toastActionHandler = options.onAction;
+    } else {
+      toastAction.hidden = true;
+      toastActionHandler = null;
+    }
+    toastEl.classList.add('is-visible');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => hideToast(), options.duration ?? (options.actionLabel ? 7000 : 3200));
+  }
+  toastAction.addEventListener('click', () => {
+    const handler = toastActionHandler;
+    hideToast();
+    handler?.();
+  });
+
+  const undoStack: EditorState[] = [];
+  function syncUndoButton(): void {
+    undoBtn.hidden = undoStack.length === 0;
+  }
+  function pushUndo(): void {
+    undoStack.push(clone(state));
+    if (undoStack.length > 5) undoStack.shift();
+    syncUndoButton();
+  }
+  function undoLast(): void {
+    const previous = undoStack.pop();
+    if (!previous) return;
+    state = previous;
+    selectedSampleIndex = 0;
+    refreshAll();
+    saveDraft(true);
+    syncUndoButton();
+    showToast('已撤销上一步操作');
+  }
+  undoBtn.addEventListener('click', () => undoLast());
+
+  function flashPaper(): void {
+    paper.classList.remove('is-flash');
+    void paper.offsetWidth;
+    paper.classList.add('is-flash');
   }
 
   /* ---------- Form controls ---------- */
@@ -1075,17 +1753,122 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
     wordLink.href = `/resources/${tpl.id}.docx`;
   }
 
+  function renderSamples(): void {
+    const tpl = currentTemplate();
+    if (selectedSampleIndex >= tpl.samples.length) selectedSampleIndex = 0;
+    samplePicker.innerHTML = tpl.samples
+      .map(
+        (sample, index) =>
+          `<button type="button" class="rse-chip${index === selectedSampleIndex ? ' is-active' : ''}" data-sample="${index}" aria-pressed="${index === selectedSampleIndex}">${esc(sample.label)}</button>`
+      )
+      .join('');
+    const sample = tpl.samples[selectedSampleIndex];
+    sampleHint.textContent = sample ? `当前示例：${sample.hint}` : '';
+  }
+
+  function sectionLabel(tpl: TemplateDef, id: SectionDef['id']): string {
+    return tpl.sections.find((section) => section.id === id)?.label ?? payload.sectionMeta[id]?.label ?? id;
+  }
+
+  function renderBlockList(): void {
+    const tpl = currentTemplate();
+    sortList.innerHTML = state.blocks
+      .map((block, index) => {
+        const label = sectionLabel(tpl, block.id);
+        return `<li class="rse-sort-item${block.visible ? '' : ' is-off'}">
+          <span class="rse-sort-name">${esc(label)}</span>
+          <span class="rse-sort-actions">
+            <label class="rse-toggle"><input type="checkbox" data-vis="${block.id}" ${block.visible ? 'checked' : ''} /> 显示</label>
+            <button type="button" class="rse-icon-btn" data-move="up" data-id="${block.id}" aria-label="上移「${esc(label)}」" ${index === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" class="rse-icon-btn" data-move="down" data-id="${block.id}" aria-label="下移「${esc(label)}」" ${index === state.blocks.length - 1 ? 'disabled' : ''}>↓</button>
+          </span>
+        </li>`;
+      })
+      .join('');
+  }
+
   function updateBlocks(): void {
     const tpl = currentTemplate();
     const byId = new Map(tpl.sections.map((section) => [section.id, section]));
     for (const block of Array.from(document.querySelectorAll<HTMLElement>('[data-block]'))) {
       const id = block.dataset.block as SectionDef['id'];
-      block.hidden = !byId.has(id);
+      const section = byId.get(id);
+      block.hidden = !section;
       const title = block.querySelector<HTMLElement>(`[data-title="${id}"]`);
       const hint = block.querySelector<HTMLElement>(`[data-hint="${id}"]`);
-      const section = byId.get(id);
+      const badge = block.querySelector<HTMLElement>(`[data-sec-state="${id}"]`);
       if (title) title.textContent = section?.label ?? '';
       if (hint) hint.textContent = payload.sectionMeta[id]?.guide ?? '';
+      const blockState = state.blocks.find((item) => item.id === id);
+      if (badge) badge.textContent = section && blockState && !blockState.visible ? '已在简历中隐藏' : '';
+    }
+  }
+
+  function hasContent(): boolean {
+    const data = state.data;
+    if (Object.values(data.basic).some((value) => value.trim())) return true;
+    for (const sid of ENTRY_FIELDS) {
+      if (data[sid].some((entry) => [entry.time, entry.org, entry.role, entry.detail].some((value) => value.trim()))) return true;
+    }
+    if ((data.skills || []).some((line) => line.trim())) return true;
+    if ((data.awards || []).some((line) => line.trim())) return true;
+    return Boolean(data.selfEval.trim());
+  }
+
+  /* ---------- Photo (local only) ---------- */
+  function setPhotoMessage(message: string, isError = false): void {
+    photoHint.textContent = message;
+    photoHint.classList.toggle('is-error', isError);
+  }
+
+  function syncPhotoUi(): void {
+    const hasPhoto = Boolean(state.photo);
+    photoThumb.hidden = !hasPhoto;
+    if (hasPhoto) {
+      photoImg.src = state.photo;
+    } else {
+      photoImg.removeAttribute('src');
+    }
+    photoShow.disabled = !hasPhoto;
+    photoShow.checked = hasPhoto ? state.photoVisible : true;
+    photoRemove.hidden = !hasPhoto;
+    photoLabelText.textContent = hasPhoto ? '更换照片' : '选择照片';
+  }
+
+  async function compressPhoto(file: File): Promise<string> {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error('image load failed'));
+        el.src = url;
+      });
+      const targetW = 300;
+      const targetH = 400;
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('canvas unavailable');
+      const srcRatio = img.width / img.height;
+      const dstRatio = targetW / targetH;
+      let sx = 0;
+      let sy = 0;
+      let sw = img.width;
+      let sh = img.height;
+      if (srcRatio > dstRatio) {
+        sw = img.height * dstRatio;
+        sx = (img.width - sw) / 2;
+      } else if (srcRatio < dstRatio) {
+        sh = img.width / dstRatio;
+        // 证件照人物通常在上半部分，裁切时略向上偏移
+        sy = Math.max(0, (img.height - sh) * 0.25);
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+      return canvas.toDataURL('image/jpeg', 0.86);
+    } finally {
+      URL.revokeObjectURL(url);
     }
   }
 
@@ -1096,7 +1879,10 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
     const time = entry.time.trim();
     const details = toLines(entry.detail);
     if (!org && !role && !time && !details.length) {
-      return `<div class="rp-entry"><p class="rp-placeholder">填写${esc(emptyLabel)}后这里实时更新：时间、名称、角色与每行一条的内容</p></div>`;
+      const hint = isEnglishTemplate()
+        ? `Fill ${esc(emptyLabel)} on the left to preview: dates, name, role and one-line details.`
+        : `填写${esc(emptyLabel)}后这里实时更新：时间、名称、角色与每行一条的内容`;
+      return `<div class="rp-entry"><p class="rp-placeholder">${hint}</p></div>`;
     }
     const head = `<div class="rp-entry-head">${org ? `<span class="rp-org">${esc(org)}</span>` : ''}${role ? `<span class="rp-role">${esc(role)}</span>` : ''}${time ? `<span class="rp-time">${esc(time)}</span>` : ''}</div>`;
     const list = details.length ? `<ul class="rp-bullets">${details.map((line) => `<li>${esc(line)}</li>`).join('')}</ul>` : '';
@@ -1105,57 +1891,155 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
 
   function sectionHtml(section: SectionDef): string {
     let body = '';
+    let empty = false;
+    const en = isEnglishTemplate();
+    const emptyHint = en
+      ? `Add content in "${esc(section.label)}" on the left to preview it here.`
+      : '';
     if (section.id === 'education' || section.id === 'work' || section.id === 'projects') {
-      const entries = state.data[section.id] || [];
-      body = entries.length
+      const entries = (state.data[section.id] || []).filter((entry) =>
+        [entry.time, entry.org, entry.role, entry.detail].some((value) => value.trim())
+      );
+      empty = entries.length === 0;
+      body = !empty
         ? entries.map((entry) => entryHtml(entry, section.label)).join('')
-        : `<p class="rp-placeholder">在左侧「${esc(section.label)}」添加内容后这里实时更新</p>`;
+        : `<p class="rp-placeholder">${emptyHint || `在左侧「${esc(section.label)}」添加内容后这里实时更新`}</p>`;
     } else if (section.id === 'skills' || section.id === 'awards') {
       const lines = toLines((state.data[section.id] || []).join('\n'));
-      body = lines.length
+      empty = lines.length === 0;
+      body = !empty
         ? `<ul class="rp-bullets rp-lines">${lines.map((line) => `<li>${esc(line)}</li>`).join('')}</ul>`
-        : `<p class="rp-placeholder">在左侧填写「${esc(section.label)}」后这里实时更新</p>`;
+        : `<p class="rp-placeholder">${emptyHint || `在左侧填写「${esc(section.label)}」后这里实时更新`}</p>`;
     } else {
       const text = state.data.selfEval.trim();
-      body = text
+      empty = !text;
+      body = !empty
         ? `<p class="rp-summary">${esc(text)}</p>`
-        : `<p class="rp-placeholder">在左侧填写「${esc(section.label)}」后这里实时更新</p>`;
+        : `<p class="rp-placeholder">${emptyHint || `在左侧填写「${esc(section.label)}」后这里实时更新`}</p>`;
     }
-    return `<section class="rp-section rp-sec-${section.id}"><h2 class="rp-h2">${esc(section.label)}</h2>${body}</section>`;
+    return `<section class="rp-section rp-sec-${section.id}${empty ? ' rp-section-empty' : ''}"><h2 class="rp-h2">${esc(section.label)}</h2>${body}</section>`;
   }
 
   function contactHtml(): string {
     const b = state.data.basic;
     const contacts = [b.phone, b.email, b.city, b.links].map((item) => item.trim()).filter(Boolean);
-    const list = contacts.length ? contacts : ['电话 · 邮箱 · 城市 · 作品集链接'];
+    const fallback = isEnglishTemplate() ? ['Phone · Email · Location · Links'] : ['电话 · 邮箱 · 城市 · 作品集链接'];
+    const list = contacts.length ? contacts : fallback;
     return `<ul class="rp-contact">${list.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>`;
+  }
+
+  function orderedSections(): BlockState[] {
+    return state.blocks.filter((block) => currentTemplate().sections.some((section) => section.id === block.id));
   }
 
   function headerHtml(): string {
     const b = state.data.basic;
-    const name = b.name.trim() || '姓名';
-    const target = b.target.trim() ? `求职意向：${b.target.trim()}` : '求职意向：目标岗位';
+    const en = isEnglishTemplate();
+    const name = b.name.trim() || (en ? 'Your Name' : '姓名');
+    const fallbackTarget = en ? 'Target role' : '求职意向：目标岗位';
+    const target = b.target.trim() ? `${en ? 'Target: ' : '求职意向：'}${b.target.trim()}` : fallbackTarget;
     const status = b.status.trim();
-    return `<header class="rp-head"><div class="rp-head-main"><h1 class="rp-name">${esc(name)}</h1><p class="rp-target">${esc(target)}</p>${status ? `<p class="rp-status">${esc(status)}</p>` : ''}</div>${contactHtml()}</header>`;
+    const photo = state.photo && state.photoVisible ? `<img class="rp-photo" src="${esc(state.photo)}" alt="" />` : '';
+    if (photo) {
+      return `<header class="rp-head has-photo"><div class="rp-head-main"><h1 class="rp-name">${esc(name)}</h1><p class="rp-target">${esc(target)}</p>${status ? `<p class="rp-status">${esc(status)}</p>` : ''}${contactHtml()}</div>${photo}</header>`;
+    }
+    return `<header class="rp-head"><div class="rp-head-main"><h1 class="rp-name">${esc(name)}</h1><p class="rp-target">${esc(target)}</p>${status ? `<p class="rp-status">${esc(status)}</p>` : ''}</div><div class="rp-head-right">${contactHtml()}</div></header>`;
   }
 
   function renderPreview(): void {
     const tpl = currentTemplate();
     paper.dataset.layout = state.layout;
     paper.dataset.theme = state.theme;
+    const visible = orderedSections()
+      .filter((block) => block.visible)
+      .map((block) => ({ id: block.id, label: sectionLabel(tpl, block.id) }));
+    const hasPhoto = Boolean(state.photo) && state.photoVisible;
     if (state.layout === 'sidebar') {
       const sideIds: SectionDef['id'][] = ['education', 'skills', 'awards'];
-      const side = tpl.sections.filter((section) => sideIds.includes(section.id));
-      const main = tpl.sections.filter((section) => !sideIds.includes(section.id));
+      const side = visible.filter((section) => sideIds.includes(section.id));
+      const main = visible.filter((section) => !sideIds.includes(section.id));
       const b = state.data.basic;
-      const name = b.name.trim() || '姓名';
-      const target = b.target.trim() ? `求职意向：${b.target.trim()}` : '求职意向：目标岗位';
+      const en = isEnglishTemplate();
+      const name = b.name.trim() || (en ? 'Your Name' : '姓名');
+      const fallbackTarget = en ? 'Target role' : '求职意向：目标岗位';
+      const target = b.target.trim() ? `${en ? 'Target: ' : '求职意向：'}${b.target.trim()}` : fallbackTarget;
       const status = b.status.trim();
-      paper.innerHTML = `<div class="rp-cols"><aside class="rp-side"><h1 class="rp-name">${esc(name)}</h1><p class="rp-target">${esc(target)}</p>${status ? `<p class="rp-status">${esc(status)}</p>` : ''}${contactHtml()}${side.map(sectionHtml).join('')}</aside><div class="rp-main">${main.map(sectionHtml).join('')}</div></div>`;
+      const photo = hasPhoto ? `<div class="rp-side-photo"><img src="${esc(state.photo)}" alt="" /></div>` : '';
+      const sideHtml = side.map((section) => sectionHtml({ id: section.id, label: sectionLabel(tpl, section.id) })).join('');
+      const mainHtml = main.map((section) => sectionHtml({ id: section.id, label: sectionLabel(tpl, section.id) })).join('');
+      paper.innerHTML = `<div class="rp-cols"><aside class="rp-side">${photo}<h1 class="rp-name">${esc(name)}</h1><p class="rp-target">${esc(target)}</p>${status ? `<p class="rp-status">${esc(status)}</p>` : ''}${contactHtml()}${sideHtml}</aside><div class="rp-main">${mainHtml}</div></div>`;
     } else {
-      paper.innerHTML = `${headerHtml()}${tpl.sections.map(sectionHtml).join('')}`;
+      paper.innerHTML = `${headerHtml()}${visible.map((section) => sectionHtml({ id: section.id, label: section.label })).join('')}`;
     }
     fitPreview();
+    updatePageCount();
+    renderChecks();
+  }
+
+  function updatePageCount(): void {
+    const height = paper.scrollHeight || 1123;
+    currentPages = Math.max(1, Math.ceil((height - 2) / 1123));
+    pageCount.textContent = `A4 · 约 ${currentPages} 页`;
+    pageCount.classList.toggle('is-over', currentPages > 1);
+  }
+
+  function collectText(): string {
+    const data = state.data;
+    const parts: string[] = [Object.values(data.basic).join('\n'), data.selfEval, ...(data.skills || []), ...(data.awards || [])];
+    for (const sid of ENTRY_FIELDS) {
+      for (const entry of data[sid]) parts.push(entry.time, entry.org, entry.role, entry.detail);
+    }
+    return parts.join('\n');
+  }
+
+  function renderChecks(): void {
+    const data = state.data;
+    const items: { ok: boolean; text: string }[] = [];
+    const missing: string[] = [];
+    if (!data.basic.name.trim()) missing.push('姓名');
+    if (!data.basic.target.trim()) missing.push('求职意向');
+    if (!data.basic.phone.trim() && !data.basic.email.trim()) missing.push('手机或邮箱');
+    items.push(
+      missing.length
+        ? { ok: false, text: `基本信息还缺：${missing.join('、')}` }
+        : { ok: true, text: '基本信息已填（姓名、求职意向、联系方式）' }
+    );
+    const entryCount = ENTRY_FIELDS.reduce(
+      (count, sid) =>
+        count + data[sid].filter((entry) => [entry.time, entry.org, entry.role, entry.detail].some((value) => value.trim())).length,
+      0
+    );
+    items.push(
+      entryCount
+        ? { ok: true, text: `已填写 ${entryCount} 条经历（教育 / 工作 / 项目）` }
+        : { ok: false, text: '还没有经历条目：至少写 1 条教育、工作或项目' }
+    );
+    const skillLines = toLines((data.skills || []).join('\n'));
+    items.push(
+      skillLines.length
+        ? { ok: true, text: `专业技能已填 ${skillLines.length} 条` }
+        : { ok: false, text: '专业技能还没有内容' }
+    );
+    const hits = Array.from(new Set(collectText().match(/精通|零缺陷|保证通过/g) || []));
+    items.push(
+      hits.length
+        ? { ok: false, text: `出现难以证实的表述：「${hits.join('」「')}」，建议改成具体事实` }
+        : { ok: true, text: '没有「精通」「零缺陷」「保证通过」等表述' }
+    );
+    items.push(
+      currentPages > 1
+        ? { ok: false, text: `当前内容约 ${currentPages} 页 A4，建议精简条目或切换「紧凑一页」/「双栏侧栏」` }
+        : { ok: true, text: '当前内容约 1 页 A4' }
+    );
+    checkList.innerHTML = items
+      .map(
+        (item) =>
+          `<li class="rse-check-item ${item.ok ? 'is-ok' : 'is-warn'}"><span class="rse-check-icon" aria-hidden="true">${item.ok ? '✓' : '!'}</span><span>${esc(item.text)}</span></li>`
+      )
+      .join('');
+    const ok = items.filter((item) => item.ok).length;
+    checkCount.textContent = `${ok}/${items.length} 项通过`;
+    checkCount.classList.toggle('is-warn', ok < items.length);
   }
 
   function fitPreview(): void {
@@ -1168,19 +2052,27 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
     paper.style.transform = `scale(${scale})`;
   }
 
-  /* ---------- Markdown / JSON export ---------- */
+  /* ---------- Markdown export ---------- */
   function buildMarkdown(): string {
     const tpl = currentTemplate();
+    const en = isEnglishTemplate();
     const b = state.data.basic;
-    const out: string[] = [`# ${b.name.trim() || '姓名'}`, ''];
-    const head = [b.target.trim() ? `求职意向：${b.target.trim()}` : '', b.status.trim()].filter(Boolean).join(' ｜ ');
+    const out: string[] = [`# ${b.name.trim() || (en ? 'Your Name' : '姓名')}`, ''];
+    const head = [b.target.trim() ? `${en ? 'Target: ' : '求职意向：'}${b.target.trim()}` : '', b.status.trim()].filter(Boolean).join(' ｜ ');
     if (head) out.push(head, '');
-    const contact = [b.phone.trim() && `电话：${b.phone.trim()}`, b.email.trim() && `邮箱：${b.email.trim()}`, b.city.trim() && `城市：${b.city.trim()}`, b.links.trim() && `链接：${b.links.trim()}`]
+    const contact = [
+      b.phone.trim() && `${en ? 'Phone' : '电话'}：${b.phone.trim()}`,
+      b.email.trim() && `${en ? 'Email' : '邮箱'}：${b.email.trim()}`,
+      b.city.trim() && `${en ? 'Location' : '城市'}：${b.city.trim()}`,
+      b.links.trim() && `${en ? 'Links' : '链接'}：${b.links.trim()}`,
+    ]
       .filter(Boolean)
       .join(' ｜ ');
     if (contact) out.push(contact, '');
 
-    for (const section of tpl.sections) {
+    for (const block of orderedSections()) {
+      if (!block.visible) continue;
+      const section = { id: block.id, label: sectionLabel(tpl, block.id) };
       const lines: string[] = [];
       if (section.id === 'education' || section.id === 'work' || section.id === 'projects') {
         for (const entry of state.data[section.id] || []) {
@@ -1203,6 +2095,11 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
     return `${out.join('\n').trim()}\n`;
   }
 
+  function exportMarkdown(): void {
+    downloadFile(`${safeName()}-简历.md`, buildMarkdown(), 'text/markdown;charset=utf-8');
+    showToast('已下载 Markdown 文件');
+  }
+
   function downloadFile(filename: string, content: string, mime: string): void {
     const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
@@ -1220,11 +2117,20 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
   }
 
   /* ---------- Wiring ---------- */
+  function syncHeaderHeight(): void {
+    const header = document.querySelector<HTMLElement>('.site-header');
+    if (header) document.documentElement.style.setProperty('--rse-header-h', `${header.offsetHeight}px`);
+  }
+
   function refreshAll(): void {
     syncForm();
     renderControls();
     updateTemplateInfo();
+    renderSamples();
+    renderBlockList();
     updateBlocks();
+    syncPhotoUi();
+    syncUndoButton();
     renderPreview();
   }
 
@@ -1234,31 +2140,154 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
     state.templateId = tpl.id;
     state.layout = tpl.layout;
     state.theme = tpl.theme;
+    state.blocks = defaultBlocks(tpl);
+    selectedSampleIndex = 0;
     const url = new URL(window.location.href);
     url.searchParams.set('template', tpl.id);
     window.history.replaceState(null, '', url);
     renderControls();
     updateTemplateInfo();
+    renderSamples();
+    renderBlockList();
+    updateBlocks();
+    renderPreview();
+    flashPaper();
+    saveDraft();
+    showToast(`已切换到「${tpl.shortName}」，已填内容保留`);
+  });
+
+  samplePicker.addEventListener('click', (event) => {
+    const btn = (event.target as HTMLElement).closest<HTMLElement>('[data-sample]');
+    if (!btn?.dataset.sample) return;
+    selectedSampleIndex = Number(btn.dataset.sample);
+    renderSamples();
+  });
+
+  sortList.addEventListener('click', (event) => {
+    const btn = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-move]');
+    if (!btn?.dataset.id || !btn.dataset.move) return;
+    const direction = btn.dataset.move;
+    const id = btn.dataset.id;
+    const index = state.blocks.findIndex((block) => block.id === id);
+    const target = direction === 'up' ? index - 1 : index + 1;
+    if (index < 0 || target < 0 || target >= state.blocks.length) return;
+    [state.blocks[index], state.blocks[target]] = [state.blocks[target], state.blocks[index]];
+    renderBlockList();
+    updateBlocks();
+    renderPreview();
+    saveDraft();
+    const sameDir = sortList.querySelector<HTMLButtonElement>(`[data-move="${direction}"][data-id="${id}"]`);
+    const otherDir = sortList.querySelector<HTMLButtonElement>(`[data-move="${direction === 'up' ? 'down' : 'up'}"][data-id="${id}"]`);
+    (sameDir && !sameDir.disabled ? sameDir : otherDir)?.focus();
+  });
+
+  sortList.addEventListener('change', (event) => {
+    const input = event.target as HTMLInputElement;
+    if (!input.matches('[data-vis]')) return;
+    const block = state.blocks.find((item) => item.id === input.dataset.vis);
+    if (!block) return;
+    block.visible = input.checked;
+    input.closest('.rse-sort-item')?.classList.toggle('is-off', !block.visible);
     updateBlocks();
     renderPreview();
     saveDraft();
   });
 
+  document.getElementById('rse-blocks-reset')?.addEventListener('click', () => {
+    pushUndo();
+    state.blocks = defaultBlocks(currentTemplate());
+    renderBlockList();
+    updateBlocks();
+    renderPreview();
+    saveDraft();
+    showToast('已恢复模板默认的区块顺序与显示', { actionLabel: '撤销', onAction: undoLast });
+  });
+
+  async function handlePhotoFile(file: File): Promise<void> {
+    if (!file.type.startsWith('image/')) {
+      setPhotoMessage('请选择 JPG / PNG / WebP 等图片文件。', true);
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setPhotoMessage('图片超过 8 MB，请换一张更小的照片。', true);
+      return;
+    }
+    try {
+      const dataUrl = await compressPhoto(file);
+      state.photo = dataUrl;
+      state.photoVisible = true;
+      syncPhotoUi();
+      setPhotoMessage('照片已在本地裁剪为 3:4 并保存到当前浏览器；不会上传服务器。');
+      renderPreview();
+      saveDraft(true);
+      showToast('照片已保存到本机浏览器');
+    } catch {
+      setPhotoMessage('读取照片失败，请换一张图片重试。', true);
+    }
+  }
+
+  photoInput.addEventListener('change', async () => {
+    const file = photoInput.files?.[0];
+    if (!file) return;
+    await handlePhotoFile(file);
+    photoInput.value = '';
+  });
+
+  document.addEventListener('paste', (event) => {
+    const items = Array.from(event.clipboardData?.items ?? []);
+    const imageItem = items.find((item) => item.type.startsWith('image/'));
+    const file = imageItem?.getAsFile();
+    if (!file) return;
+    event.preventDefault();
+    void handlePhotoFile(file);
+  });
+
+  photoRow.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    photoRow.classList.add('is-dragover');
+  });
+  photoRow.addEventListener('dragleave', () => photoRow.classList.remove('is-dragover'));
+  photoRow.addEventListener('drop', (event) => {
+    event.preventDefault();
+    photoRow.classList.remove('is-dragover');
+    const file = event.dataTransfer?.files?.[0];
+    if (file) void handlePhotoFile(file);
+  });
+
+  photoShow.addEventListener('change', () => {
+    state.photoVisible = photoShow.checked;
+    renderPreview();
+    saveDraft();
+  });
+
+  photoRemove.addEventListener('click', () => {
+    pushUndo();
+    state.photo = '';
+    state.photoVisible = true;
+    syncPhotoUi();
+    setPhotoMessage(PHOTO_DEFAULT_HINT);
+    renderPreview();
+    saveDraft(true);
+    showToast('已移除照片', { actionLabel: '撤销', onAction: undoLast });
+  });
+
   layoutsEl.addEventListener('click', (event) => {
     const btn = (event.target as HTMLElement).closest<HTMLElement>('[data-layout]');
-    if (!btn?.dataset.layout) return;
+    if (!btn?.dataset.layout || btn.dataset.layout === state.layout) return;
     state.layout = btn.dataset.layout;
     renderControls();
     renderPreview();
+    flashPaper();
     saveDraft();
   });
 
   themesEl.addEventListener('click', (event) => {
     const btn = (event.target as HTMLElement).closest<HTMLElement>('[data-theme]');
-    if (!btn?.dataset.theme) return;
+    if (!btn?.dataset.theme || btn.dataset.theme === state.theme) return;
     state.theme = btn.dataset.theme;
     renderControls();
     renderPreview();
+    flashPaper();
     saveDraft();
   });
 
@@ -1303,56 +2332,45 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
   });
 
   document.getElementById('rse-fill-sample')?.addEventListener('click', () => {
-    state.data = clone(currentTemplate().sample);
+    const tpl = currentTemplate();
+    const sample = tpl.samples[selectedSampleIndex] ?? tpl.samples[0];
+    if (!sample) return;
+    if (hasContent() && !window.confirm(`填入「${sample.label}」会覆盖你当前填写的内容，确定继续吗？`)) return;
+    pushUndo();
+    state.data = clone(sample.content);
+    state.blocks = defaultBlocks(tpl);
     syncForm();
+    renderBlockList();
+    updateBlocks();
     renderPreview();
+    flashPaper();
     saveDraft(true);
-    saveState.textContent = '已填入虚构示例；修改内容后会自动保存草稿';
+    showToast(`已填入${sample.label}（虚构）`, { actionLabel: '撤销', onAction: undoLast });
   });
 
   document.getElementById('rse-clear')?.addEventListener('click', () => {
-    if (!window.confirm('确定清空当前简历内容吗？本机草稿也会被清空。')) return;
+    if (!window.confirm('确定清空当前简历内容、照片与区块设置吗？本机草稿也会被清空。')) return;
+    pushUndo();
+    const tpl = currentTemplate();
     state.data = emptyContent();
+    state.blocks = defaultBlocks(tpl);
+    state.photo = '';
+    state.photoVisible = true;
+    syncPhotoUi();
+    setPhotoMessage(PHOTO_DEFAULT_HINT);
     syncForm();
+    renderBlockList();
+    updateBlocks();
     renderPreview();
     saveDraft(true);
+    showToast('已清空简历内容与照片', { actionLabel: '撤销', onAction: undoLast });
   });
 
   document.getElementById('rse-print')?.addEventListener('click', () => {
     window.print();
   });
 
-  document.getElementById('rse-export-md')?.addEventListener('click', () => {
-    downloadFile(`${safeName()}-简历.md`, buildMarkdown(), 'text/markdown;charset=utf-8');
-    saveState.textContent = '已下载 Markdown 文件';
-  });
-
-  document.getElementById('rse-export-json')?.addEventListener('click', () => {
-    const payloadOut = JSON.stringify({ version: 1, ...state, exportedAt: new Date().toISOString() }, null, 2);
-    downloadFile(`${safeName()}-resume-draft.json`, payloadOut, 'application/json;charset=utf-8');
-    saveState.textContent = '已导出草稿 JSON（换设备时可导入）';
-  });
-
-  const importInput = document.getElementById('rse-import-json') as HTMLInputElement | null;
-  importInput?.addEventListener('change', async () => {
-    const file = importInput.files?.[0];
-    if (!file) return;
-    try {
-      const parsed = JSON.parse(await file.text()) as Partial<EditorState>;
-      if (!parsed || typeof parsed !== 'object' || !parsed.data) throw new Error('格式不正确');
-      if (parsed.templateId && templates.some((item) => item.id === parsed.templateId)) state.templateId = parsed.templateId;
-      if (parsed.layout && payload.layouts.some((item) => item.id === parsed.layout)) state.layout = parsed.layout;
-      if (parsed.theme && payload.themes.some((item) => item.id === parsed.theme)) state.theme = parsed.theme;
-      state.data = normalizeContent(parsed.data);
-      refreshAll();
-      saveDraft(true);
-      saveState.textContent = '已导入草稿 JSON';
-    } catch {
-      saveState.textContent = '导入失败：请选择由本编辑器导出的 JSON 文件';
-    } finally {
-      importInput.value = '';
-    }
-  });
+  document.getElementById('rse-export-md')?.addEventListener('click', () => exportMarkdown());
 
   const tabEdit = document.getElementById('rse-tab-edit');
   const tabPreview = document.getElementById('rse-tab-preview');
@@ -1363,9 +2381,16 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
     tabEdit?.setAttribute('aria-pressed', String(view === 'edit'));
     tabPreview?.setAttribute('aria-pressed', String(view === 'preview'));
     if (view === 'preview') window.requestAnimationFrame(fitPreview);
+    if (window.matchMedia('(max-width: 1000px)').matches) {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: Math.max(0, window.scrollY + app.getBoundingClientRect().top), behavior: reduce ? 'auto' : 'smooth' });
+    }
   }
   tabEdit?.addEventListener('click', () => setMobileView('edit'));
   tabPreview?.addEventListener('click', () => setMobileView('preview'));
+  document.querySelector('[data-quick-print]')?.addEventListener('click', () => window.print());
+  document.querySelector('[data-quick-md]')?.addEventListener('click', () => exportMarkdown());
+  document.querySelector('[data-quick-back]')?.addEventListener('click', () => setMobileView('edit'));
 
   /* ---------- Boot ---------- */
   const params = new URLSearchParams(window.location.search);
@@ -1377,7 +2402,9 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
       state.templateId = queryTpl.id;
       state.layout = queryTpl.layout;
       state.theme = queryTpl.theme;
-      saveState.textContent = '已恢复上次草稿，并套用你选择的模板（已填内容保留）';
+      state.blocks = defaultBlocks(queryTpl);
+      selectedSampleIndex = 0;
+      saveState.textContent = '已恢复上次草稿，并套用你选择的模板（已填内容与照片保留）';
     } else {
       saveState.textContent = '已恢复上次保存的草稿（本机浏览器）';
     }
@@ -1386,10 +2413,15 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
       state.templateId = queryTpl.id;
       state.layout = queryTpl.layout;
       state.theme = queryTpl.theme;
+      state.blocks = defaultBlocks(queryTpl);
     }
     saveState.textContent = '草稿只保存在本机浏览器';
   }
+  syncHeaderHeight();
   refreshAll();
-  window.addEventListener('resize', fitPreview);
+  window.addEventListener('resize', () => {
+    syncHeaderHeight();
+    fitPreview();
+  });
   if (document.fonts?.ready) document.fonts.ready.then(() => fitPreview());
 </script>

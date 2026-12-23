@@ -1,14 +1,19 @@
 ---
 import PageLayout from '../../layouts/PageLayout.astro';
 import { SITE } from '../../config';
-import { RESUME_TEMPLATES } from '../../data/resume-templates';
+import { RESUME_TEMPLATES, RESUME_LAYOUTS, RESUME_THEMES } from '../../data/resume-templates';
 
-const audiences = ['全部', '应届生', '转行', '社招', '进阶'] as const;
+const audiences = ['全部', '应届生', '转行', '社招', '进阶', '资深', '专项', '行业', '英文'] as const;
+const totalTemplates = RESUME_TEMPLATES.length;
+const totalSamples = RESUME_TEMPLATES.reduce((sum, tpl) => sum + tpl.samples.length, 0);
+const audienceCount = new Set(RESUME_TEMPLATES.map((tpl) => tpl.audience)).size;
+const countByAudience: Record<string, number> = {};
+for (const tpl of RESUME_TEMPLATES) countByAudience[tpl.audience] = (countByAudience[tpl.audience] ?? 0) + 1;
 
 const faqs = [
   {
     q: '简历一定要控制在一页吗？',
-    a: '应届生和 1–3 年经验通常优先一页；经历较多或申请管理岗可以 1–2 页，但每段都要有筛选价值。把最匹配目标岗位的内容放在最前面。',
+    a: '应届生和 1–3 年经验通常优先一页；经历较多或申请管理岗可以 1–2 页，但每段都要有筛选价值。把最匹配目标岗位的内容放在最前面，编辑器会按 A4 高度提示当前大约几页。',
   },
   {
     q: '没有正式测试经验，可以写课程项目或练习吗？',
@@ -16,19 +21,35 @@ const faqs = [
   },
   {
     q: '简历要不要放照片、年龄、性别或婚姻状况？',
-    a: '除非招聘方明确要求，不必放。技术岗更看项目、技能与证据，少放无关个人信息也能减少隐私暴露。',
+    a: '除非招聘方明确要求，不必放。技术岗（包括测试）更看项目、技能与证据，少放无关个人信息也能减少隐私暴露。编辑器提供可选的本地照片功能：只在你的浏览器里裁剪压缩并保存、不上传服务器，默认不放；Word 模板和英文模板也没有照片占位。',
+  },
+  {
+    q: '每份模板的 2 套示例有什么区别？',
+    a: '两套示例面向同一人群，但经历侧重点不同，例如「有实习 / 无实习」「功能测试 / 自动化测试」「Python 技术栈 / Java 技术栈」。它们都是虚构教学数据，可按最接近自己的情况参考写法，不要照抄姓名、公司或数字。',
+  },
+  {
+    q: '有 3–5 年和 5–10 年经验的模板吗？',
+    a: '有。社招模板面向 1–3 年（测开、功能测试、性能专项、AI 评测）；进阶模板面向 3–5 年（高级测试工程师、测试开发 / 质量效能）；资深模板面向 5–10 年（资深测试 / 测试专家、测试负责人、QA Manager）。筛选按钮下的「经验范围」写明了对应关系。',
+  },
+  {
+    q: '有哪些行业方向的模板？',
+    a: '行业方向覆盖 16 类：游戏、金融（银行 / 保险 / 证券）、支付 / 清结算、电商 / 零售、直播 / 音视频、车载 / 智能座舱、医疗软件 / 医疗器械、物联网 / 智能硬件、ToB SaaS / 企业级应用、物流 / 供应链 / 仓储、政企 / 信创适配、在线教育 / 知识付费、社交 / 内容社区与审核、通信 / 运营商、工业 / 能源 / 工控、航空航天 / 军工软件。使用行业模板时请按真实经历取舍，没做过的业务不要照搬示例；涉密项目只写脱敏后的通用能力。',
+  },
+  {
+    q: '有专项方向和英文简历模板吗？',
+    a: '有。专项方向包含安全测试 / 渗透测试、数据测试 / 大数据测试 2 份模板；另有 1 份英文 QA / SDET 模板（含英文 Word 空白模板）。',
   },
   {
     q: '在线编辑的内容会上传吗？',
-    a: '不会。编辑器只在你的浏览器里运行，草稿保存在当前浏览器本地，不上传服务器；换设备或清除浏览器数据后不会同步。',
+    a: '不会。编辑器只在你的浏览器里运行，草稿（包括可选照片）只保存在当前浏览器本地，不上传服务器；换设备或清除浏览器数据后不会同步，确认内容后请先打印为 PDF 或下载 Markdown 保存成品。',
   },
   {
     q: '在线编辑可以导出什么？',
-    a: '可以打印或另存为 PDF、下载 Markdown、导出和导入 JSON 草稿。需要 Word 时可下载对应空白模板，在 Word 中填写；版式与配色可随时切换。',
+    a: '可以打印或另存为 PDF、下载 Markdown。需要 Word 时可下载对应空白模板，在 Word 中填写。编辑器支持 3 种版式、5 种配色、调整区块顺序与显示、实时 A4 预览与投递前自查。',
   },
   {
     q: '这些模板和通用简历模板有什么不同？',
-    a: '按测试岗的人群与阶段拆分，强调真实经历、证据和可核对的口径；示例中的姓名、学校、公司、项目与数字均为虚构，只示意写法，请不要照抄。',
+    a: '按测试岗的人群、阶段与专项方向拆分，每份模板都附 2 套不同经历方向的虚构示例，强调真实经历、证据和可核对的口径；示例中的姓名、学校、公司、项目与数字均为虚构，请只写真实经历，不要照抄。',
   },
 ];
 
@@ -60,24 +81,30 @@ const jsonLd = [
 <PageLayout
   title="测试岗简历模板与在线制作"
   eyebrow="Resume · 测试岗简历模板与在线编辑器"
-  lead="学完教材之后，下一步是把真实经历、练习项目与可验证的成果整理成一页简历。这里按人群准备了 10 份测试岗简历模板：可以在线编辑、切换版式与配色、打印为 PDF，也可以下载 Markdown 或 Word 后自己填写。示例数据均为虚构，请只写真实经历。"
-  description="软件测试简历模板与在线简历编辑器：10 份面向应届生、转行者和社招测试工程师的简历模板，支持切换版式与配色、实时预览、打印导出 PDF 与 Markdown 下载，并附写作要点与投递自查清单。"
+  lead={`学完教材之后，下一步是把真实经历、练习项目与可验证的成果整理成一页简历。这里按人群、阶段与专项方向准备了 ${totalTemplates} 份测试岗简历模板（每份附 2 套虚构示例）：可以在线编辑、切换版式与配色、调整区块顺序、打印为 PDF，也可以下载 Markdown 或 Word 后自己填写。示例数据均为虚构，请只写真实经历。`}
+  description={`软件测试简历模板与在线简历编辑器：${totalTemplates} 份面向应届生、转行者、社招 1–3 年、进阶 3–5 年、资深 5–10 年、专项（安全/数据）、行业（游戏/金融/支付/电商/直播/车载/医疗/物联网/ToB SaaS/物流/政企信创/在线教育/社交内容/通信/工业能源/航空航天）与英文投递的简历模板，每份 2 套虚构示例，支持 3 种版式、5 种配色、区块排序与隐藏、实时 A4 预览、投递前自查、可选本机照片、打印导出 PDF 与 Markdown 下载。`}
   jsonLd={jsonLd}
 >
   <div class="resume-hero-actions">
     <a class="btn" href="/resume/editor/">打开在线简历编辑器 →</a>
-    <a class="btn btn-ghost" href="#templates">浏览 10 份模板</a>
+    <a class="btn btn-ghost" href="#templates">浏览 {totalTemplates} 份模板</a>
     <a class="btn btn-ghost" href="/resources/#cat-resume">资料中心 · 简历模板</a>
     <a class="btn btn-ghost" href="/learn/19-resume-interview-portfolio/">先读第 19 章</a>
   </div>
   <p class="resume-privacy-note">
-    在线编辑器不使用账号、不保存云端：草稿只保存在当前浏览器本地，可随时导出或清除。
+    在线编辑器不使用账号、不保存云端：草稿与可选照片只保存在当前浏览器本地，确认内容后请及时打印为 PDF 或下载 Markdown 保存。
   </p>
+  <ul class="resume-stats" aria-label="模板覆盖">
+    <li><strong>{totalTemplates}</strong> 份模板</li>
+    <li><strong>{audienceCount}</strong> 类人群</li>
+    <li><strong>{totalSamples}</strong> 套虚构示例</li>
+    <li><strong>{RESUME_LAYOUTS.length} × {RESUME_THEMES.length}</strong> 版式与配色</li>
+  </ul>
 
   <section id="templates" aria-labelledby="templates-title">
     <div class="resume-section-head">
-      <h2 id="templates-title" class="section-title"><span class="kicker">Templates</span>10 份按人群划分的模板</h2>
-      <p class="resume-section-note" id="resume-count">共 {RESUME_TEMPLATES.length} 份模板</p>
+      <h2 id="templates-title" class="section-title"><span class="kicker">Templates</span>{totalTemplates} 份按人群与方向划分的模板</h2>
+      <p class="resume-section-note" id="resume-count">共 {totalTemplates} 份模板</p>
     </div>
     <div class="tier-bar resume-filter-bar" role="group" aria-label="按人群筛选简历模板">
       <span class="tier-label">人群</span>
@@ -88,22 +115,30 @@ const jsonLd = [
           data-filter={audience}
           aria-pressed={audience === '全部' ? 'true' : 'false'}
         >
-          {audience}
+          {audience === '全部' ? '全部' : `${audience} ${countByAudience[audience] ?? 0}`}
         </button>
       ))}
     </div>
+    <p class="resume-filter-note">
+      经验范围：社招 1–3 年 · 进阶 3–5 年 · 资深 5–10 年；专项：安全测试 / 数据测试；行业：游戏 / 金融 / 支付 / 电商 / 直播 / 车载 / 医疗 / 物联网 / ToB SaaS / 物流 / 政企信创 / 在线教育 / 社交内容 / 通信 / 工业能源 / 航空航天。
+    </p>
     <ul class="resume-grid">
       {RESUME_TEMPLATES.map((tpl) => (
         <li class="resume-card" data-audience={tpl.audience}>
           <div class="resume-card-meta">
             <span class="resume-badge">{tpl.audience}</span>
             <span class="resume-stage">{tpl.stage}</span>
+            <span class="resume-stage">{tpl.samples.length} 套示例</span>
           </div>
           <h3>{tpl.shortName}</h3>
           <p class="resume-card-summary">{tpl.summary}</p>
           <p class="resume-card-order">
             <span>结构</span>
             {tpl.sections.map((s) => s.label).join(' → ')}
+          </p>
+          <p class="resume-card-order">
+            <span>示例</span>
+            {tpl.samples.map((sample) => sample.hint).join(' ｜ ')}
           </p>
           <div class="resume-card-actions">
             <a class="btn btn-small" href={`/resume/editor/?template=${tpl.id}`}>在线编辑 →</a>
@@ -140,7 +175,7 @@ const jsonLd = [
       </article>
       <article>
         <h3>对照 JD，保护隐私</h3>
-        <p>按目标岗位调整前 1/3 的顺序；不放照片、身份证号、住址等无关信息；项目与截图先脱敏，再公开链接。</p>
+        <p>按目标岗位调整前 1/3 的顺序；除非招聘方明确要求，不放照片、身份证号、住址等无关信息；项目与截图先脱敏，再公开链接。</p>
       </article>
     </div>
   </section>
@@ -183,9 +218,35 @@ const jsonLd = [
     margin: 18px 0 10px;
   }
   .resume-privacy-note {
-    margin: 0 0 26px;
+    margin: 0 0 14px;
     font-size: 0.9rem;
     color: var(--muted);
+  }
+  .resume-stats {
+    list-style: none;
+    margin: 0 0 26px;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+  .resume-stats li {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 4px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 0.86rem;
+  }
+  .resume-stats strong {
+    color: var(--accent-2);
+    font-size: 0.95rem;
+  }
+  .resume-card-order {
+    overflow-wrap: anywhere;
   }
   .resume-section-head {
     display: flex;
@@ -200,7 +261,13 @@ const jsonLd = [
     font-size: 0.9rem;
   }
   .resume-filter-bar {
-    margin: 8px 0 18px;
+    margin: 8px 0 10px;
+  }
+  .resume-filter-note {
+    margin: 0 0 18px;
+    color: var(--muted);
+    font-size: 0.84rem;
+    line-height: 1.7;
   }
   .resume-grid {
     list-style: none;

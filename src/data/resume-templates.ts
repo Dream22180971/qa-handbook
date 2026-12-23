@@ -1,14 +1,16 @@
 /**
- * 测试岗简历模板：10 份按人群与阶段划分的内容骨架。
- * 同时被三个地方使用：
+ * 测试岗简历模板：15 份按人群、阶段与专项方向划分的内容骨架（每份 2 套虚构示例）。
+ * 同时被多个地方使用：
  *  - `/resume/` 落地页（筛选、卡片、在线编辑入口）
  *  - `/resume/editor/` 在线编辑器（表单、预览、导出）
  *  - `scripts/build-resume-templates.mjs` 生成 public/resources/<id>.md 与 .docx
  */
+import { EXTRA_TEMPLATES } from './resume-templates-extra.ts';
+import { SECOND_SAMPLES } from './resume-samples-second.ts';
 
 export type ResumeSectionId = 'education' | 'work' | 'projects' | 'skills' | 'awards' | 'selfEval';
 
-export type ResumeAudience = '应届生' | '转行' | '社招' | '进阶';
+export type ResumeAudience = '应届生' | '转行' | '社招' | '进阶' | '资深' | '专项' | '行业' | '英文';
 
 export type ResumeLayoutId = 'classic' | 'sidebar' | 'compact';
 
@@ -46,6 +48,12 @@ export interface ResumeContent {
   selfEval: string;
 }
 
+export interface ResumeSample {
+  label: string;
+  hint: string;
+  content: ResumeContent;
+}
+
 export interface ResumeTemplate {
   id: string;
   name: string;
@@ -58,8 +66,12 @@ export interface ResumeTemplate {
   theme: ResumeThemeId;
   sections: ResumeSectionDef[];
   tips: string[];
-  sample: ResumeContent;
+  samples: ResumeSample[];
   updated: string;
+}
+
+interface BaseResumeTemplate extends Omit<ResumeTemplate, 'samples'> {
+  sample: ResumeContent;
 }
 
 export const RESUME_SECTION_META: Record<
@@ -124,7 +136,20 @@ export function emptyResumeContent(): ResumeContent {
   };
 }
 
-export const RESUME_TEMPLATES: ResumeTemplate[] = [
+const FIRST_SAMPLE_HINTS: Record<string, string> = {
+  'resume-fresh-grad-qa': '科班应届：课程项目 + 测试实习',
+  'resume-intern-qa': '大三在读：课程项目 + 自学练习',
+  'resume-fresh-grad-non-cs': '电商本科：毕业测试 + 自学测试',
+  'resume-career-transition-qa': '7 年电商客服转行：练习项目前置',
+  'resume-dev-ops-to-qa': '3 年后端开发转测开：自动化框架项目',
+  'resume-automation-qa': '1–3 年测开：Pytest + Playwright',
+  'resume-qa-manual-1-3y': '1–3 年功能：会员营销模块',
+  'resume-qa-performance': '下单支付链路压测与容量评估',
+  'resume-ai-eval': '客服 RAG 评测集与人工校准',
+  'resume-qa-lead': '支付业务线 4 人团队与质量度量',
+};
+
+const BASE_TEMPLATES: BaseResumeTemplate[] = [
   {
     id: 'resume-fresh-grad-qa',
     name: '应届生 · 软件测试工程师简历模板',
@@ -787,8 +812,8 @@ export const RESUME_TEMPLATES: ResumeTemplate[] = [
     id: 'resume-qa-lead',
     name: '测试负责人 / 质量效能工程师简历模板',
     shortName: '测试负责人 / 质量效能',
-    audience: '进阶',
-    stage: '3–5 年+',
+    audience: '资深',
+    stage: '5–10 年 / 团队负责人',
     summary: '管理与质量效能方向：团队与门禁规则、可解释的质量度量、跨团队推动与复盘闭环。',
     description:
       '面向测试负责人与质量效能工程师的简历模板：突出团队规模与业务范围、提测准入与发布门禁、可解释的质量度量与复盘闭环，附虚构示例与 Word 空白模板。',
@@ -854,6 +879,20 @@ export const RESUME_TEMPLATES: ResumeTemplate[] = [
         '8 年测试与质量相关经验，其中 4 年负责团队与发布质量。擅长把模糊的质量诉求落成可执行的规则与度量，同时避免指标失真。希望继续在质量效能与测试管理方向发展。',
     },
   },
+];
+
+export const RESUME_TEMPLATES: ResumeTemplate[] = [
+  ...BASE_TEMPLATES.map(({ sample, ...rest }) => {
+    const second = SECOND_SAMPLES[rest.id];
+    return {
+      ...rest,
+      samples: [
+        { label: '示例 A', hint: FIRST_SAMPLE_HINTS[rest.id] ?? rest.stage, content: sample },
+        ...(second ? [{ label: '示例 B', hint: second.hint, content: second.content }] : []),
+      ],
+    };
+  }),
+  ...EXTRA_TEMPLATES,
 ];
 
 export function resumeById(id: string): ResumeTemplate | undefined {

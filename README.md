@@ -8,7 +8,7 @@
 - 开源仓库：<https://github.com/Dream22180971/qa-handbook>
 - 代码许可：[MIT](LICENSE)；教材与资料内容许可：[CC BY-NC-SA 4.0](CONTENT-LICENSE.md)
 
-## 当前版本（v0.11）
+## 当前版本（v0.12）
 
 - 教材：8 卷 41 章（`/learn/`），含学习目标、正文、图示、练习题与参考答案、参考来源
 - 示例库：`/examples/`（4 个按章索引的代码示例）
@@ -16,8 +16,8 @@
 - 能力矩阵：`/skills/`（4 级 × 6 维 + 三条发展路径）
 - 术语表：`/glossary/`（46 条，中英对照，可实时筛选）
 - 工具箱：`/tools/`（10 个浏览器本地工具）
-- 资料中心：`/resources/`（29 份规范、检查清单、提示词、模板、简历模板、测试数据、配置与实验项目，均可在线阅读、复制、下载和切换；4 份文档模板提供 Markdown + Word + Excel，`python scripts/build-resource-docx.py` 可从 Markdown 重新生成 Word）
-- 简历模板与在线编辑器：`/resume/`（10 份按人群划分的测试岗简历模板：应届生 3 份、转行 2 份、社招 4 份、进阶 1 份，均提供 Markdown 在线阅读与 Word 空白模板下载）；`/resume/editor/` 可切换模板、3 种版式与 5 种配色，实时 A4 预览，草稿只存本机浏览器，支持打印/另存 PDF、下载 Markdown、导出/导入 JSON；模板由 `npm run build:resumes` 从 `src/data/resume-templates.ts` 生成 Markdown 与 Word
+- 资料中心：`/resources/`（52 份规范、检查清单、提示词、模板、简历模板、测试数据、配置与实验项目，均可在线阅读、复制、下载和切换；4 份文档模板提供 Markdown + Word + Excel，`python scripts/build-resource-docx.py` 可从 Markdown 重新生成 Word）
+- 简历模板与在线编辑器：`/resume/`（33 份测试岗简历模板：应届生 3、转行 2、社招 1–3 年 4、进阶 3–5 年 2、资深 5–10 年 3、专项 2（安全 / 数据）、行业 16（游戏 / 金融 / 支付 / 电商 / 直播 / 车载 / 医疗 / 物联网 / ToB SaaS / 物流 / 政企信创 / 在线教育 / 社交内容 / 通信 / 工业能源 / 航空航天）、英文 1，每份附 2 套虚构示例共 66 套，均提供 Markdown 在线阅读与 Word 空白模板下载）；`/resume/editor/` 可切换模板、3 种版式与 5 种配色、调整区块顺序与显示、实时 A4 预览与投递前自查、可选本机照片，草稿只存本机浏览器，支持打印/另存 PDF、下载 Markdown（不提供账号、云同步与 JSON 导入导出）；模板由 `npm run build:resumes` 从 `src/data/resume-templates.ts`、`resume-templates-extra.ts`、`resume-samples-second.ts` 生成 Markdown 与 Word
 - 按任务找方法：`/tasks/`（8 个高频测试任务：需求评审、用例设计、接口自动化、缺陷回归、提测报告、多端测试、AI 产品/Agent 评测与安全、性能稳定性；每项附步骤、交付物、自查清单及相关章节/提示词/工具/资料/案例）
 - 按背景学习路线：`/learn/` 顶部 3 条路线（零基础转行、在职功能测试补强、开发/后端转测开与 AI；约 78 / 69 / 123 学时的线路章节累加，含阶段产出与已有基础提醒）
 - 章节过关自查：41 章每章 3 条折叠式自查问题（共 123 条），独立于练习题；检查能否脱离正文解释、识别误区并迁移到新场景
@@ -27,7 +27,7 @@
   - 可运行实验项目：`/lab/`（Mini Order Lab：Node 接口服务、9 条接口测试、5 条 Playwright E2E、12 条 AI 工单分诊评测样本；公开仓库 `https://github.com/Dream22180971/mini-order-lab` 与 ZIP `/resources/mini-order-lab.zip`；源码在 `labs/mini-order-lab/`，`npm run build` 的 `prebuild` 自动重新打包 ZIP）
 - 实战案例：`/cases/`（3 份脱敏项目复盘：单人全流程测试、第三方渠道数据透传反假通过、QA Agent 协作与证据门禁；附数据口径、适用边界与检查表，关联 20 个章节页脚）
 - 访问统计：Cloudflare Web Analytics 汇总统计（不关联账号、不用于跨站画像）；可选配置 Umami Cloud 统计来源与 UTM（设置 `PUBLIC_UMAMI_WEBSITE_ID`，见 `.env.example`）；章节阅读/点赞由 Pages Function（同域 `/api/chapter-stats`）+ Cloudflare D1 累计，备用 Worker 同步提供同域接口；D1 中保留历史导入时的 1024 基线，接口对外返回扣除基线后的真实计数
-- 站内搜索：`/search/`（含 41 章、8 个任务、3 条学习路线、36 道面试题、3 个业务专题、29 份资料、10 个工具、46 条术语与 3 份案例）
+- 站内搜索：`/search/`（含 41 章、8 个任务、3 条学习路线、36 道面试题、3 个业务专题、52 份资料、10 个工具、46 条术语与 3 份案例）
 - SEO/GEO：sitemap、JSON-LD、`llms.txt`、`llms-full.txt`、`robots.txt`、IndexNow
 
 ## 技术栈
@@ -47,7 +47,7 @@ npm run build    # 输出到 dist/
  npm run preview  # 预览构建产物
  npm run deploy   # check + build + Cloudflare Pages + 备用 Worker + D1 快照到 KV + IndexNow
  npm run backup   # 单独把当前 D1 统计快照写入 KV
- npm run build:resumes  # 从 src/data/resume-templates.ts 重新生成 10 份简历 Markdown 与 Word
+ npm run build:resumes  # 从 src/data/resume-templates.ts 等重新生成 33 份简历 Markdown 与 Word
  ```
  
  ### 可选：本机环境变量

@@ -197,6 +197,9 @@ const skillTabLabel = (index: number, label: string) =>
         </div>
 
         <div class="resource-toolbar" role="group" aria-label="资料操作">
+          {resource.category === '简历模板' && (
+            <a class="btn" href={`/resume/editor/?template=${resource.id}`}>用这个模板在线编辑 →</a>
+          )}
           {(kind === 'markdown' || kind === 'code') && (
             <>
               <button type="button" class="btn" id="resource-copy">复制全文</button>
