@@ -452,7 +452,7 @@ textarea {
 
 ::selection {
   background: var(--lime);
-  color: var(--ink);
+  color: #111512;
 }
 
 :focus-visible {
@@ -1351,7 +1351,7 @@ label {
   padding: 0.16rem 0.55rem;
   border-radius: 0.45rem;
   background: var(--lime);
-  color: var(--ink);
+  color: #111512;
   line-height: 1.5;
 }
 
@@ -1514,7 +1514,7 @@ label {
   padding: 0.08rem 0.45rem;
   border-radius: 0.4rem;
   background: var(--lime);
-  color: var(--ink);
+  color: #111512;
   font-size: 0.7rem;
   font-weight: 800;
 }
