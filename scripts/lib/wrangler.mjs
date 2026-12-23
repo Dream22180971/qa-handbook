@@ -54,17 +54,23 @@ export function findWranglerJs(repoRoot = process.cwd()) {
   );
 }
 
-export function runWrangler(args, { cwd = process.cwd(), env = {}, encoding = 'utf8' } = {}) {
-  const result = spawnSync(process.execPath, [findWranglerJs(), ...args], {
-    cwd,
-    env: { ...process.env, WRANGLER_HIDE_BANNER: 'true', ...env },
-    encoding,
-    stdio: encoding ? ['ignore', 'pipe', 'pipe'] : 'inherit',
-  });
-  if (result.error) throw result.error;
-  if (result.status !== 0) {
-    const stderr = (result.stderr || '').toString().trim();
-    throw new Error(`Wrangler failed (${result.status}): wrangler ${args.join(' ')}\n${stderr}`);
+export function runWrangler(args, { cwd = process.cwd(), env = {}, encoding = 'utf8', retries = 2 } = {}) {
+  let last;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    last = spawnSync(process.execPath, [findWranglerJs(), ...args], {
+      cwd,
+      env: { ...process.env, WRANGLER_HIDE_BANNER: 'true', ...env },
+      encoding,
+      stdio: encoding ? ['ignore', 'pipe', 'pipe'] : 'inherit',
+    });
+    if (!last.error && last.status === 0) return last.stdout || '';
+    if (attempt < retries) {
+      // Windows 上 Node 24 偶发 libuv 断言崩溃（STATUS_STACK_BUFFER_OVERRUN），重试即可恢复。
+      const until = Date.now() + 1500;
+      while (Date.now() < until) {}
+    }
   }
-  return result.stdout || '';
+  if (last.error) throw last.error;
+  const stderr = (last.stderr || '').toString().trim();
+  throw new Error(`Wrangler failed (${last.status}): wrangler ${args.join(' ')}\n${stderr}`);
 }

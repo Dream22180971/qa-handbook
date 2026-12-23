@@ -77,12 +77,23 @@ try {
 console.log('\n[4/6] Deploying backup Worker...');
 run(process.execPath, [wranglerJs, 'deploy'], { env: wranglerEnv });
 
+let backupError = null;
 console.log('\n[5/6] Snapshotting D1 stats into KV...');
-run(process.execPath, [path.join(REPO, 'scripts/backup-stats.mjs')], {
-  env: { ...wranglerEnv, WRANGLER_JS: wranglerJs },
-});
+try {
+  run(process.execPath, [path.join(REPO, 'scripts/backup-stats.mjs')], {
+    env: { ...wranglerEnv, WRANGLER_JS: wranglerJs },
+  });
+} catch (error) {
+  backupError = error;
+  console.error(`Stats snapshot failed (IndexNow still runs): ${error.message}`);
+}
 
 console.log('\n[6/6] Submitting sitemap URLs to IndexNow...');
 run(process.execPath, [path.join(REPO, 'scripts/indexnow.mjs')]);
 
-console.log('\nDeploy complete: Pages, backup Worker, D1 snapshot and IndexNow all finished.');
+if (backupError) {
+  console.error('\nDeploy finished with warnings: Pages and backup Worker are live, but the D1 snapshot failed. Run "npm run backup" to retry.');
+  process.exitCode = 1;
+} else {
+  console.log('\nDeploy complete: Pages, backup Worker, D1 snapshot and IndexNow all finished.');
+}
