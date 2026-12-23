@@ -526,7 +526,7 @@ const jsonLd = [
     }
 
     for (const section of sections) {
-      const hasVisible = Boolean(section.querySelector('.question-card:not(.is-hidden)') ?? section.querySelector('li:not(.is-hidden)'));
+      const hasVisible = Array.from(section.querySelectorAll('li')).some((li) => !li.classList.contains('is-hidden'));
       section.classList.toggle('is-hidden', !hasVisible);
     }
 
