@@ -1,0 +1,575 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { SITE } from '../../config';
+import { BANK_PARTS, BANK_SECTIONS, BANK_QUESTIONS } from '../../data/interview-bank';
+
+const pageUrl = new URL('/interview/bank/', SITE.url).href;
+
+const partStats = BANK_PARTS.map((part) => ({
+  ...part,
+  count: BANK_SECTIONS.filter((section) => section.part === part.id).reduce(
+    (sum, section) => sum + section.questions.length,
+    0,
+  ),
+  sections: BANK_SECTIONS.filter((section) => section.part === part.id),
+}));
+
+const aiTotal = partStats.filter((part) => part.id >= 3).reduce((sum, part) => sum + part.count, 0);
+const agentTotal = partStats.find((part) => part.id === 4)?.count ?? 0;
+
+const esc = (value: string) =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+const inline = (value: string) =>
+  esc(value)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+
+const NEW_MARK = '【2026】';
+const splitMark = (value: string) => {
+  const at = value.indexOf(NEW_MARK);
+  if (at === -1) return { text: value, fresh: false };
+  return { text: (value.slice(0, at) + value.slice(at + NEW_MARK.length)).trim(), fresh: true };
+};
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `2026 软件测试面试题库 · ${SITE.name}`,
+    url: pageUrl,
+    inLanguage: 'zh-CN',
+    description: `${BANK_QUESTIONS.length} 道软件测试面试题，覆盖测试基本功、进阶追问、AI 与大模型测试、Agent 专题；每题含考察点、参考答法、追问与扣分点。`,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: BANK_QUESTIONS.length,
+      itemListElement: BANK_SECTIONS.flatMap((section) =>
+        section.questions.map((question) => ({
+          '@type': 'ListItem',
+          name: splitMark(question.question).text,
+          url: `${pageUrl}#q-${question.id}`,
+        })),
+      ),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: BANK_QUESTIONS.slice(0, 20).map((question) => ({
+      '@type': 'Question',
+      name: splitMark(question.question).text,
+      acceptedAnswer: { '@type': 'Answer', text: question.answer },
+    })),
+  },
+];
+---
+
+<PageLayout
+  title="2026 软件测试面试题库"
+  eyebrow={`Interview Bank · ${BANK_QUESTIONS.length} 道题 · 4 部分 ${BANK_SECTIONS.length} 组`}
+  lead="从测试基本功到 AI 与 Agent 专项：每题给考察点、参考答法、面试官可能的追问和典型扣分。答案给的是回答骨架，请换成自己的项目说法；没做过的如实说。"
+  description={`2026 软件测试面试题库：${BANK_QUESTIONS.length} 道题，覆盖测试基本功、进阶追问、AI 与大模型测试、Agent 专题（${agentTotal} 道），含考察点、参考答法、追问与扣分点，支持搜索与筛选。`}
+  jsonLd={jsonLd}
+>
+  <div class="bank-page">
+    <div class="interview-summary" aria-label="题库概览">
+      <div><b>{BANK_QUESTIONS.length}</b><span>道题，按 4 部分 26 组组织</span></div>
+      <div><b>{aiTotal}</b><span>道 AI 与大模型 / Agent 相关（其中 Agent {agentTotal} 道）</span></div>
+      <div><b>{BANK_SECTIONS.length}</b><span>组专题，可搜索、可筛选、可展开</span></div>
+    </div>
+
+    <nav class="interview-jump" aria-label="页内导航">
+      <a href="#bank">查看题库</a>
+      <a href="/interview/">场景面试题与自评</a>
+      <a href="/practice/">返回实训中心</a>
+    </nav>
+
+    <section class="bank-controls" id="bank" aria-label="题库筛选">
+      <div class="bank-controls-row">
+        <label class="qb-search">
+          <span class="visually-hidden">搜索题目</span>
+          <input
+            type="search"
+            id="bank-search"
+            placeholder="搜索题目或答案关键词，如「幂等」「工具调用」「越权」"
+            autocomplete="off"
+          />
+        </label>
+        <div class="bank-tools">
+          <button class="btn btn-ghost btn-small" id="bank-expand" type="button">展开当前结果</button>
+          <button class="btn btn-ghost btn-small" id="bank-compact" type="button">紧凑排版</button>
+        </div>
+      </div>
+      <div class="bank-parts" role="group" aria-label="按部分筛选">
+        <button class="bank-part is-active" type="button" data-part="all">全部 {BANK_QUESTIONS.length}</button>
+        {partStats.map((part) => (
+          <button class="bank-part" type="button" data-part={String(part.id)}>{part.short} {part.count}</button>
+        ))}
+      </div>
+      <p class="bank-count" id="bank-count" aria-live="polite">当前显示 {BANK_QUESTIONS.length} 道题</p>
+      <p class="qb-empty" id="bank-empty" hidden>没有匹配的题目。可以换一个关键词，或点「全部」恢复所有题目。</p>
+    </section>
+
+    {partStats.map((part) => (
+      <section class="bank-part-block" data-tone={String(part.tone)} data-part={String(part.id)}>
+        <h2 class="bank-part-title">
+          <span class="kicker">{part.label}</span>
+          <em>{part.count} 道</em>
+        </h2>
+        {part.sections.map((section) => (
+          <section class="bank-section" id={`sec-${section.id}`}>
+            <h3 class="bank-section-title">
+              {section.title}
+              <em>{section.questions.length}</em>
+            </h3>
+            <p class="bank-section-lead">{section.lead}</p>
+            <ol class="question-list">
+              {section.questions.map((question) => (
+                <li>
+                  <details
+                    class="question-card"
+                    id={`q-${question.id}`}
+                    data-search={[
+                      question.question,
+                      question.focus,
+                      question.answer,
+                      question.followup,
+                      question.pitfall,
+                      section.title,
+                      part.short,
+                    ]
+                      .join(' ')
+                      .toLowerCase()}
+                  >
+                    <summary>
+                      <span class="q-number">{question.id.slice(1)}</span>
+                      <span class="q-summary-main">
+                        <h4>
+                          {splitMark(question.question).text}
+                          {splitMark(question.question).fresh && <span class="qb-new">{NEW_MARK.slice(1, -1)}</span>}
+                        </h4>
+                      </span>
+                      <span class="q-toggle" aria-hidden="true"></span>
+                    </summary>
+                    <div class="q-body">
+                      <p class="bank-focus"><span class="bank-lbl">考察点</span>{question.focus}</p>
+                      <p><span class="bank-lbl">参考答法</span><Fragment set:html={inline(question.answer)} /></p>
+                      <p class="bank-followup"><span class="bank-lbl">追问</span><Fragment set:html={inline(question.followup)} /></p>
+                      <p class="bank-pitfall"><span class="bank-lbl">扣分</span><Fragment set:html={inline(question.pitfall)} /></p>
+                    </div>
+                  </details>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+      </section>
+    ))}
+
+    <section class="bank-notes">
+      <h2>怎么用这份题库</h2>
+      <ul>
+        <li><strong>先看第四部分</strong>：AI 与 Agent 岗近两年的面试基本从这里开场；传统岗位重点看第一、二部分。</li>
+        <li><strong>答法不是逐字稿</strong>：它给的是「先说判断、再说做法、最后说边界」的骨架，面试时换成你项目里的真实数字与例子。</li>
+        <li><strong>被追问问住是正常的</strong>：每题的「追问」就是面试官会继续挖的地方，答不上来说明这块只是背过、没做过。</li>
+        <li><strong>「扣分」比「答法」更值得看</strong>：它列的是最常见的错误答法，避开这些比多背几道题有用。</li>
+      </ul>
+      <p class="tool-hint">
+        题库来自本地整理的历史面试资料与 2026 年公开面经、官方文档的整理，不保证押中任何公司的原题。涉及公司内部做法、具体阈值的答案，请按你所在业务的实际口径回答。
+      </p>
+    </section>
+  </div>
+</PageLayout>
+
+<style>
+  .bank-page {
+    padding-bottom: 2rem;
+  }
+
+  .bank-controls {
+    position: sticky;
+    top: 4.9rem;
+    z-index: 5;
+    margin: 1.6rem 0 1.2rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(8px);
+  }
+
+  .bank-controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+  }
+
+  .qb-search {
+    flex: 1 1 18rem;
+    min-width: 0;
+  }
+
+  .qb-search input {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.6rem;
+    background: var(--paper-2);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9rem;
+  }
+
+  .qb-search input:focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
+  }
+
+  .bank-tools {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .bank-parts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.7rem;
+  }
+
+  .bank-part {
+    padding: 0.28rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper-2);
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .bank-part:hover {
+    border-color: var(--line-strong);
+  }
+
+  .bank-part.is-active {
+    border-color: transparent;
+    background: var(--ink);
+    color: var(--lime);
+  }
+
+  :global([data-theme='dark']) .bank-part.is-active {
+    background: var(--lime);
+    color: #111512;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .bank-part.is-active {
+      background: var(--lime);
+      color: #111512;
+    }
+  }
+
+  .bank-count {
+    margin: 0.6rem 0 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  .qb-empty {
+    margin: 0.6rem 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .bank-part-block {
+    margin: 2.2rem 0 0;
+  }
+
+  .bank-part-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0 0 0.4rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--tone, var(--line));
+    font-size: 1.15rem;
+  }
+
+  .bank-part-title em {
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  .bank-section {
+    margin: 1.5rem 0 0;
+  }
+
+  .bank-section-title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin: 1.6rem 0 0.2rem;
+    padding-left: 0.7rem;
+    border-left: 3px solid var(--tone, var(--accent));
+    font-size: 1.02rem;
+  }
+
+  .bank-section-title em {
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  .bank-section-lead {
+    margin: 0 0 0.8rem 0.85rem;
+    color: var(--muted);
+    font-size: 0.83rem;
+    line-height: 1.7;
+  }
+
+  .q-summary-main h4 {
+    margin: 0;
+    font-size: 0.97rem;
+    font-weight: 800;
+    line-height: 1.66;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+
+  :global(.bank-page .question-card) {
+    scroll-margin-top: 13rem;
+  }
+
+  @media (max-width: 1000px) {
+    :global(.bank-page .question-card) {
+      scroll-margin-top: 7rem;
+    }
+  }
+
+  .bank-focus,
+  .bank-followup,
+  .bank-pitfall,
+  .q-body > p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.9rem;
+    line-height: 1.8;
+  }
+
+  .bank-followup {
+    padding: 0.5rem 0.7rem;
+    border-left: 2px solid var(--amber, var(--line-strong));
+    border-radius: 0 0.5rem 0.5rem 0;
+    background: var(--paper-2);
+  }
+
+  .bank-pitfall {
+    padding: 0.5rem 0.7rem;
+    border-left: 2px solid var(--seal, var(--line-strong));
+    border-radius: 0 0.5rem 0.5rem 0;
+    background: var(--paper-2);
+  }
+
+  .bank-lbl {
+    display: inline-block;
+    margin-right: 0.5rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: 0.35rem;
+    background: var(--paper-2);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    vertical-align: 1px;
+  }
+
+  .bank-focus .bank-lbl {
+    background: var(--accent-soft);
+    color: var(--accent-2);
+  }
+
+  .bank-pitfall .bank-lbl {
+    background: var(--seal-soft, var(--paper-2));
+    color: var(--seal-ink, var(--muted));
+  }
+
+  .qb-new {
+    display: inline-block;
+    margin-left: 0.35rem;
+    padding: 0.02rem 0.34rem;
+    border-radius: 0.32rem;
+    background: var(--accent-soft);
+    color: var(--accent-2);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    vertical-align: 1px;
+  }
+
+  .q-body code {
+    padding: 0.05rem 0.3rem;
+    border: 1px solid var(--line);
+    border-radius: 0.3rem;
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+
+  .bank-notes {
+    margin: 2.6rem 0 0;
+    padding: 1.2rem 1.3rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--surface);
+  }
+
+  .bank-notes h2 {
+    margin: 0 0 0.6rem;
+    font-size: 1.05rem;
+  }
+
+  .bank-notes ul {
+    margin: 0;
+    padding-left: 1.1rem;
+  }
+
+  .bank-notes li {
+    margin: 0.45em 0;
+    color: var(--ink-2);
+    font-size: 0.88rem;
+    line-height: 1.75;
+  }
+
+  .is-hidden {
+    display: none !important;
+  }
+
+  :global(body.bank-compact) .question-card > summary {
+    padding: 0.55rem 0.8rem;
+  }
+
+  :global(body.bank-compact) .q-body {
+    gap: 0.55rem;
+    padding: 0.7rem 0.9rem 0.8rem 3.2rem;
+  }
+
+  :global(body.bank-compact) .q-body p {
+    font-size: 0.845rem;
+    line-height: 1.7;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1000px) {
+    .bank-controls {
+      position: static;
+    }
+  }
+
+  @media (max-width: 720px) {
+
+    .bank-part-title {
+      font-size: 1.05rem;
+    }
+
+    :global(.q-body) {
+      padding-left: 1rem;
+    }
+  }
+</style>
+
+<script>
+  const searchInput = document.getElementById('bank-search') as HTMLInputElement | null;
+  const expandBtn = document.getElementById('bank-expand') as HTMLButtonElement | null;
+  const compactBtn = document.getElementById('bank-compact') as HTMLButtonElement | null;
+  const countEl = document.getElementById('bank-count');
+  const emptyEl = document.getElementById('bank-empty');
+  const partButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.bank-part'));
+  const partBlocks = Array.from(document.querySelectorAll<HTMLElement>('.bank-part-block'));
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('.bank-section'));
+
+  let activePart = 'all';
+
+  function cards(): HTMLElement[] {
+    return Array.from(document.querySelectorAll<HTMLElement>('.question-card'));
+  }
+
+  function applyFilter() {
+    const keyword = (searchInput?.value ?? '').trim().toLowerCase();
+    let visible = 0;
+
+    for (const card of cards()) {
+      const hay = card.dataset.search ?? '';
+      const inPart = activePart === 'all' || card.closest('.bank-part-block')?.getAttribute('data-part') === activePart;
+      const hit = inPart && (!keyword || hay.includes(keyword));
+      card.closest('li')?.classList.toggle('is-hidden', !hit);
+      if (hit) visible += 1;
+    }
+
+    for (const section of sections) {
+      const hasVisible = Boolean(section.querySelector('.question-card:not(.is-hidden)') ?? section.querySelector('li:not(.is-hidden)'));
+      section.classList.toggle('is-hidden', !hasVisible);
+    }
+
+    for (const block of partBlocks) {
+      const hasVisible = Array.from(block.querySelectorAll('li')).some((li) => !li.classList.contains('is-hidden'));
+      block.classList.toggle('is-hidden', !hasVisible);
+    }
+
+    if (countEl) countEl.textContent = `当前显示 ${visible} 道题`;
+    if (emptyEl) emptyEl.hidden = visible !== 0;
+  }
+
+  searchInput?.addEventListener('input', applyFilter);
+
+  for (const button of partButtons) {
+    button.addEventListener('click', () => {
+      activePart = button.dataset.part ?? 'all';
+      for (const other of partButtons) other.classList.toggle('is-active', other === button);
+      applyFilter();
+    });
+  }
+
+  expandBtn?.addEventListener('click', () => {
+    const list = cards().filter((card) => !card.closest('li')?.classList.contains('is-hidden'));
+    const anyClosed = list.some((card) => !(card as HTMLDetailsElement).open);
+    for (const card of list) (card as HTMLDetailsElement).open = anyClosed;
+    expandBtn.textContent = anyClosed ? '收起当前结果' : '展开当前结果';
+  });
+
+  compactBtn?.addEventListener('click', () => {
+    const on = document.body.classList.toggle('bank-compact');
+    compactBtn.textContent = on ? '舒适排版' : '紧凑排版';
+  });
+
+  function openHashTarget() {
+    const id = decodeURIComponent(window.location.hash.replace(/^#/, ''));
+    if (!id) return;
+    const target = document.getElementById(id);
+    if (!target || !target.classList.contains('question-card')) return;
+    (target as HTMLDetailsElement).open = true;
+    target.scrollIntoView({ block: 'start' });
+  }
+
+  openHashTarget();
+  window.addEventListener('hashchange', openHashTarget);
+</script>

@@ -52,6 +52,9 @@ export default defineConfig({
           priority = 0.6;
         } else if (url === `${SITE}/examples/`) {
           priority = 0.7;
+        } else if (url === `${SITE}/interview/bank/`) {
+          priority = 0.8;
+          changefreq = 'monthly';
         } else if (url === `${SITE}/about/` || url === `${SITE}/changelog/` || url === `${SITE}/support/`) {
           priority = 0.5;
         }

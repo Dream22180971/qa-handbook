@@ -9,6 +9,7 @@ import { TASKS } from '../data/tasks';
 import { LEARNING_PATHS, pathHours, pathChapterNumbers } from '../data/learning-paths';
 import { INTERVIEW_QUESTIONS, SELF_CHECK_IDS } from '../data/interview-questions';
 import { BUSINESS_SCENARIOS } from '../data/business-scenarios';
+import { BANK_SECTIONS, BANK_QUESTIONS } from '../data/interview-bank';
 
 export const GET: APIRoute = () => {
   const lines: string[] = [];
@@ -75,6 +76,13 @@ export const GET: APIRoute = () => {
     lines.push(`- [${question.question}](${abs(`/interview/#q-${question.id}`)})：${question.category} · ${question.difficulty}；${question.answer[0]}（关联：${question.chapters.map((n) => `第${n}章`).join('、')}）`);
   }
   lines.push('');
+  lines.push('## 面试题库（2026）');
+  lines.push('');
+  lines.push(`- [2026 软件测试面试题库](${abs('/interview/bank/')})：共 ${BANK_QUESTIONS.length} 道题，分 ${BANK_SECTIONS.length} 组；含测试基本功、进阶追问、AI 与大模型测试、Agent 专题；每题含考察点、参考答法、追问与扣分点。`);
+  for (const section of BANK_SECTIONS) {
+    lines.push(`- ${section.title}（${section.questions.length} 道）：${section.lead}`);
+  }
+  lines.push('');
   lines.push('## 业务场景测试专题');
   lines.push('');
   lines.push(`- [业务场景测试专题](${abs('/business/')})：按业务链路、风险地图、检查表与场景推演组织的高频业务测试专题。`);
@@ -122,6 +130,7 @@ export const GET: APIRoute = () => {
   lines.push(`- [教材地图](${abs('/learn/')})：含三条按背景学习路线、先修顺序与章节过关自查`);
   lines.push(`- [按任务找方法](${abs('/tasks/')})：${TASKS.length} 个测试任务入口，串联章节、AI 提示词、工具、模板与案例`);
   lines.push(`- [实训中心](${abs('/practice/')})：面试自测、业务场景专题与可运行实验项目`);
+  lines.push(`- [2026 软件测试面试题库](${abs('/interview/bank/')})：${BANK_QUESTIONS.length} 道题，含 AI 与大模型 ${BANK_QUESTIONS.length - BANK_SECTIONS.filter((s) => s.part <= 2).reduce((n, s) => n + s.questions.length, 0)} 道`);
   lines.push(`- [场景面试题与自评](${abs('/interview/')})：${INTERVIEW_QUESTIONS.length} 道场景题与 ${SELF_CHECK_IDS.length} 题本地自评`);
   lines.push(`- [业务场景测试专题](${abs('/business/')})：支付与订单、IM 与消息、SaaS 多租户`);
   lines.push(`- [Mini Order Lab 实验项目](${abs('/lab/')})：接口服务 + Playwright 自动化 + AI 评测集`);

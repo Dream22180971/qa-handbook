@@ -3,6 +3,7 @@ import PageLayout from '../../layouts/PageLayout.astro';
 import { INTERVIEW_QUESTIONS, SELF_CHECK_IDS } from '../../data/interview-questions';
 import { BUSINESS_SCENARIOS } from '../../data/business-scenarios';
 import { SITE } from '../../config';
+import { BANK_QUESTIONS } from '../../data/interview-bank';
 
 const riskCount = BUSINESS_SCENARIOS.reduce((sum, item) => sum + item.risks.length, 0);
 const checkCount = BUSINESS_SCENARIOS.reduce(
@@ -16,7 +17,7 @@ const modules = [
     tone: 'vol1',
     label: 'Interview Lab · 面试自测',
     title: '场景面试题与自评',
-    desc: '用 36 道真实工作场景题检查表达和判断，而不是背定义；先做 10 题本地自评找薄弱分类，再按分类刷完整题库。',
+    desc: '用真实工作场景题检查表达和判断，而不是背定义；先做 10 题本地自评找薄弱分类，再按分类刷完整题库。',
     bullets: [`${INTERVIEW_QUESTIONS.length} 道场景题 · 6 类能力`, `${SELF_CHECK_IDS.length} 题自评，结果只存当前浏览器`, '每题含参考思路、追问、扣分点与教材章节'],
     href: '/interview/',
     action: '去面试题库 →',
@@ -41,6 +42,16 @@ const modules = [
     href: '/lab/',
     action: '查看实验项目 →',
   },
+  {
+    n: '04',
+    tone: 'vol3',
+    label: 'Interview Bank · 完整题库',
+    title: '2026 软件测试面试题库',
+    desc: '按 4 部分 26 组整理的完整题库：测试基本功、进阶追问、AI 与大模型测试、Agent 专题，可以从头刷，也可以只补 AI 与 Agent。',
+    bullets: [`${BANK_QUESTIONS.length} 道题 · 4 部分 26 组`, '每题含考察点、参考答法、追问与扣分', '支持搜索、按部分筛选、一键展开与紧凑排版'],
+    href: '/interview/bank/',
+    action: '打开完整题库 →',
+  },
 ];
 
 const jsonLd = [
@@ -50,7 +61,7 @@ const jsonLd = [
     name: `实训中心 · ${SITE.name}`,
     url: new URL('/practice/', SITE.url).href,
     inLanguage: 'zh-CN',
-    description: `软件测试实训入口：${INTERVIEW_QUESTIONS.length} 道场景面试题与 ${SELF_CHECK_IDS.length} 题本地自评、${BUSINESS_SCENARIOS.length} 个业务场景测试专题，以及可运行的 Mini Order Lab 开源实验项目。`,
+    description: `软件测试实训入口：${INTERVIEW_QUESTIONS.length} 道场景面试题与 ${SELF_CHECK_IDS.length} 题本地自评、${BANK_QUESTIONS.length} 道完整面试题库、${BUSINESS_SCENARIOS.length} 个业务场景测试专题，以及可运行的 Mini Order Lab 开源实验项目。`,
     mainEntity: {
       '@type': 'ItemList',
       numberOfItems: modules.length,
@@ -69,13 +80,14 @@ const jsonLd = [
 <PageLayout
   title="实训中心"
   eyebrow="Practice · 面试、业务场景与实验"
-  lead="学完教材后，用三个实训入口把知识变成能说清、能查漏、能跑起来的能力：先做面试自评，再用业务专题串风险，最后下载开源实验项目动手验证。"
-  description="软件测试实训中心：36 道场景面试题与 10 题本地自评、支付订单/IM 消息/SaaS 多租户三个业务场景测试专题，以及可运行的 Mini Order Lab（接口服务 + Playwright 自动化 + AI 评测集）。"
+  lead="学完教材后，用四个实训入口把知识变成能说清、能查漏、能跑起来的能力：先做面试自评，再刷完整题库，用业务专题串风险，最后下载开源实验项目动手验证。"
+  description={`软件测试实训中心：${INTERVIEW_QUESTIONS.length} 道场景面试题与 ${SELF_CHECK_IDS.length} 题本地自评、${BANK_QUESTIONS.length} 道完整面试题库、支付订单/IM 消息/SaaS 多租户三个业务场景测试专题，以及可运行的 Mini Order Lab（接口服务 + Playwright 自动化 + AI 评测集）。`}
   jsonLd={jsonLd}
 >
   <div class="practice-page">
     <div class="practice-summary" aria-label="实训内容概览">
       <div><b>{INTERVIEW_QUESTIONS.length}</b><span>道场景面试题，覆盖 6 类能力</span></div>
+      <div><b>{BANK_QUESTIONS.length}</b><span>道完整面试题库，含 AI 与 Agent 专项</span></div>
       <div><b>{BUSINESS_SCENARIOS.length}</b><span>个业务场景测试专题，含风险地图与检查表</span></div>
       <div><b>1</b><span>个可运行开源实验项目，接口 + E2E + AI 评测</span></div>
     </div>

@@ -10,6 +10,7 @@ import { TASKS } from '../data/tasks';
 import { LEARNING_PATHS, pathHours, pathChapterNumbers } from '../data/learning-paths';
 import { INTERVIEW_QUESTIONS } from '../data/interview-questions';
 import { BUSINESS_SCENARIOS } from '../data/business-scenarios';
+import { BANK_SECTIONS, BANK_QUESTIONS } from '../data/interview-bank';
 
 const PATH_SEARCH_ALIASES: Record<string, string> = {
   'zero-to-qa': '零基础转行 零基础入门 转行学测试',
@@ -108,6 +109,17 @@ export const GET: APIRoute = async () => {
     });
   }
 
+  for (const section of BANK_SECTIONS) {
+    for (const question of section.questions) {
+      items.push({
+        type: '面试题',
+        title: question.question.replace('【2026】', '').trim(),
+        url: `/interview/bank/#q-${question.id}`,
+        text: `面试题 笔试题 八股 ${section.title} 考察点 ${question.focus} 参考答法 ${question.answer} 追问 ${question.followup} 扣分 ${question.pitfall}`,
+      });
+    }
+  }
+
   for (const scenario of BUSINESS_SCENARIOS) {
     items.push({
       type: '业务场景',
@@ -141,6 +153,12 @@ export const GET: APIRoute = async () => {
       title: '实训中心',
       url: '/practice/',
       text: '实训中心 面试自测 场景面试题 题库 本地自评 业务场景专题 支付 订单 IM 消息 SaaS 多租户 检查表 实验项目 Mini Order Lab 接口测试 Playwright AI 评测 开源',
+    },
+    {
+      type: '页面',
+      title: '2026 软件测试面试题库',
+      url: '/interview/bank/',
+      text: `面试题库 笔试题 软件测试面试题 测试基本功 用例设计 缺陷管理 接口测试 数据库 SQL Linux 自动化 性能 移动端 安全 测试报告 进阶 框架 可观测性 分布式 一致性 AI 大模型 提示词 评测集 LLM-as-judge RAG Agent 工具调用 记忆 越权 注入 MCP 共 ${BANK_QUESTIONS.length} 道`,
     },
     {
       type: '页面',

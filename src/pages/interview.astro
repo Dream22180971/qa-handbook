@@ -1,6 +1,7 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
 import { SITE } from '../config';
+import { BANK_QUESTIONS } from '../data/interview-bank';
 import { chapterByNumber, chapterHref } from '../data/chapters';
 import {
   INTERVIEW_CATEGORIES,
@@ -52,6 +53,7 @@ const jsonLd = [
     <nav class="interview-jump" aria-label="页内导航">
       <a href="#selfcheck">先做 10 题自评</a>
       <a href="#question-bank">查看全部题库</a>
+      <a href="/interview/bank/">完整面试题库（{BANK_QUESTIONS.length} 道）</a>
       <a href="/practice/">返回实训中心</a>
     </nav>
 
