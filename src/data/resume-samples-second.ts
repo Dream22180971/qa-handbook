@@ -165,7 +165,7 @@ export const SECOND_SAMPLES: Record<string, SecondSample> = {
       basic: {
         name: '顾安然',
         target: '软件测试工程师（功能测试）',
-        status: '在职，考虑转行 · 1 个月内到岗',
+        status: '3 年财务经验 · 考虑转行 · 1 个月内到岗',
         phone: '134 0000 0000',
         email: 'gu.anran@example.com',
         city: '上海',
@@ -220,7 +220,7 @@ export const SECOND_SAMPLES: Record<string, SecondSample> = {
       basic: {
         name: '梁辰',
         target: '测试工程师 / 测试开发（运维背景）',
-        status: '在职，考虑转行 · 1 个月内到岗',
+        status: '6 年运维经验 · 考虑转行 · 1 个月内到岗',
         phone: '133 0000 0000',
         email: 'liang.chen@example.com',
         city: '杭州',
@@ -269,7 +269,7 @@ export const SECOND_SAMPLES: Record<string, SecondSample> = {
       basic: {
         name: '秦朗',
         target: '自动化测试工程师 / 测试开发工程师',
-        status: '在职，考虑机会',
+        status: '3 年经验 · 在职，考虑机会',
         phone: '138 0000 0000',
         email: 'qin.lang@example.com',
         city: '深圳',
@@ -318,7 +318,7 @@ export const SECOND_SAMPLES: Record<string, SecondSample> = {
       basic: {
         name: '罗青禾',
         target: '功能测试工程师',
-        status: '在职，考虑机会',
+        status: '2 年经验 · 在职，考虑机会',
         phone: '139 0000 0000',
         email: 'luo.qinghe@example.com',
         city: '南京',
@@ -367,7 +367,7 @@ export const SECOND_SAMPLES: Record<string, SecondSample> = {
       basic: {
         name: '唐予安',
         target: '性能测试工程师',
-        status: '在职，考虑机会',
+        status: '3 年经验 · 在职，考虑机会',
         phone: '135 0000 0000',
         email: 'tang.yuan@example.com',
         city: '广州',
@@ -416,7 +416,7 @@ export const SECOND_SAMPLES: Record<string, SecondSample> = {
       basic: {
         name: '江叙白',
         target: 'AI 评测工程师 / Agent 评测',
-        status: '在职，考虑机会',
+        status: '2 年经验 · 在职，考虑机会',
         phone: '137 0000 0000',
         email: 'jiang.xubai@example.com',
         city: '北京',
@@ -465,7 +465,7 @@ export const SECOND_SAMPLES: Record<string, SecondSample> = {
       basic: {
         name: '程景行',
         target: '测试经理 / 质量效能负责人',
-        status: '在职，考虑机会',
+        status: '9 年经验 · 在职，考虑机会',
         phone: '136 0000 0000',
         email: 'cheng.jingxing@example.com',
         city: '杭州',
@@ -505,7 +505,7 @@ export const SECOND_SAMPLES: Record<string, SecondSample> = {
       ],
       awards: [],
       selfEval:
-        '8 年测试经验、其中 5 年团队与质量体系建设经验，擅长在 ToB 复杂交付场景中把质量要求落到流程与检查单。希望继续在测试管理与质量效能方向发展。',
+        '9 年测试经验、其中 5 年团队与质量体系建设经验，擅长在 ToB 复杂交付场景中把质量要求落到流程与检查单。希望继续在测试管理与质量效能方向发展。',
     },
   },
 };

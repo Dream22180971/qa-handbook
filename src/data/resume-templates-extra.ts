@@ -33,12 +33,12 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
     samples: [
       {
         label: '示例 A',
-        hint: '1 年卡牌手游功能 + 兼容性',
+        hint: '2 年卡牌手游功能 + 兼容性',
         content: {
           basic: {
             name: '陆星野',
             target: '游戏测试工程师',
-            status: '1 年经验 · 在职，考虑机会',
+            status: '2 年经验 · 在职，考虑机会',
             phone: '132 0000 0000',
             email: 'lu.xingye@example.com',
             city: '上海',
@@ -78,17 +78,17 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '1 年手游功能测试经验，熟悉卡牌 RPG 版本节奏、兼容性与数值核对，习惯用视频与日志把问题描述清楚。希望继续积累多品类测试经验。',
+            '2 年手游功能测试经验，熟悉卡牌 RPG 版本节奏、兼容性与数值核对，习惯用视频与日志把问题描述清楚。希望继续积累多品类测试经验。',
         },
       },
       {
         label: '示例 B',
-        hint: '3 年竞技手游匹配、弱网与结算',
+        hint: '4 年竞技手游匹配、弱网与结算',
         content: {
           basic: {
             name: '宋清让',
             target: '游戏测试工程师',
-            status: '3 年经验 · 在职，考虑机会',
+            status: '4 年经验 · 在职，考虑机会',
             phone: '136 0000 0000',
             email: 'song.qingrang@example.com',
             city: '广州',
@@ -128,7 +128,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '3 年竞技类手游测试经验，熟悉匹配、对局与弱网场景，能从日志和抓包中整理时序证据。希望深耕游戏测试，补齐自动化与性能分析能力。',
+            '4 年竞技类手游测试经验，熟悉匹配、对局与弱网场景，能从日志和抓包中整理时序证据。希望深耕游戏测试，补齐自动化与性能分析能力。',
         },
       },
     ],
@@ -161,12 +161,12 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
     samples: [
       {
         label: '示例 A',
-        hint: '2 年甲方应用安全测试（Web / 小程序）',
+        hint: '3 年甲方应用安全测试（Web / 小程序）',
         content: {
           basic: {
             name: '秦墨',
             target: '应用安全测试工程师',
-            status: '2 年经验 · 在职，考虑机会',
+            status: '3 年经验 · 在职，考虑机会',
             phone: '135 0000 0000',
             email: 'qin.mo@example.com',
             city: '杭州',
@@ -206,17 +206,17 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '2 年应用安全测试经验，熟悉 Web 常见风险与手工验证，重视授权范围、复现证据与修复复测。希望继续做应用安全与 SDL 方向。',
+            '3 年应用安全测试经验，熟悉 Web 常见风险与手工验证，重视授权范围、复现证据与修复复测。希望继续做应用安全与 SDL 方向。',
         },
       },
       {
         label: '示例 B',
-        hint: '3 年乙方安服 / 渗透测试（授权项目）',
+        hint: '5 年乙方安服 / 渗透测试（授权项目）',
         content: {
           basic: {
             name: '罗一鸣',
             target: '渗透测试工程师',
-            status: '3 年经验 · 在职，考虑机会',
+            status: '5 年经验 · 在职，考虑机会',
             phone: '137 0000 0000',
             email: 'luo.yiming@example.com',
             city: '深圳',
@@ -256,7 +256,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '3 年渗透测试与安全服务经验，习惯先确认授权边界，再按漏洞验证、报告与复测闭环推进。希望转向甲方应用安全或继续深耕渗透方向。',
+            '5 年渗透测试与安全服务经验，习惯先确认授权边界，再按漏洞验证、报告与复测闭环推进。希望转向甲方应用安全或继续深耕渗透方向。',
         },
       },
     ],
@@ -288,12 +288,12 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
     samples: [
       {
         label: '示例 A',
-        hint: '2 年数仓报表与指标口径测试',
+        hint: '3 年数仓报表与指标口径测试',
         content: {
           basic: {
             name: '叶云舒',
             target: '数据测试工程师',
-            status: '2 年经验 · 在职，考虑机会',
+            status: '3 年经验 · 在职，考虑机会',
             phone: '135 0000 0000',
             email: 'ye.yunshu@example.com',
             city: '北京',
@@ -333,17 +333,17 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '2 年数仓与报表数据测试经验，关注指标口径、数据质量规则与批量任务异常。希望继续在数据测试与数据质量方向深入。',
+            '3 年数仓与报表数据测试经验，关注指标口径、数据质量规则与批量任务异常。希望继续在数据测试与数据质量方向深入。',
         },
       },
       {
         label: '示例 B',
-        hint: '3 年数据迁移与对账测试（百万级）',
+        hint: '4 年数据迁移与对账测试（百万级）',
         content: {
           basic: {
             name: '方清和',
             target: '数据测试工程师',
-            status: '3 年经验 · 在职，考虑机会',
+            status: '4 年经验 · 在职，考虑机会',
             phone: '133 0000 0000',
             email: 'fang.qinghe@example.com',
             city: '南京',
@@ -383,7 +383,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '3 年数据迁移与对账测试经验，熟悉字段映射、全量校验与差异复测。希望继续深耕数据质量与数据测试工程。',
+            '4 年数据迁移与对账测试经验，熟悉字段映射、全量校验与差异复测。希望继续深耕数据质量与数据测试工程。',
         },
       },
     ],
@@ -471,12 +471,12 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
       },
       {
         label: '示例 B',
-        hint: '9 年经验，质量效能负责人与 CI 门禁',
+        hint: '10 年经验，质量效能负责人与 CI 门禁',
         content: {
           basic: {
             name: '唐砚',
             target: '质量效能负责人 / QA Lead',
-            status: '9 年经验 · 在职，考虑机会',
+            status: '10 年经验 · 在职，考虑机会',
             phone: '138 0000 0000',
             email: 'tang.yan@example.com',
             city: '北京',
@@ -522,7 +522,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '9 年测试与质量效能经验，6 年测试开发、3 年带队，擅长用工程手段把质量门禁落到日常交付流程。希望继续在质量效能与测试管理复合方向发展。',
+            '10 年测试与质量效能经验，6 年测试开发、3 年带队，擅长用工程手段把质量门禁落到日常交付流程。希望继续在质量效能与测试管理复合方向发展。',
         },
       },
     ],
@@ -555,12 +555,12 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
     samples: [
       {
         label: 'Example A',
-        hint: 'QA Engineer · 2 years · e-commerce SaaS',
+        hint: 'QA Engineer · 4 years · e-commerce SaaS',
         content: {
           basic: {
             name: 'Yuchen Lin',
             target: 'QA Engineer (Manual + Automation)',
-            status: '2 years experience · Open to remote · Available in 4 weeks',
+            status: '4 years experience · Open to remote · Available in 4 weeks',
             phone: '+86 138 0000 0000',
             email: 'yuchen.lin@example.com',
             city: 'Shanghai, China (Remote OK)',
@@ -601,17 +601,17 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: ['ISTQB Certified Tester Foundation Level (2023)', 'CET-6 (560)'],
           selfEval:
-            'QA engineer with 2 years of experience testing checkout and subscription flows in a B2B SaaS product. Strong in test design and API regression automation; looking for a QA / SDET role with more automation ownership.',
+            'QA engineer with 4 years of experience testing checkout and subscription flows in a B2B SaaS product. Strong in test design and API regression automation; looking for a QA / SDET role with more automation ownership.',
         },
       },
       {
         label: 'Example B',
-        hint: 'SDET · 4 years · fintech · Java',
+        hint: 'SDET · 8 years · fintech · Java',
         content: {
           basic: {
             name: 'Mei Zhang',
             target: 'Software Development Engineer in Test (SDET)',
-            status: '4 years experience · Open to relocation',
+            status: '8 years experience · Open to relocation',
             phone: '+86 139 0000 0000',
             email: 'mei.zhang@example.com',
             city: 'Shenzhen, China',
@@ -652,7 +652,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: ['ISTQB Advanced Level – Test Automation Engineer (2021)'],
           selfEval:
-            'SDET with 4 years of experience building reliable API and UI automation for fintech products. Focused on test reliability, fast feedback in CI, and practical performance testing.',
+            'SDET with 8 years of experience building reliable API and UI automation for fintech products. Focused on test reliability, fast feedback in CI, and practical performance testing.',
         },
       },
     ],
@@ -684,12 +684,12 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
     samples: [
       {
         label: '示例 A',
-        hint: '3 年半电商业务测试 + 接口自动化落地',
+        hint: '4 年电商业务测试 + 接口自动化落地',
         content: {
           basic: {
             name: '顾行舟',
             target: '高级测试工程师',
-            status: '3 年经验 · 在职，考虑机会',
+            status: '4 年经验 · 在职，考虑机会',
             phone: '138 0000 0000',
             email: 'gu.xingzhou@example.com',
             city: '上海',
@@ -697,7 +697,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           },
           education: [
             {
-              time: '2017.09 – 2021.06',
+              time: '2018.09 – 2022.06',
               org: '华东信息工程学院',
               role: '软件工程 · 本科',
               detail: '主修课程：软件测试、数据库原理、计算机网络、Python 程序设计',
@@ -720,7 +720,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           work: [
             {
-              time: '2021.07 – 至今',
+              time: '2022.07 – 至今',
               org: '澄江科技（电商平台）',
               role: '高级测试工程师',
               detail:
@@ -735,7 +735,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '3 年半测试经验，从执行走向负责，能独立承担业务线测试方案与接口自动化落地。希望继续在高级测试与质量改进方向发展。',
+            '4 年测试经验，从执行走向负责，能独立承担业务线测试方案与接口自动化落地。希望继续在高级测试与质量改进方向发展。',
         },
       },
       {
@@ -753,7 +753,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           },
           education: [
             {
-              time: '2016.09 – 2020.06',
+              time: '2017.09 – 2021.06',
               org: '南湖理工学院',
               role: '计算机科学与技术 · 本科',
               detail: '主修课程：数据库系统、操作系统、计算机网络、Java 程序设计',
@@ -770,7 +770,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           work: [
             {
-              time: '2020.07 – 至今',
+              time: '2021.07 – 至今',
               org: '清源金科',
               role: '高级测试工程师',
               detail:
@@ -817,12 +817,12 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
     samples: [
       {
         label: '示例 A',
-        hint: '4 年接口自动化平台与 CI 质量门禁',
+        hint: '5 年接口自动化平台与 CI 质量门禁',
         content: {
           basic: {
             name: '江知寒',
             target: '测试开发工程师',
-            status: '4 年经验 · 在职，考虑机会',
+            status: '5 年经验 · 在职，考虑机会',
             phone: '136 0000 0000',
             email: 'jiang.zhihan@example.com',
             city: '北京',
@@ -862,7 +862,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '4 年测试开发经验，关注工具的实际使用率与维护成本，能用平台与门禁把质量要求落到交付流程中。希望继续深入测试平台与效能工程。',
+            '5 年测试开发经验，关注工具的实际使用率与维护成本，能用平台与门禁把质量要求落到交付流程中。希望继续深入测试平台与效能工程。',
         },
       },
       {
@@ -880,7 +880,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           },
           education: [
             {
-              time: '2016.09 – 2020.06',
+              time: '2017.09 – 2021.06',
               org: '南粤工业大学',
               role: '软件工程 · 本科',
               detail: '主修课程：面向对象程序设计、数据库、软件测试、计算机网络',
@@ -897,7 +897,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           work: [
             {
-              time: '2020.07 – 至今',
+              time: '2021.07 – 至今',
               org: '云帆移动',
               role: '高级测试开发工程师',
               detail:
@@ -1072,12 +1072,12 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
     samples: [
       {
         label: '示例 A',
-        hint: '3 年银行信贷与账务系统测试',
+        hint: '4 年银行信贷与账务系统测试',
         content: {
           basic: {
             name: '沈砚舟',
             target: '金融业务测试工程师',
-            status: '3 年经验 · 在职，考虑机会',
+            status: '4 年经验 · 在职，考虑机会',
             phone: '135 0000 0000',
             email: 'shen.yanzhou@example.com',
             city: '杭州',
@@ -1117,17 +1117,17 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: ['银行业专业人员职业资格（初级）'],
           selfEval:
-            '3 年银行信贷与账务系统测试经验，熟悉计息、批量与数据核对口径，重视测试数据脱敏与投产验证。希望继续深耕金融业务测试。',
+            '4 年银行信贷与账务系统测试经验，熟悉计息、批量与数据核对口径，重视测试数据脱敏与投产验证。希望继续深耕金融业务测试。',
         },
       },
       {
         label: '示例 B',
-        hint: '4 年保险核心承保、理赔与保全',
+        hint: '5 年保险核心承保、理赔与保全',
         content: {
           basic: {
             name: '温以宁',
             target: '金融业务测试工程师（保险核心）',
-            status: '4 年经验 · 在职，考虑机会',
+            status: '5 年经验 · 在职，考虑机会',
             phone: '138 0000 0000',
             email: 'wen.yining@example.com',
             city: '上海',
@@ -1167,7 +1167,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '4 年保险核心系统测试经验，熟悉承保、理赔与保全业务规则，擅长用决策表梳理复杂规则并做数据核对。希望继续在金融保险测试方向积累。',
+            '5 年保险核心系统测试经验，熟悉承保、理赔与保全业务规则，擅长用决策表梳理复杂规则并做数据核对。希望继续在金融保险测试方向积累。',
         },
       },
     ],
@@ -1199,12 +1199,12 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
     samples: [
       {
         label: '示例 A',
-        hint: '3 年支付网关、收单退款与渠道对接',
+        hint: '4 年支付网关、收单退款与渠道对接',
         content: {
           basic: {
             name: '梁知行',
             target: '支付测试工程师',
-            status: '3 年经验 · 在职，考虑机会',
+            status: '4 年经验 · 在职，考虑机会',
             phone: '136 0000 0000',
             email: 'liang.zhixing@example.com',
             city: '深圳',
@@ -1244,17 +1244,17 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '3 年支付测试经验，熟悉收单、退款、渠道对接与资金核对，关注幂等、一致性与异常处理。希望继续深耕支付与清结算测试。',
+            '4 年支付测试经验，熟悉收单、退款、渠道对接与资金核对，关注幂等、一致性与异常处理。希望继续深耕支付与清结算测试。',
         },
       },
       {
         label: '示例 B',
-        hint: '5 年清结算、对账与多币种计费',
+        hint: '6 年清结算、对账与多币种计费',
         content: {
           basic: {
             name: '苏澄',
             target: '支付 / 清结算测试工程师',
-            status: '5 年经验 · 在职，考虑机会',
+            status: '6 年经验 · 在职，考虑机会',
             phone: '139 0000 0000',
             email: 'su.cheng@example.com',
             city: '上海',
@@ -1294,7 +1294,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '5 年支付清结算测试经验，习惯从资金链路图出发设计差异场景，并用数据核对验证结论。希望继续在支付与清结算领域深耕。',
+            '6 年支付清结算测试经验，习惯从资金链路图出发设计差异场景，并用数据核对验证结论。希望继续在支付与清结算领域深耕。',
         },
       },
     ],
@@ -1376,12 +1376,12 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
       },
       {
         label: '示例 B',
-        hint: '4 年跨境电商履约与逆向退款',
+        hint: '5 年跨境电商履约与逆向退款',
         content: {
           basic: {
             name: '程以安',
             target: '电商测试工程师 / 履约方向',
-            status: '4 年经验 · 在职，考虑机会',
+            status: '5 年经验 · 在职，考虑机会',
             phone: '137 0000 0000',
             email: 'cheng.yian@example.com',
             city: '广州',
@@ -1421,7 +1421,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '4 年跨境电商履约与售后测试经验，熟悉多仓库存与逆向流程，擅长用数据核对发现状态不一致问题。希望继续在电商与履约测试方向深耕。',
+            '5 年跨境电商履约与售后测试经验，熟悉多仓库存与逆向流程，擅长用数据核对发现状态不一致问题。希望继续在电商与履约测试方向深耕。',
         },
       },
     ],
@@ -1503,12 +1503,12 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
       },
       {
         label: '示例 B',
-        hint: '4 年短视频播放器与音视频指标',
+        hint: '5 年短视频播放器与音视频指标',
         content: {
           basic: {
             name: '闻星河',
             target: '音视频测试工程师',
-            status: '4 年经验 · 在职，考虑机会',
+            status: '5 年经验 · 在职，考虑机会',
             phone: '138 0000 0000',
             email: 'wen.xinghe@example.com',
             city: '北京',
@@ -1548,7 +1548,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '4 年音视频与短视频测试经验，关注播放指标口径与多机型体验，能用自动化与数据对比验证改进。希望继续在音视频质量工程方向发展。',
+            '5 年音视频与短视频测试经验，关注播放指标口径与多机型体验，能用自动化与数据对比验证改进。希望继续在音视频质量工程方向发展。',
         },
       },
     ],
@@ -1630,12 +1630,12 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
       },
       {
         label: '示例 B',
-        hint: '4 年车身控制、CAN 总线与 HIL 台架',
+        hint: '5 年车身控制、CAN 总线与 HIL 台架',
         content: {
           basic: {
             name: '周砚',
             target: '车载测试工程师（车控方向）',
-            status: '4 年经验 · 在职，考虑机会',
+            status: '5 年经验 · 在职，考虑机会',
             phone: '137 0000 0000',
             email: 'zhou.yan@example.com',
             city: '重庆',
@@ -1675,7 +1675,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '4 年车身控制与车载网络测试经验，熟悉 CAN 总线、诊断与台架验证，关注信号与时序问题。希望继续在车载测试与智能汽车质量方向发展。',
+            '5 年车身控制与车载网络测试经验，熟悉 CAN 总线、诊断与台架验证，关注信号与时序问题。希望继续在车载测试与智能汽车质量方向发展。',
         },
       },
     ],
@@ -1757,12 +1757,12 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
       },
       {
         label: '示例 B',
-        hint: '4 年健康管理软件与体检报告校验',
+        hint: '5 年健康管理软件与体检报告校验',
         content: {
           basic: {
             name: '顾清河',
             target: '医疗软件测试工程师',
-            status: '4 年经验 · 在职，考虑机会',
+            status: '5 年经验 · 在职，考虑机会',
             phone: '136 0000 0000',
             email: 'gu.qinghe@example.com',
             city: '苏州',
@@ -1802,7 +1802,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '4 年医疗健康软件测试经验，关注数据准确性、风险分析与可追溯记录，能配合体系审核整理测试文档。希望继续在医疗软件质量方向发展。',
+            '5 年医疗健康软件测试经验，关注数据准确性、风险分析与可追溯记录，能配合体系审核整理测试文档。希望继续在医疗软件质量方向发展。',
         },
       },
     ],
@@ -1884,12 +1884,12 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
       },
       {
         label: '示例 B',
-        hint: '4 年边缘网关与云平台联调、批量升级',
+        hint: '5 年边缘网关与云平台联调、批量升级',
         content: {
           basic: {
             name: '方砚',
             target: '物联网测试工程师',
-            status: '4 年经验 · 在职，考虑机会',
+            status: '5 年经验 · 在职，考虑机会',
             phone: '137 0000 0000',
             email: 'fang.yan@example.com',
             city: '杭州',
@@ -1929,7 +1929,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '4 年工业物联网与云平台测试经验，熟悉设备通信、离线补传与批量升级场景，能用脚本提升联调与回归效率。希望继续在物联网质量方向深耕。',
+            '5 年工业物联网与云平台测试经验，熟悉设备通信、离线补传与批量升级场景，能用脚本提升联调与回归效率。希望继续在物联网质量方向深耕。',
         },
       },
     ],
@@ -2011,12 +2011,12 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
       },
       {
         label: '示例 B',
-        hint: '4 年私有化部署、升级回滚与开放 API',
+        hint: '5 年私有化部署、升级回滚与开放 API',
         content: {
           basic: {
             name: '程知行',
             target: 'ToB SaaS 测试工程师 / 交付质量',
-            status: '4 年经验 · 在职，考虑机会',
+            status: '5 年经验 · 在职，考虑机会',
             phone: '138 0000 0000',
             email: 'cheng.zhixing@example.com',
             city: '北京',
@@ -2056,7 +2056,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '4 年 ToB 软件测试与私有化交付经验，擅长复杂配置、升级回滚与接口验证，注重交付可复制性。希望继续在 ToB 质量与交付方向深耕。',
+            '5 年 ToB 软件测试与私有化交付经验，擅长复杂配置、升级回滚与接口验证，注重交付可复制性。希望继续在 ToB 质量与交付方向深耕。',
         },
       },
     ],
@@ -2138,12 +2138,12 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
       },
       {
         label: '示例 B',
-        hint: '4 年 TMS 运输、计费规则与异常件',
+        hint: '5 年 TMS 运输、计费规则与异常件',
         content: {
           basic: {
             name: '贺清和',
             target: '物流测试工程师（TMS / 履约）',
-            status: '4 年经验 · 在职，考虑机会',
+            status: '5 年经验 · 在职，考虑机会',
             phone: '137 0000 0000',
             email: 'he.qinghe@example.com',
             city: '上海',
@@ -2183,7 +2183,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '4 年物流 TMS 与履约测试经验，熟悉运费计费、异常件与状态流转验证，习惯用数据比对确认结果。希望继续在物流供应链质量方向发展。',
+            '5 年物流 TMS 与履约测试经验，熟悉运费计费、异常件与状态流转验证，习惯用数据比对确认结果。希望继续在物流供应链质量方向发展。',
         },
       },
     ],
@@ -2215,12 +2215,12 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
     samples: [
       {
         label: '示例 A',
-        hint: '3 年政务系统信创环境适配与数据库迁移',
+        hint: '4 年政务系统信创环境适配与数据库迁移',
         content: {
           basic: {
             name: '严清和',
             target: '信创适配测试工程师',
-            status: '3 年经验 · 在职，考虑机会',
+            status: '4 年经验 · 在职，考虑机会',
             phone: '136 0000 0000',
             email: 'yan.qinghe@example.com',
             city: '北京',
@@ -2260,17 +2260,17 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '3 年政企系统信创适配测试经验，熟悉国产软硬件环境下的兼容、迁移与验收测试。希望继续在信创与政企质量保障方向发展。',
+            '4 年政企系统信创适配测试经验，熟悉国产软硬件环境下的兼容、迁移与验收测试。希望继续在信创与政企质量保障方向发展。',
         },
       },
       {
         label: '示例 B',
-        hint: '5 年政企项目验收与等保整改测试',
+        hint: '6 年政企项目验收与等保整改测试',
         content: {
           basic: {
             name: '江砚',
             target: '测试工程师 / 政企项目质量',
-            status: '5 年经验 · 在职，考虑机会',
+            status: '6 年经验 · 在职，考虑机会',
             phone: '138 0000 0000',
             email: 'jiang.yan@example.com',
             city: '南京',
@@ -2310,7 +2310,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '5 年政企项目测试与验收经验，熟悉等保整改、权限与验收流程，能独立负责项目质量与测试文档。希望继续在政企与信创质量方向深耕。',
+            '6 年政企项目测试与验收经验，熟悉等保整改、权限与验收流程，能独立负责项目质量与测试文档。希望继续在政企与信创质量方向深耕。',
         },
       },
     ],
@@ -2392,12 +2392,12 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
       },
       {
         label: '示例 B',
-        hint: '4 年直播课、题库考试与续费营销',
+        hint: '5 年直播课、题库考试与续费营销',
         content: {
           basic: {
             name: '顾书宁',
             target: '在线教育测试工程师',
-            status: '4 年经验 · 在职，考虑机会',
+            status: '5 年经验 · 在职，考虑机会',
             phone: '137 0000 0000',
             email: 'gu.shuning@example.com',
             city: '上海',
@@ -2437,7 +2437,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '4 年在线教育测试经验，熟悉直播课、题库考试与续费链路，关注弱网体验与学习数据一致性。希望继续深耕教育行业质量保障。',
+            '5 年在线教育测试经验，熟悉直播课、题库考试与续费链路，关注弱网体验与学习数据一致性。希望继续深耕教育行业质量保障。',
         },
       },
     ],
@@ -2519,12 +2519,12 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
       },
       {
         label: '示例 B',
-        hint: '4 年社交 App 私信消息、推荐与风控',
+        hint: '5 年社交 App 私信消息、推荐与风控',
         content: {
           basic: {
             name: '齐星河',
             target: '社交测试工程师',
-            status: '4 年经验 · 在职，考虑机会',
+            status: '5 年经验 · 在职，考虑机会',
             phone: '137 0000 0000',
             email: 'qi.xinghe@example.com',
             city: '深圳',
@@ -2564,7 +2564,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '4 年社交 App 测试经验，熟悉消息同步、推荐与风控规则验证，关注多端一致性与异常场景。希望继续在社交平台质量方向深耕。',
+            '5 年社交 App 测试经验，熟悉消息同步、推荐与风控规则验证，关注多端一致性与异常场景。希望继续在社交平台质量方向深耕。',
         },
       },
     ],
@@ -2596,12 +2596,12 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
     samples: [
       {
         label: '示例 A',
-        hint: '3 年运营商套餐计费与月结出账',
+        hint: '4 年运营商套餐计费与月结出账',
         content: {
           basic: {
             name: '周知远',
             target: '通信业务测试工程师',
-            status: '3 年经验 · 在职，考虑机会',
+            status: '4 年经验 · 在职，考虑机会',
             phone: '135 0000 0000',
             email: 'zhou.zhiyuan@example.com',
             city: '北京',
@@ -2641,17 +2641,17 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '3 年运营商计费与套餐业务测试经验，熟悉计费规则、批量出账与数据核对。希望继续在通信业务质量保障方向发展。',
+            '4 年运营商计费与套餐业务测试经验，熟悉计费规则、批量出账与数据核对。希望继续在通信业务质量保障方向发展。',
         },
       },
       {
         label: '示例 B',
-        hint: '5 年 BOSS 渠道受理与客服工单',
+        hint: '6 年 BOSS 渠道受理与客服工单',
         content: {
           basic: {
             name: '何清远',
             target: '通信业务测试工程师',
-            status: '5 年经验 · 在职，考虑机会',
+            status: '6 年经验 · 在职，考虑机会',
             phone: '136 0000 0000',
             email: 'he.qingyuan@example.com',
             city: '南京',
@@ -2691,7 +2691,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '5 年通信运营商业务支撑系统测试经验，熟悉渠道受理与客服工单流程，关注跨系统一致性与幂等。希望继续在通信与政企系统质量方向深耕。',
+            '6 年通信运营商业务支撑系统测试经验，熟悉渠道受理与客服工单流程，关注跨系统一致性与幂等。希望继续在通信与政企系统质量方向深耕。',
         },
       },
     ],
@@ -2773,12 +2773,12 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
       },
       {
         label: '示例 B',
-        hint: '5 年 SCADA 现场联调与权限审计',
+        hint: '6 年 SCADA 现场联调与权限审计',
         content: {
           basic: {
             name: '程砚舟',
             target: '工控测试工程师',
-            status: '5 年经验 · 在职，考虑机会',
+            status: '6 年经验 · 在职，考虑机会',
             phone: '137 0000 0000',
             email: 'cheng.yanzhou@example.com',
             city: '西安',
@@ -2818,7 +2818,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '5 年工控 SCADA 与现场联调测试经验，熟悉点位读写、权限审计与异常恢复验证。希望继续在工业控制与能源安全方向深耕。',
+            '6 年工控 SCADA 与现场联调测试经验，熟悉点位读写、权限审计与异常恢复验证。希望继续在工业控制与能源安全方向深耕。',
         },
       },
     ],
@@ -2850,12 +2850,12 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
     samples: [
       {
         label: '示例 A',
-        hint: '3 年高可靠嵌入式软件系统测试（脱敏）',
+        hint: '4 年高可靠嵌入式软件系统测试（脱敏）',
         content: {
           basic: {
             name: '沈以清',
             target: '高可靠软件测试工程师',
-            status: '3 年经验 · 在职，考虑机会',
+            status: '4 年经验 · 在职，考虑机会',
             phone: '135 0000 0000',
             email: 'shen.yiqing@example.com',
             city: '成都',
@@ -2895,17 +2895,17 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '3 年航电软件系统测试经验，习惯按规范编写可追溯的测试用例与记录，重视证据与版本管理。希望继续在航空航天与高可靠软件测试方向发展。',
+            '4 年航电软件系统测试经验，习惯按规范编写可追溯的测试用例与记录，重视证据与版本管理。希望继续在航空航天与高可靠软件测试方向发展。',
         },
       },
       {
         label: '示例 B',
-        hint: '5 年嵌入式单元、集成测试与标准化文档',
+        hint: '6 年嵌入式单元、集成测试与标准化文档',
         content: {
           basic: {
             name: '韩知远',
             target: '嵌入式软件测试工程师',
-            status: '5 年经验 · 在职，考虑机会',
+            status: '6 年经验 · 在职，考虑机会',
             phone: '137 0000 0000',
             email: 'han.zhiyuan@example.com',
             city: '北京',
@@ -2945,7 +2945,7 @@ export const EXTRA_TEMPLATES: ResumeTemplate[] = [
           ],
           awards: [],
           selfEval:
-            '5 年嵌入式软件测试经验，熟悉目标板测试、故障注入与标准化测试文档，重视过程规范与证据闭环。希望继续在航空航天与高可靠嵌入式测试领域深耕。',
+            '6 年嵌入式软件测试经验，熟悉目标板测试、故障注入与标准化测试文档，重视过程规范与证据闭环。希望继续在航空航天与高可靠嵌入式测试领域深耕。',
         },
       },
     ],

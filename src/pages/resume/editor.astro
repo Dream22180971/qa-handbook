@@ -7,6 +7,20 @@ import {
   RESUME_SECTION_META,
 } from '../../data/resume-templates';
 
+const TEMPLATE_GROUPS = [
+  { label: '应届生', audience: '应届生' },
+  { label: '转行', audience: '转行' },
+  { label: '社招 · 1–3 年', audience: '社招' },
+  { label: '进阶 · 3–5 年', audience: '进阶' },
+  { label: '资深 · 5–10 年', audience: '资深' },
+  { label: '专项 · 安全 / 数据', audience: '专项' },
+  { label: '行业 · 16 类', audience: '行业' },
+  { label: '英文', audience: '英文' },
+].map((group) => ({
+  ...group,
+  templates: RESUME_TEMPLATES.filter((tpl) => tpl.audience === group.audience),
+}));
+
 const payload = {
   templates: RESUME_TEMPLATES.map((tpl) => ({
     id: tpl.id,
@@ -71,8 +85,12 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
             <a class="rse-link" href="/resume/">全部模板与说明</a>
           </div>
           <select id="rse-template-select" class="rse-select">
-            {RESUME_TEMPLATES.map((tpl) => (
-              <option value={tpl.id}>{tpl.name}</option>
+            {TEMPLATE_GROUPS.map((group) => (
+              <optgroup label={group.label}>
+                {group.templates.map((tpl) => (
+                  <option value={tpl.id}>{tpl.name}</option>
+                ))}
+              </optgroup>
             ))}
           </select>
           <p class="rse-hint" id="rse-template-summary"></p>

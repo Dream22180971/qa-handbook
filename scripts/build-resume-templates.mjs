@@ -97,23 +97,61 @@ function buildMarkdown(template) {
   n += 1;
   lines.push(`## ${SECTION_ORDINALS[n]}、投递前自查`);
   lines.push('');
-  lines.push('- [ ] 所有学校、公司、时间、项目与数字都真实可核对，没有把练习写成工作经历');
-  lines.push('- [ ] 每条经历写清了「做了什么 + 方法或工具 + 结果或证据」');
-  lines.push('- [ ] 没有「精通」「零缺陷」「保证通过」等无法证实的表述');
+  lines.push('- [ ] 所有学校、公司、时间、项目与数字真实可核对，没有把练习写成工作经历');
   lines.push('- [ ] 项目已脱敏：没有客户名、内网地址、账号、密钥和真实用户数据');
-  lines.push('- [ ] 手机号、邮箱、作品链接可正常打开；PDF 文件名为「姓名-求职方向-简历.pdf」');
-  lines.push('- [ ] 对照目标岗位 JD 调整了前 1/3 的内容顺序，技能与项目能互相印证');
+  for (const item of tpl.checks ?? []) lines.push(`- [ ] ${item}`);
+  lines.push('');
+  lines.push('> 通用写法与完整自查清单见[简历模板页的写作原则与投递前自查](/resume/#checklist-title)。');
   lines.push('');
   n += 1;
   lines.push(`## ${SECTION_ORDINALS[n]}、相关入口`);
   lines.push('');
   lines.push(`- [用这个模板在线编辑](/resume/editor/?template=${tpl.id})：实时预览，可切换版式与配色，打印 / 另存为 PDF，或导出 Markdown`);
   lines.push(`- [下载空白 Word 模板](/resources/${tpl.id}.docx)：占位符版本，适合在 Word 中填写后导出 PDF`);
+  for (const link of tpl.related ?? []) {
+    lines.push(`- [${link.label}](${link.href})：对口延伸阅读，补齐简历里容易被追问的知识点`);
+  }
   lines.push('- [全部简历模板与写作建议](/resume/)');
   lines.push('- [第 19 章 简历、面试与作品集](/learn/19-resume-interview-portfolio/)');
   lines.push('');
   return lines.join('\n');
 }
+
+// 内容统一以 2026.12 为年限基准：防止「N 年经验」与工作起始时间再次矛盾。
+const SAMPLE_AS_OF = 2026 + 11 / 12;
+function assertSampleConsistency(tpl) {
+  if (!tpl.checks || tpl.checks.length < 2) {
+    throw new Error(`${tpl.id}: 缺少至少 2 条岗位专属自查项`);
+  }
+  if (!tpl.related || tpl.related.length < 1) {
+    throw new Error(`${tpl.id}: 缺少对口延伸阅读章节`);
+  }
+  for (const sample of tpl.samples) {
+    const status = sample.content.basic.status || '';
+    if (/应届|在读|届/.test(status)) continue;
+    const statusYear = status.match(/(\d+)\s*年/) || status.match(/(\d+)\s*years?/i);
+    if (!statusYear) {
+      throw new Error(`${tpl.id} / ${sample.label}: status 缺少经验年限（${status}）`);
+    }
+    const starts = sample.content.work
+      .map((w) => String(w.time || '').match(/^(\d{4})\.(\d{2})/))
+      .filter(Boolean)
+      .map((m) => Number(m[1]) + (Number(m[2]) - 1) / 12);
+    if (!starts.length) continue;
+    const actual = SAMPLE_AS_OF - Math.min(...starts);
+    const stated = Number(statusYear[1]);
+    if (Math.abs(actual - stated) > 0.6) {
+      throw new Error(`${tpl.id} / ${sample.label}: 标注 ${stated} 年，实际 ${actual.toFixed(1)} 年`);
+    }
+    const selfHead = String(sample.content.selfEval || '').slice(0, 70);
+    const selfYear = selfHead.match(/(\d+)\s*年/) || selfHead.match(/with\s+(\d+)\s+years/i);
+    if (selfYear && Math.abs(actual - Number(selfYear[1])) > 0.6) {
+      throw new Error(`${tpl.id} / ${sample.label}: 自我评价写 ${selfYear[1]} 年，实际 ${actual.toFixed(1)} 年`);
+    }
+  }
+}
+
+RESUME_TEMPLATES.forEach(assertSampleConsistency);
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
 for (const tpl of RESUME_TEMPLATES) {

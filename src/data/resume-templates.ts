@@ -7,6 +7,7 @@
  */
 import { EXTRA_TEMPLATES } from './resume-templates-extra.ts';
 import { SECOND_SAMPLES } from './resume-samples-second.ts';
+import { RESUME_TEMPLATE_CHECKS, RESUME_TEMPLATE_RELATED } from './resume-extras.ts';
 
 export type ResumeSectionId = 'education' | 'work' | 'projects' | 'skills' | 'awards' | 'selfEval';
 
@@ -67,6 +68,8 @@ export interface ResumeTemplate {
   sections: ResumeSectionDef[];
   tips: string[];
   samples: ResumeSample[];
+  checks?: string[];
+  related?: { label: string; href: string }[];
   updated: string;
 }
 
@@ -80,12 +83,12 @@ export const RESUME_SECTION_META: Record<
 > = {
   education: {
     label: '教育背景',
-    guide: '按时间倒序写学校、专业、学历；应届生可补充与测试相关的课程、课程项目、GPA 或排名（有依据才写）。',
+    guide: '按时间倒序写学校、专业、学历；与岗位相关的课程、课程项目、GPA 或排名，有依据再写。',
     avoid: '不要把非全日制或培训经历写成统招学历；成绩排名没有依据就不写。',
   },
   work: {
     label: '工作经历',
-    guide: '每条写清「做了什么 + 用了什么方法或工具 + 结果或证据」；转行者如实写原岗位，把可迁移能力转译成测试听得懂的事实。',
+    guide: '每条写清「做了什么 + 用了什么方法或工具 + 结果或证据」；多段经历按时间倒序，写清你的个人职责。',
     avoid: '不要把课程练习或自学项目写成公司任职经历；不要夸大职责或结果。',
   },
   projects: {
@@ -95,7 +98,7 @@ export const RESUME_SECTION_META: Record<
   },
   skills: {
     label: '专业技能',
-    guide: '按「测试基础 / 工具 / 编程与自动化 / 其他」分组，只写能讲清、经得起追问的内容，区分了解、用过与熟练。',
+    guide: '按能力分组写，只写能讲清、经得起追问的内容，区分了解、用过与熟练；分组名称按目标岗位调整。',
     avoid: '不要写「精通」「零缺陷保障」等无法证实的表述；不要罗列没用过的工具。',
   },
   awards: {
@@ -398,7 +401,7 @@ const BASE_TEMPLATES: BaseResumeTemplate[] = [
       basic: {
         name: '苏晚晴',
         target: '软件测试工程师（功能测试）',
-        status: '在职，考虑转行 · 可 1 个月内到岗',
+        status: '7 年电商客服经验 · 考虑转行 · 可 1 个月内到岗',
         phone: '136 0000 0000',
         email: 'su.wanqing@example.com',
         city: '南京',
@@ -474,7 +477,7 @@ const BASE_TEMPLATES: BaseResumeTemplate[] = [
       basic: {
         name: '顾承远',
         target: '测试开发工程师 / 软件测试工程师',
-        status: '在职，考虑机会',
+        status: '3 年后端开发经验 · 在职，考虑机会',
         phone: '135 0000 0000',
         email: 'gu.chengyuan@example.com',
         city: '上海',
@@ -545,7 +548,7 @@ const BASE_TEMPLATES: BaseResumeTemplate[] = [
       basic: {
         name: '叶知秋',
         target: '自动化测试工程师 / 测试开发工程师',
-        status: '在职，考虑机会',
+        status: '3 年经验 · 在职，考虑机会',
         phone: '134 0000 0000',
         email: 'ye.zhiqiu@example.com',
         city: '杭州',
@@ -616,7 +619,7 @@ const BASE_TEMPLATES: BaseResumeTemplate[] = [
       basic: {
         name: '沈星野',
         target: '软件测试工程师',
-        status: '在职，考虑机会',
+        status: '3 年经验 · 在职，考虑机会',
         phone: '133 0000 0000',
         email: 'shen.xingye@example.com',
         city: '苏州',
@@ -656,7 +659,7 @@ const BASE_TEMPLATES: BaseResumeTemplate[] = [
       ],
       awards: [],
       selfEval:
-        '2 年会员与营销业务测试经验，能独立承担需求测试与上线验证，重视缺陷复现质量与数据一致性。希望在业务理解基础上继续补充接口自动化能力。',
+        '3 年会员与营销业务测试经验，能独立承担需求测试与上线验证，重视缺陷复现质量与数据一致性。希望在业务理解基础上继续补充接口自动化能力。',
     },
   },
   {
@@ -687,7 +690,7 @@ const BASE_TEMPLATES: BaseResumeTemplate[] = [
       basic: {
         name: '贺云帆',
         target: '性能与稳定性测试工程师',
-        status: '在职，考虑机会',
+        status: '3 年经验 · 在职，考虑机会',
         phone: '132 0000 0000',
         email: 'he.yunfan@example.com',
         city: '北京',
@@ -712,7 +715,7 @@ const BASE_TEMPLATES: BaseResumeTemplate[] = [
       ],
       work: [
         {
-          time: '2022.07 – 至今',
+          time: '2023.07 – 至今',
           org: '衡石网络',
           role: '性能测试工程师',
           detail:
@@ -758,7 +761,7 @@ const BASE_TEMPLATES: BaseResumeTemplate[] = [
       basic: {
         name: '温知微',
         target: 'AI 产品 / Agent 评测工程师',
-        status: '在职，考虑机会',
+        status: '3 年经验 · 在职，考虑机会',
         phone: '131 0000 0000',
         email: 'wen.zhiwei@example.com',
         city: '上海',
@@ -836,7 +839,7 @@ const BASE_TEMPLATES: BaseResumeTemplate[] = [
       basic: {
         name: '陆景行',
         target: '测试负责人 / 质量效能工程师',
-        status: '在职，考虑机会',
+        status: '7 年经验 · 在职，考虑机会',
         phone: '130 0000 0000',
         email: 'lu.jingxing@example.com',
         city: '深圳',
@@ -876,7 +879,7 @@ const BASE_TEMPLATES: BaseResumeTemplate[] = [
       ],
       awards: [],
       selfEval:
-        '8 年测试与质量相关经验，其中 4 年负责团队与发布质量。擅长把模糊的质量诉求落成可执行的规则与度量，同时避免指标失真。希望继续在质量效能与测试管理方向发展。',
+        '7 年测试与质量相关经验，其中 4 年负责团队与发布质量。擅长把模糊的质量诉求落成可执行的规则与度量，同时避免指标失真。希望继续在质量效能与测试管理方向发展。',
     },
   },
 ];
@@ -890,9 +893,15 @@ export const RESUME_TEMPLATES: ResumeTemplate[] = [
         { label: '示例 A', hint: FIRST_SAMPLE_HINTS[rest.id] ?? rest.stage, content: sample },
         ...(second ? [{ label: '示例 B', hint: second.hint, content: second.content }] : []),
       ],
+      checks: RESUME_TEMPLATE_CHECKS[rest.id] ?? [],
+      related: RESUME_TEMPLATE_RELATED[rest.id] ?? [],
     };
   }),
-  ...EXTRA_TEMPLATES,
+  ...EXTRA_TEMPLATES.map((tpl) => ({
+    ...tpl,
+    checks: RESUME_TEMPLATE_CHECKS[tpl.id] ?? [],
+    related: RESUME_TEMPLATE_RELATED[tpl.id] ?? [],
+  })),
 ];
 
 export function resumeById(id: string): ResumeTemplate | undefined {
