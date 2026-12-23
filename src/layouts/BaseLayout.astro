@@ -31,7 +31,9 @@ const {
   updated,
   crumb,
 } = Astro.props;
-const pageTitle = fullTitle ? title : `${title} · ${SITE.name}`;
+const TITLE_SUFFIX = ` · ${SITE.name}`;
+// 标题过长时不再追加站点后缀，避免搜索结果标题被截断。
+const pageTitle = fullTitle || title.length + TITLE_SUFFIX.length > 36 ? title : `${title}${TITLE_SUFFIX}`;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const crumbs = noindex ? null : breadcrumbJsonLd(Astro.url.pathname, crumb ?? title);
 const schemas = crumbs ? [...jsonLd, crumbs] : jsonLd;

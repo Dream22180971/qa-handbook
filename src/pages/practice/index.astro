@@ -2,6 +2,7 @@
 import PageLayout from '../../layouts/PageLayout.astro';
 import { INTERVIEW_QUESTIONS, SELF_CHECK_IDS } from '../../data/interview-questions';
 import { BUSINESS_SCENARIOS } from '../../data/business-scenarios';
+import { SITE } from '../../config';
 
 const riskCount = BUSINESS_SCENARIOS.reduce((sum, item) => sum + item.risks.length, 0);
 const checkCount = BUSINESS_SCENARIOS.reduce(
@@ -41,6 +42,28 @@ const modules = [
     action: '查看实验项目 →',
   },
 ];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `实训中心 · ${SITE.name}`,
+    url: new URL('/practice/', SITE.url).href,
+    inLanguage: 'zh-CN',
+    description: `软件测试实训入口：${INTERVIEW_QUESTIONS.length} 道场景面试题与 ${SELF_CHECK_IDS.length} 题本地自评、${BUSINESS_SCENARIOS.length} 个业务场景测试专题，以及可运行的 Mini Order Lab 开源实验项目。`,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: modules.length,
+      itemListElement: modules.map((item, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: item.title,
+        description: item.desc,
+        url: new URL(item.href, SITE.url).href,
+      })),
+    },
+  },
+];
 ---
 
 <PageLayout
@@ -48,6 +71,7 @@ const modules = [
   eyebrow="Practice · 面试、业务场景与实验"
   lead="学完教材后，用三个实训入口把知识变成能说清、能查漏、能跑起来的能力：先做面试自评，再用业务专题串风险，最后下载开源实验项目动手验证。"
   description="软件测试实训中心：36 道场景面试题与 10 题本地自评、支付订单/IM 消息/SaaS 多租户三个业务场景测试专题，以及可运行的 Mini Order Lab（接口服务 + Playwright 自动化 + AI 评测集）。"
+  jsonLd={jsonLd}
 >
   <div class="practice-page">
     <div class="practice-summary" aria-label="实训内容概览">

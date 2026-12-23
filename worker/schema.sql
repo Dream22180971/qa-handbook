@@ -1,5 +1,5 @@
 -- Chapter engagement stats (Cloudflare D1)
--- Existing KV counts were imported with views/likes_base preserving the 1024 baseline.
+-- 历史 KV 计数导入时保留了 1024 的展示基线；Worker 对外返回的是扣除基线后的真实计数。
 CREATE TABLE IF NOT EXISTS chapter_stats (
   slug TEXT PRIMARY KEY,
   views INTEGER NOT NULL DEFAULT 1024,

@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import { VOLUMES, CHAPTERS, PUBLISHED_CHAPTERS, chapterHref } from '../data/chapters';
 import { GLOSSARY } from '../data/glossary';
 import { TOOLS } from '../data/tools';
-import { RESOURCES, readerHref, readerKindOf } from '../data/resources';
+import { RESOURCES, readerKindOf, resourceLink } from '../data/resources';
 import { SITE } from '../config';
 import { CASES } from '../data/cases';
 import { TASKS } from '../data/tasks';
@@ -67,7 +67,7 @@ export const GET: APIRoute = async () => {
     items.push({
       type: '资料',
       title: resource.name,
-      url: readable ? readerHref(resource) : '/resources/',
+      url: resourceLink(resource),
       text: `${resource.category}：${resource.description}${readable ? ' 在线阅读 复制 下载 切换' : ''}`,
     });
   }

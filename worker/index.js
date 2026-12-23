@@ -1,5 +1,7 @@
-const INITIAL_VIEWS = 1024;
-const INITIAL_LIKES = 1024;
+// 历史 KV 迁移时带入了 1024 的展示基线，D1 中保留原始值，
+// 对外只返回扣除基线后的真实计数，避免把固定基线当成阅读量。
+const BASELINE_VIEWS = 1024;
+const BASELINE_LIKES = 1024;
 const BACKUP_PREFIX = 'qa:backup:stats:';
 const BACKUP_RETENTION_SECONDS = 90 * 24 * 60 * 60;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,79}$/;
@@ -113,15 +115,15 @@ async function readStats(db, slug, visitorId) {
   if (!row) {
     return {
       slug,
-      views: INITIAL_VIEWS,
-      likes: INITIAL_LIKES,
+      views: 0,
+      likes: 0,
       liked: false,
     };
   }
   return {
     slug,
-    views: Number(row.views),
-    likes: Number(row.likes),
+    views: Math.max(0, Number(row.views) - BASELINE_VIEWS),
+    likes: Math.max(0, Number(row.likes) - BASELINE_LIKES),
     liked: Boolean(row.liked),
   };
 }
@@ -175,7 +177,7 @@ async function handleStats(request, env, cors) {
              VALUES (?1, ?2, ?3)
              ON CONFLICT(slug) DO UPDATE SET views = views + 1`,
           )
-          .bind(slug, INITIAL_VIEWS + 1, INITIAL_LIKES)
+          .bind(slug, BASELINE_VIEWS + 1, BASELINE_LIKES)
           .run();
       }
     } else if (action === 'like') {
@@ -186,7 +188,7 @@ async function handleStats(request, env, cors) {
              VALUES (?1, ?2, ?3)
              ON CONFLICT(slug) DO NOTHING`,
           )
-          .bind(slug, INITIAL_VIEWS, INITIAL_LIKES),
+          .bind(slug, BASELINE_VIEWS, BASELINE_LIKES),
         db
           .prepare(`INSERT OR IGNORE INTO chapter_likes (slug, visitor_id) VALUES (?1, ?2)`)
           .bind(slug, visitorId),
@@ -229,17 +231,13 @@ async function handleScheduled(event, env) {
   const scheduledAt = new Date(event.scheduledTime || Date.now());
   const snapshot = JSON.stringify({
     generatedAt: scheduledAt.toISOString(),
-    baseline: { views: INITIAL_VIEWS, likes: INITIAL_LIKES },
+    baseline: { views: BASELINE_VIEWS, likes: BASELINE_LIKES },
     stats: stats.results || [],
     likes: likes.results || [],
   });
 
   if (!env.QA_HANDBOOK_KV) throw new Error('QA_HANDBOOK_KV binding missing');
-  const cutoffDay = new Date(scheduledAt.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-  await env.DB.prepare('DELETE FROM chapter_views_dedup WHERE day < ?1').bind(cutoffDay).run();
-  await env.DB.prepare('DELETE FROM api_rate_limits WHERE window_start < ?1')
-    .bind(scheduledAt.getTime() - 60 * 60 * 1000)
-    .run();
+  // 先写快照再清理旧数据：清理失败不影响备份本身。
   const day = scheduledAt.toISOString().slice(0, 10);
   await Promise.all([
     env.QA_HANDBOOK_KV.put(`${BACKUP_PREFIX}${day}`, snapshot, {
@@ -247,6 +245,16 @@ async function handleScheduled(event, env) {
     }),
     env.QA_HANDBOOK_KV.put(`${BACKUP_PREFIX}latest`, snapshot),
   ]);
+
+  const cutoffDay = new Date(scheduledAt.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  try {
+    await env.DB.prepare('DELETE FROM chapter_views_dedup WHERE day < ?1').bind(cutoffDay).run();
+    await env.DB.prepare('DELETE FROM api_rate_limits WHERE window_start < ?1')
+      .bind(scheduledAt.getTime() - 60 * 60 * 1000)
+      .run();
+  } catch (error) {
+    console.error('scheduled cleanup failed', error);
+  }
 
   if (env.HEALTHCHECKS_PING_URL) {
     try {

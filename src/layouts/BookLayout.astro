@@ -32,12 +32,15 @@ const volumeChapters = chaptersOfVolume(chapter.volume);
 const { prev, next } = neighbors(chapter.number);
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const level = LEVELS[chapter.level];
+const metaBase = `${chapter.description} 附练习、参考答案与过关自查。`;
+const metaDescription =
+  metaBase.length >= 60 ? metaBase : `${metaBase}覆盖 ${chapter.keywords.slice(0, 4).join('、')} 等要点。`;
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'LearningResource',
   name: `第${chapter.number}章 ${chapter.title}`,
-  description: chapter.description,
+  description: metaDescription,
   inLanguage: 'zh-CN',
   learningResourceType: '教材章节',
   educationalLevel: level.label,
@@ -74,7 +77,7 @@ const feedbackTitle = `[纠错] 第${chapter.number}章 ${chapter.title}`;
 const feedbackBody = `**章节**：第${chapter.number}章 ${chapter.title}\n**链接**：${new URL(chapterHref(chapter), SITE.url).href}\n**最近修订**：${chapter.updated}\n\n**问题描述**：\n\n**参考依据（可选）**：\n\n**建议修改**：\n`;
 const feedbackUrl = `${SITE.newFeedbackIssueUrl}?title=${encodeURIComponent(feedbackTitle)}&body=${encodeURIComponent(feedbackBody)}&labels=documentation`;
 ---
-<BaseLayout title={pageTitle} description={chapter.description} jsonLd={[jsonLd]} type="article" updated={chapter.updated}>
+<BaseLayout title={pageTitle} description={metaDescription} jsonLd={[jsonLd]} type="article" updated={chapter.updated}>
   <div class="progress-bar" aria-hidden="true"><span id="read-progress"></span></div>
   <div class="wrap book-shell" data-volume={chapter.volume}>
     <aside class="book-side" aria-label="本卷目录">

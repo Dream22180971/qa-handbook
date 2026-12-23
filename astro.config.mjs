@@ -1,9 +1,28 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
+import { satteri } from '@astrojs/markdown-satteri';
+import { SITE as SITE_INFO } from './src/config';
+import { CHAPTERS } from './src/data/chapters';
+import { RESOURCES } from './src/data/resources';
+import { TASKS } from './src/data/tasks';
+import { CASES } from './src/data/cases';
+import { BUSINESS_SCENARIOS } from './src/data/business-scenarios';
+import stripLeadingH1 from './src/lib/remark-strip-leading-h1.mjs';
 
-const LAST_UPDATED = '2026-12-19T00:00:00.000Z';
-const SITE = 'https://qatest.seanwalter.cn';
+const SITE = SITE_INFO.url;
+const DEFAULT_LAST_UPDATED = `${SITE_INFO.updated}T00:00:00.000Z`;
+const LAST_UPDATED_BY_URL = new Map(
+  [
+    ...CHAPTERS.map((chapter) => [`${SITE}/learn/${chapter.slug}/`, chapter.updated]),
+    ...RESOURCES.map((resource) => [`${SITE}/resources/${resource.id}/`, resource.updated]),
+    ...TASKS.map((task) => [`${SITE}/tasks/${task.slug}/`, task.updated]),
+    ...CASES.map((item) => [`${SITE}/cases/${item.slug}/`, item.updated]),
+    ...BUSINESS_SCENARIOS.map((item) => [`${SITE}/business/${item.slug}/`, item.updated]),
+  ].map(([url, date]) => [url, `${date}T00:00:00.000Z`]),
+);
+
+const lastmodFor = (url) => LAST_UPDATED_BY_URL.get(url) ?? DEFAULT_LAST_UPDATED;
 
 export default defineConfig({
   site: SITE,
@@ -36,11 +55,12 @@ export default defineConfig({
         } else if (url === `${SITE}/about/` || url === `${SITE}/changelog/` || url === `${SITE}/support/`) {
           priority = 0.5;
         }
-        return { ...item, lastmod: LAST_UPDATED, changefreq, priority };
+        return { ...item, lastmod: lastmodFor(url), changefreq, priority };
       },
     }),
   ],
   markdown: {
+    processor: satteri({ mdastPlugins: [stripLeadingH1] }),
     shikiConfig: {
       theme: 'github-light',
       wrap: true,

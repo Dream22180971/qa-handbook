@@ -4,7 +4,7 @@ import { TASKS, type QaTask } from '../../data/tasks';
 import { chapterByNumber, chapterHref } from '../../data/chapters';
 import { QA_WORKFLOW_STAGES } from '../../data/qa-workflow';
 import { TOOLS } from '../../data/tools';
-import { RESOURCES, readerHref, readerKindOf } from '../../data/resources';
+import { RESOURCES, resourceLink } from '../../data/resources';
 import { CASES } from '../../data/cases';
 import { SITE } from '../../config';
 
@@ -166,7 +166,7 @@ const jsonLd = [
           <ul class="task-tool-list">
             {resources.map((resource) => (
               <li>
-                <a href={readerKindOf(resource) !== null ? readerHref(resource) : '/resources/'}>
+                <a href={resourceLink(resource)}>
                   {resource.name}
                 </a>
               </li>

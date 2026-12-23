@@ -27,7 +27,7 @@ export const RESOURCES: Resource[] = [
     name: 'AI 教学提示词',
     category: '规范与指南',
     description: '教学提示词（4 种学习目标）与 8 阶段测试流程提示词使用同一份数据和版本：在线切换、查看预览、复制与下载。',
-    files: [{ label: 'AI 教学互动页', href: '/ai-tutor/', download: false }],
+    files: [{ label: 'AI 教学提示词互动页', href: '/ai-tutor/', download: false }],
     updated: '2026-12-19',
   },
   {
@@ -189,10 +189,9 @@ export const RESOURCES: Resource[] = [
 
 export const RESOURCE_CATEGORIES = ['规范与指南', '文档模板', '测试数据', '配置模板', '实验项目'] as const;
 
-export type ResourceReaderKind = 'markdown' | 'code' | 'skill' | 'ai-tutor';
+export type ResourceReaderKind = 'markdown' | 'code' | 'skill';
 
 export function readerKindOf(resource: Resource): ResourceReaderKind | null {
-  if (resource.id === 'ai-teaching-prompts') return 'ai-tutor';
   if (resource.id === 'qa-workflow-skill') return 'skill';
   const first = resource.files[0]?.href ?? '';
   if (first.endsWith('.md')) return 'markdown';
@@ -202,6 +201,15 @@ export function readerKindOf(resource: Resource): ResourceReaderKind | null {
 
 export function readerHref(resource: Resource): string {
   return `/resources/${resource.id}/`;
+}
+
+/**
+ * 能直达的地址：有阅读页用阅读页，否则优先用标注为「页面」的入口文件（如 /ai-tutor/、/lab/），
+ * 避免把已合并的重复页面再生成一次。
+ */
+export function resourceLink(resource: Resource): string {
+  if (readerKindOf(resource) !== null) return readerHref(resource);
+  return resource.files.find((file) => file.download === false)?.href ?? '/resources/';
 }
 
 export function resourceById(id: string): Resource | undefined {
