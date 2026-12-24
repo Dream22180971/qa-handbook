@@ -180,6 +180,12 @@ export const GET: APIRoute = async () => {
     },
     {
       type: '页面',
+      title: '版权与转载许可',
+      url: '/license/',
+      text: '版权 原创 转载 许可 署名 CC BY-NC-SA 4.0 MIT 非商业 商业授权 洗稿 搬运 侵权 联系作者',
+    },
+    {
+      type: '页面',
       title: 'AI 教学提示词',
       url: '/ai-tutor/',
       text: 'AI 教学提示词 软件测试知识库 教学辅助 提示词 Prompt 下载 Markdown 练习 复盘 测试流程 8 个阶段 需求分析 测试策略 用例设计 环境数据 执行取证 缺陷报告 回归发布 测试报告',

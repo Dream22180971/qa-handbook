@@ -859,6 +859,25 @@ textarea {
   letter-spacing: 0.01em;
 }
 
+.footer-rights {
+  margin: 0.35rem 0 0;
+  max-width: 30rem;
+  font-size: 0.8rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.footer-rights a {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.16s ease;
+}
+
+.footer-rights a:hover {
+  color: var(--accent);
+}
+
 .footer-h {
   margin: 0 0 0.65rem;
   font-family: var(--font-mono);

@@ -18,6 +18,7 @@ const SECTION_MAP: Record<string, string> = {
   '/examples/': '示例库',
   '/changelog/': '更新记录',
   '/about/': '关于这本手册',
+  '/license/': '版权与转载许可',
   '/support/': '联系与支持',
   '/ai-tutor/': 'AI 教学提示词',
   '/cases/': '实战案例',
@@ -60,5 +61,14 @@ export function organizationRef(): Record<string, unknown> {
     name: SITE.name,
     url: SITE.url,
     logo: new URL('/favicon.svg', SITE.url).href,
+  };
+}
+
+export function copyrightHolderRef(): Record<string, unknown> {
+  return {
+    '@type': 'Person',
+    name: '乔鸿恩（肖恩）',
+    alternateName: SITE.author,
+    url: SITE.blogUrl,
   };
 }

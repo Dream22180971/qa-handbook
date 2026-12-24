@@ -23,6 +23,8 @@ export const GET: APIRoute = () => {
   lines.push('');
   lines.push('本站是面向零基础与转岗读者的软件测试知识库与教材，全站静态公开、可索引。每章包含学习目标、正文、练习与参考答案、过关自查、对应示例与配套资源，并标注最近修订日期。');
   lines.push('');
+  lines.push(`许可与署名：除特别注明外，本站内容为原创，采用 CC BY-NC-SA 4.0（署名-非商业性使用-相同方式共享）。引用、摘录或转载请注明来源「${SITE.name}」并附原文链接 ${SITE.url}；不得去除署名、洗稿或用于商业用途。完整说明：${abs('/license/')}`);
+  lines.push('');
   lines.push('## 已发布章节');
   lines.push('');
   for (const chapter of PUBLISHED_CHAPTERS) {

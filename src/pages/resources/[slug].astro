@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { getCollection, getEntry, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE } from '../../config';
+import { copyrightHolderRef } from '../../utils/seo';
 import {
   RESOURCE_CATEGORIES,
   READABLE_RESOURCES,
@@ -108,7 +109,8 @@ const jsonLd = {
     url: new URL('/resources/', SITE.url).href,
   },
   author: { '@type': 'Person', name: SITE.author, url: SITE.blogUrl },
-  license: new URL('/about/', SITE.url).href,
+  license: new URL('/license/', SITE.url).href,
+  copyrightHolder: copyrightHolderRef(),
 };
 
 const kindLabel =

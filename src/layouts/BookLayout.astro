@@ -4,7 +4,7 @@ import '../styles/learning.css';
 import BaseLayout from './BaseLayout.astro';
 import ChapterCover from '../components/ChapterCover.astro';
 import { SITE, LEVELS } from '../config';
-import { organizationRef } from '../utils/seo';
+import { copyrightHolderRef, organizationRef } from '../utils/seo';
 import { casesForChapter } from '../data/cases';
 import { selfChecksForChapter } from '../data/chapter-checks';
 import {
@@ -60,7 +60,8 @@ const jsonLd = {
   keywords: chapter.keywords.join('、'),
   teaches: chapter.keywords,
   about: chapter.keywords.map((k) => ({ '@type': 'Thing', name: k })),
-  license: new URL('/about/', SITE.url).href,
+  license: new URL('/license/', SITE.url).href,
+  copyrightHolder: copyrightHolderRef(),
 };
 
 const pageTitle = `第${chapter.number}章 ${chapter.title}`;

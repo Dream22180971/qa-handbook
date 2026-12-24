@@ -1,0 +1,109 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { SITE } from '../config';
+
+const CONTENT_LICENSE_URL = 'https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.zh-hans';
+const CONTENT_LICENSE_URL_EN = 'https://creativecommons.org/licenses/by-nc-sa/4.0/';
+const repoContentLicense = `${SITE.repoUrl}/blob/master/CONTENT-LICENSE.md`;
+const repoCodeLicense = `${SITE.repoUrl}/blob/master/LICENSE`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: `版权与转载许可 · ${SITE.name}`,
+    url: `${SITE.url}/license/`,
+    inLanguage: 'zh-CN',
+    description:
+      '软件测试入门手册的版权与转载许可说明：内容采用 CC BY-NC-SA 4.0，程序代码采用 MIT；写明署名方式、允许的非商业使用、需要授权的情形与联系方式。',
+    isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
+    mainEntity: {
+      '@type': 'CreativeWork',
+      name: SITE.name,
+      url: SITE.url,
+      license: CONTENT_LICENSE_URL_EN,
+      copyrightHolder: {
+        '@type': 'Person',
+        name: '乔鸿恩（肖恩）',
+        alternateName: SITE.author,
+        url: SITE.blogUrl,
+      },
+    },
+  },
+];
+---
+
+<PageLayout
+  title="版权与转载许可"
+  eyebrow="License · 版权说明"
+  lead="本站的教材、题库、案例与模板均为原创编写整理。非商业转载与引用请署名并附原文链接；商业使用、去署名或洗稿需事先取得许可。"
+  description="软件测试入门手册的版权与转载许可说明：内容采用 CC BY-NC-SA 4.0，程序代码采用 MIT；写明署名方式、允许的非商业使用、需要授权的情形与联系方式。"
+  jsonLd={jsonLd}
+  narrow
+>
+  <div class="prose-like">
+    <h2>版权归属</h2>
+    <p>
+      除页面中特别标注的引用来源外，本站的教材正文、图示、面试题库、术语表、实战案例、简历模板与资料，均由肖恩（乔鸿恩）原创编写与整理，版权归作者所有（© 2026 {SITE.name}）。内容的公开时间与修订记录可在<a
+        href={SITE.repoUrl}
+        target="_blank"
+        rel="noopener noreferrer">GitHub 仓库</a
+      >的提交历史中查到。
+    </p>
+
+    <h2>可以怎样使用</h2>
+    <p>
+      本站内容采用 <a href={CONTENT_LICENSE_URL} target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a
+      >（署名-非商业性使用-相同方式共享 4.0 国际）许可，程序代码采用 <a
+        href={repoCodeLicense}
+        target="_blank"
+        rel="noopener noreferrer">MIT</a
+      > 许可。满足以下三条即可转载或引用，无需另行联系：
+    </p>
+    <ul>
+      <li>
+        <strong>署名：</strong>注明来源「{SITE.name}」，附上原文链接
+        <a href={SITE.url}>{SITE.url}</a>；如果对内容做了删改，请一并说明。
+      </li>
+      <li><strong>非商业：</strong>个人学习、课堂教学、内部分享、公益转载等不收取费用的用途。</li>
+      <li><strong>相同方式共享：</strong>基于本站内容改编、整理或翻译后的作品，需以相同许可发布。</li>
+    </ul>
+
+    <h2>需要事先取得书面许可</h2>
+    <ul>
+      <li>去除署名、作者与原文链接，或冒充原创发布；</li>
+      <li>改写、拼接、洗稿后当作自己的内容发布；</li>
+      <li>用于付费课程、机构培训、付费专栏、资料包售卖等商业用途；</li>
+      <li>批量采集、镜像建站，或接入对外收费的产品与服务。</li>
+    </ul>
+
+    <h2>署名示例</h2>
+    <p>
+      <strong>来源：</strong><a href={SITE.url}>{SITE.name}（{SITE.latin}）</a>，作者肖恩，原文链接：{SITE.url}/…（把省略号换成具体页面地址）。
+    </p>
+
+    <h2>例外与第三方内容</h2>
+    <ul>
+      <li>实验项目 Mini Order Lab 的代码按项目自带的 MIT 许可授权；</li>
+      <li>
+        文中提到的第三方商标、标准名称、工具界面与引用来源归原权利人所有；引用的公开资料已标注来源，正文经过重新组织，不逐条复制原文。
+      </li>
+    </ul>
+
+    <h2>商业授权与侵权联系</h2>
+    <p>
+      需要商业授权，或发现他人未经许可搬运本站内容，可以通过<a href="/support/#feedback">联系与支持</a>页或<a
+        href={SITE.feedbackIssuesUrl}
+        target="_blank"
+        rel="noopener noreferrer">GitHub Issues</a
+      >联系作者。
+    </p>
+    <p>
+      以上是便于阅读的摘要；许可范围以仓库中的 <a
+        href={repoContentLicense}
+        target="_blank"
+        rel="noopener noreferrer">CONTENT-LICENSE.md</a
+      > 与 <a href={CONTENT_LICENSE_URL} target="_blank" rel="noopener noreferrer">CC 官方法律文本</a>为准。
+    </p>
+  </div>
+</PageLayout>

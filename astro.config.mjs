@@ -59,7 +59,7 @@ export default defineConfig({
         } else if (url === `${SITE}/interview/bank/`) {
           priority = 0.8;
           changefreq = 'monthly';
-        } else if (url === `${SITE}/about/` || url === `${SITE}/changelog/` || url === `${SITE}/support/`) {
+        } else if (url === `${SITE}/about/` || url === `${SITE}/license/` || url === `${SITE}/changelog/` || url === `${SITE}/support/`) {
           priority = 0.5;
         }
         return { ...item, lastmod: lastmodFor(url), changefreq, priority };

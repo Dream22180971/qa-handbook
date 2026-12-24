@@ -40,7 +40,7 @@ export const GET: APIRoute = async () => {
   out.push('');
   out.push(`站点：${SITE.url} ｜ 版本：${SITE.version} ｜ 最近修订：${SITE.updated} ｜ 语言：zh-CN`);
   out.push('');
-  out.push('本站是面向零基础与转岗读者的软件测试知识库与教材。本文件打包已发布章节的完整正文（图示已省略）、术语表、工具、资料与示例清单，便于 AI 搜索、问答与教学引用。引用时请标注章节标题与站点 URL。');
+  out.push('本站是面向零基础与转岗读者的软件测试知识库与教材。本文件打包已发布章节的完整正文（图示已省略）、术语表、工具、资料与示例清单，便于 AI 搜索、问答与教学引用。引用时请标注章节标题与站点 URL。内容采用 CC BY-NC-SA 4.0 许可，不得去除署名、洗稿或用于商业用途；完整说明见 ' + abs('/license/') + ' 。');
   out.push('');
 
   for (const chapter of PUBLISHED_CHAPTERS) {
