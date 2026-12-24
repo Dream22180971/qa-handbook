@@ -42,7 +42,7 @@ const jsonLd = [
     name: `2026 软件测试面试题库 · ${SITE.name}`,
     url: pageUrl,
     inLanguage: 'zh-CN',
-    description: `${BANK_QUESTIONS.length} 道软件测试面试题，覆盖测试基本功、进阶追问、AI 与大模型测试、Agent 专题；每题含考察点、参考答法、追问与扣分点。`,
+    description: `${BANK_QUESTIONS.length} 道软件测试面试题，覆盖测试基本功、进阶追问、AI 与大模型测试、Agent 专题；每题含考察点、完整参考答法，以及「会追问」与「别这样答」提示。`,
     mainEntity: {
       '@type': 'ItemList',
       numberOfItems: BANK_QUESTIONS.length,
@@ -70,8 +70,8 @@ const jsonLd = [
 <PageLayout
   title="2026 软件测试面试题库"
   eyebrow={`Interview Bank · ${BANK_QUESTIONS.length} 道题 · 4 部分 ${BANK_SECTIONS.length} 组`}
-  lead="从测试基本功到 AI 与 Agent 专项：每题给考察点、参考答法、面试官可能的追问和典型扣分。答案给的是回答骨架，请换成自己的项目说法；没做过的如实说。"
-  description={`2026 软件测试面试题库：${BANK_QUESTIONS.length} 道题，覆盖测试基本功、进阶追问、AI 与大模型测试、Agent 专题（${agentTotal} 道），含考察点、参考答法、追问与扣分点，支持搜索与筛选。`}
+  lead="从测试基本功到 AI 与 Agent 专项：每题给考察点、完整参考答法，再补两条提示：面试官会怎么追问、哪种答法最容易扣分。答案给的是回答骨架，请换成自己的项目说法；没做过的如实说。"
+  description={`2026 软件测试面试题库：${BANK_QUESTIONS.length} 道题，覆盖测试基本功、进阶追问、AI 与大模型测试、Agent 专题（${agentTotal} 道），含考察点、完整参考答法，以及「会追问」与「别这样答」提示，支持搜索与筛选。`}
   jsonLd={jsonLd}
 >
   <div class="bank-page">
@@ -155,10 +155,18 @@ const jsonLd = [
                       <span class="q-toggle" aria-hidden="true"></span>
                     </summary>
                     <div class="q-body">
-                      <p class="bank-focus"><span class="bank-lbl">考察点</span>{question.focus}</p>
-                      <p><span class="bank-lbl">参考答法</span><Fragment set:html={inline(question.answer)} /></p>
-                      <p class="bank-followup"><span class="bank-lbl">追问</span><Fragment set:html={inline(question.followup)} /></p>
-                      <p class="bank-pitfall"><span class="bank-lbl">扣分</span><Fragment set:html={inline(question.pitfall)} /></p>
+                      <p class="qb-meta">{question.focus}</p>
+                      <div class="qb-answer"><Fragment set:html={inline(question.answer)} /></div>
+                      <ul class="qb-tips">
+                        <li class="qb-tip-follow">
+                          <span>会追问</span>
+                          <Fragment set:html={inline(question.followup)} />
+                        </li>
+                        <li class="qb-tip-pit">
+                          <span>别这样答</span>
+                          <Fragment set:html={inline(question.pitfall)} />
+                        </li>
+                      </ul>
                     </div>
                   </details>
                 </li>
@@ -173,9 +181,9 @@ const jsonLd = [
       <h2>怎么用这份题库</h2>
       <ul>
         <li><strong>先看第四部分</strong>：AI 与 Agent 岗近两年的面试基本从这里开场；传统岗位重点看第一、二部分。</li>
-        <li><strong>答法不是逐字稿</strong>：它给的是「先说判断、再说做法、最后说边界」的骨架，面试时换成你项目里的真实数字与例子。</li>
-        <li><strong>被追问问住是正常的</strong>：每题的「追问」就是面试官会继续挖的地方，答不上来说明这块只是背过、没做过。</li>
-        <li><strong>「扣分」比「答法」更值得看</strong>：它列的是最常见的错误答法，避开这些比多背几道题有用。</li>
+        <li><strong>答法不是逐字稿</strong>：正文是「先说判断、再说做法、最后说边界」的骨架，面试时换成你项目里的真实数字与例子。</li>
+        <li><strong>被追问问住是正常的</strong>：每题下方的「会追问」就是面试官会接着挖的地方，答不上来说明这块只是背过、没做过。</li>
+        <li><strong>「别这样答」比答案更值得看</strong>：那里列的是最常见的错误答法，避开这些比多背几道题有用。</li>
       </ul>
       <p class="tool-hint">
         题库来自本地整理的历史面试资料与 2026 年公开面经、官方文档的整理，不保证押中任何公司的原题。涉及公司内部做法、具体阈值的答案，请按你所在业务的实际口径回答。
@@ -347,7 +355,7 @@ const jsonLd = [
   }
 
   :global(.bank-page .question-card) {
-    scroll-margin-top: 13rem;
+    scroll-margin-top: 15.5rem;
   }
 
   @media (max-width: 1000px) {
@@ -356,51 +364,57 @@ const jsonLd = [
     }
   }
 
-  .bank-focus,
-  .bank-followup,
-  .bank-pitfall,
-  .q-body > p {
+  .qb-meta {
     margin: 0;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+
+  .qb-answer {
+    color: var(--ink);
+    font-size: 0.93rem;
+    line-height: 1.9;
+  }
+
+  .qb-answer :global(strong) {
+    font-weight: 800;
+  }
+
+  .qb-tips {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0.7rem 0.8rem;
+    list-style: none;
+    border: 1px solid var(--line);
+    border-radius: 0.7rem;
+    background: var(--paper-2);
+  }
+
+  .qb-tips li {
+    display: grid;
+    grid-template-columns: 3.6rem minmax(0, 1fr);
+    gap: 0.55rem;
+    align-items: start;
     color: var(--ink-2);
-    font-size: 0.9rem;
-    line-height: 1.8;
+    font-size: 0.85rem;
+    line-height: 1.72;
   }
 
-  .bank-followup {
-    padding: 0.5rem 0.7rem;
-    border-left: 2px solid var(--amber, var(--line-strong));
-    border-radius: 0 0.5rem 0.5rem 0;
-    background: var(--paper-2);
-  }
-
-  .bank-pitfall {
-    padding: 0.5rem 0.7rem;
-    border-left: 2px solid var(--seal, var(--line-strong));
-    border-radius: 0 0.5rem 0.5rem 0;
-    background: var(--paper-2);
-  }
-
-  .bank-lbl {
-    display: inline-block;
-    margin-right: 0.5rem;
-    padding: 0.05rem 0.4rem;
-    border-radius: 0.35rem;
-    background: var(--paper-2);
+  .qb-tips li > span {
+    padding-top: 0.1rem;
     color: var(--muted);
     font-family: var(--font-mono);
     font-size: 0.68rem;
     font-weight: 800;
-    letter-spacing: 0.04em;
-    vertical-align: 1px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
   }
 
-  .bank-focus .bank-lbl {
-    background: var(--accent-soft);
-    color: var(--accent-2);
-  }
-
-  .bank-pitfall .bank-lbl {
-    background: var(--seal-soft, var(--paper-2));
+  .qb-tip-pit > span {
     color: var(--seal-ink, var(--muted));
   }
 
@@ -465,7 +479,8 @@ const jsonLd = [
     padding: 0.7rem 0.9rem 0.8rem 3.2rem;
   }
 
-  :global(body.bank-compact) .q-body p {
+  :global(body.bank-compact) .qb-answer,
+  :global(body.bank-compact) .qb-tips li {
     font-size: 0.845rem;
     line-height: 1.7;
   }
@@ -526,12 +541,12 @@ const jsonLd = [
     }
 
     for (const section of sections) {
-      const hasVisible = Array.from(section.querySelectorAll('li')).some((li) => !li.classList.contains('is-hidden'));
+      const hasVisible = Array.from(section.querySelectorAll('.question-list > li')).some((li) => !li.classList.contains('is-hidden'));
       section.classList.toggle('is-hidden', !hasVisible);
     }
 
     for (const block of partBlocks) {
-      const hasVisible = Array.from(block.querySelectorAll('li')).some((li) => !li.classList.contains('is-hidden'));
+      const hasVisible = Array.from(block.querySelectorAll('.question-list > li')).some((li) => !li.classList.contains('is-hidden'));
       block.classList.toggle('is-hidden', !hasVisible);
     }
 

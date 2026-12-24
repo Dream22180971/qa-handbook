@@ -1,5 +1,5 @@
 // 2026 软件测试面试题库：本地历史素材（测试基本功 / 进阶）+ 2026 公开面经与一手资料（AI / Agent）
-// 每题四段：考察点、参考答法、追问、扣分。数据由 drafts/ 下的题库草稿整理而来，答案给的是回答骨架。
+// 每题字段：考察点(focus)、参考答法(answer)、会追问(followup)、别这样答(pitfall)。数据由 drafts/ 下的题库草稿整理而来。
 
 export interface BankQuestion {
   id: string;

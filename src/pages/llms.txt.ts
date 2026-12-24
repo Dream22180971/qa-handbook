@@ -78,7 +78,7 @@ export const GET: APIRoute = () => {
   lines.push('');
   lines.push('## 面试题库（2026）');
   lines.push('');
-  lines.push(`- [2026 软件测试面试题库](${abs('/interview/bank/')})：共 ${BANK_QUESTIONS.length} 道题，分 ${BANK_SECTIONS.length} 组；含测试基本功、进阶追问、AI 与大模型测试、Agent 专题；每题含考察点、参考答法、追问与扣分点。`);
+  lines.push(`- [2026 软件测试面试题库](${abs('/interview/bank/')})：共 ${BANK_QUESTIONS.length} 道题，分 ${BANK_SECTIONS.length} 组；含测试基本功、进阶追问、AI 与大模型测试、Agent 专题；每题含考察点、完整参考答法，以及「会追问」与「别这样答」提示。`);
   for (const section of BANK_SECTIONS) {
     lines.push(`- ${section.title}（${section.questions.length} 道）：${section.lead}`);
   }
