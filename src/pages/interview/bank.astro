@@ -156,7 +156,10 @@ const jsonLd = [
                     </summary>
                     <div class="q-body">
                       <p class="qb-meta">{question.focus}</p>
-                      <div class="qb-answer"><Fragment set:html={inline(question.answer)} /></div>
+                      <div class="qb-answer">
+                        <span class="qb-answer-label">参考回答</span>
+                        <Fragment set:html={inline(question.answer)} />
+                      </div>
                       <ul class="qb-tips">
                         <li class="qb-tip-follow">
                           <span>会追问</span>
@@ -374,6 +377,16 @@ const jsonLd = [
     font-size: 0.71rem;
     font-weight: 700;
     letter-spacing: 0.03em;
+  }
+
+  .qb-answer-label {
+    display: block;
+    margin-bottom: 0.2rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
   }
 
   .qb-answer {

@@ -52,7 +52,13 @@ function runNpmScript(script) {
 }
 
 const wranglerJs = findWranglerJs(REPO);
-const wranglerEnv = { ...process.env, WRANGLER_HIDE_BANNER: 'true' };
+// Pin Node's global fetch dispatcher to IPv4 for every wrangler child process.
+// Without it, Cloudflare API calls intermittently fail with ECONNRESET (IPv6 path).
+const ipv4Preload = path.join(REPO, 'scripts/lib/ipv4-fetch.mjs');
+const nodeOptions = [process.env.NODE_OPTIONS, `--import=file:///${ipv4Preload.replace(/\\/g, '/')}`]
+  .filter(Boolean)
+  .join(' ');
+const wranglerEnv = { ...process.env, WRANGLER_HIDE_BANNER: 'true', NODE_OPTIONS: nodeOptions };
 
 console.log('\n[1/6] Checking site...');
 runNpmScript('check');
