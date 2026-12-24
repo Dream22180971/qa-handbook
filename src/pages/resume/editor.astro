@@ -6,6 +6,7 @@ import {
   RESUME_THEMES,
   RESUME_SECTION_META,
 } from '../../data/resume-templates';
+import { SITE } from '../../config';
 
 const TEMPLATE_GROUPS = [
   { label: '应届生', audience: '应届生' },
@@ -33,7 +34,7 @@ const payload = {
     theme: tpl.theme,
     sections: tpl.sections,
     tips: tpl.tips,
-    samples: tpl.samples,
+    samples: tpl.samples.map((sample) => ({ label: sample.label, hint: sample.hint })),
   })),
   layouts: RESUME_LAYOUTS,
   themes: RESUME_THEMES,
@@ -47,7 +48,7 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
   description="软件测试岗在线简历编辑器：选择 33 份测试岗模板（应届/转行/1–3 年/3–5 年/5–10 年/专项/16 类行业/英文，每份 2 套虚构示例），切换版式与配色，调整区块顺序与显示，可选本机照片，实时 A4 预览与自查，打印为 PDF 或下载 Markdown，草稿只保存在本机浏览器。"
   noindex
 >
-  <div class="rse-app" id="rse-app">
+  <div class="rse-app" id="rse-app" data-version={SITE.version}>
     <div class="rse-topbar">
       <div class="rse-topbar-inner">
         <div class="rse-topbar-title">
@@ -1399,9 +1400,11 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
     id: 'education' | 'work' | 'projects' | 'skills' | 'awards' | 'selfEval';
     label: string;
   }
-  interface ResumeSample {
+  interface SampleMeta {
     label: string;
     hint: string;
+  }
+  interface ResumeSample extends SampleMeta {
     content: ResumeContent;
   }
   interface TemplateDef {
@@ -1415,7 +1418,7 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
     theme: string;
     sections: SectionDef[];
     tips: string[];
-    samples: ResumeSample[];
+    samples: SampleMeta[];
   }
   interface BlockState {
     id: SectionDef['id'];
@@ -1445,6 +1448,21 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
   const templates = payload.templates;
 
   const app = document.getElementById('rse-app') as HTMLElement;
+  const assetVersion = app.dataset.version || '';
+  let sampleContentPromise: Promise<Record<string, ResumeSample[]>> | null = null;
+
+  async function loadSampleContent(): Promise<Record<string, ResumeSample[]>> {
+    if (!sampleContentPromise) {
+      const url = `/resume/editor-samples.json${assetVersion ? `?v=${encodeURIComponent(assetVersion)}` : ''}`;
+      sampleContentPromise = fetch(url)
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then((data: { samples?: Record<string, ResumeSample[]> }) => data.samples || {});
+    }
+    return sampleContentPromise;
+  }
   const panel = document.getElementById('rse-panel') as HTMLElement;
   const paper = document.getElementById('resume-paper') as HTMLElement;
   const stage = document.getElementById('rse-preview-stage') as HTMLElement;
@@ -2350,21 +2368,38 @@ const json = JSON.stringify(payload).replace(/</g, '\\u003c');
     }
   });
 
-  document.getElementById('rse-fill-sample')?.addEventListener('click', () => {
+  const fillSampleBtn = document.getElementById('rse-fill-sample') as HTMLButtonElement | null;
+  fillSampleBtn?.addEventListener('click', async () => {
     const tpl = currentTemplate();
-    const sample = tpl.samples[selectedSampleIndex] ?? tpl.samples[0];
-    if (!sample) return;
-    if (hasContent() && !window.confirm(`填入「${sample.label}」会覆盖你当前填写的内容，确定继续吗？`)) return;
-    pushUndo();
-    state.data = clone(sample.content);
-    state.blocks = defaultBlocks(tpl);
-    syncForm();
-    renderBlockList();
-    updateBlocks();
-    renderPreview();
-    flashPaper();
-    saveDraft(true);
-    showToast(`已填入${sample.label}（虚构）`, { actionLabel: '撤销', onAction: undoLast });
+    const sampleMeta = tpl.samples[selectedSampleIndex] ?? tpl.samples[0];
+    if (!sampleMeta) return;
+    if (hasContent() && !window.confirm(`填入「${sampleMeta.label}」会覆盖你当前填写的内容，确定继续吗？`)) return;
+    const defaultLabel = fillSampleBtn.textContent || '填入所选示例（虚构）';
+    fillSampleBtn.disabled = true;
+    fillSampleBtn.textContent = '加载示例中…';
+    try {
+      const sampleIndex = selectedSampleIndex;
+      const samplesByTemplate = await loadSampleContent();
+      if (currentTemplate().id !== tpl.id) return;
+      const samples = samplesByTemplate[tpl.id] || [];
+      const sample = samples[sampleIndex] ?? samples[0];
+      if (!sample) throw new Error('missing sample');
+      pushUndo();
+      state.data = clone(sample.content);
+      state.blocks = defaultBlocks(tpl);
+      syncForm();
+      renderBlockList();
+      updateBlocks();
+      renderPreview();
+      flashPaper();
+      saveDraft(true);
+      showToast(`已填入${sample.label}（虚构）`, { actionLabel: '撤销', onAction: undoLast });
+    } catch {
+      showToast('示例加载失败，请检查网络后重试');
+    } finally {
+      fillSampleBtn.disabled = false;
+      fillSampleBtn.textContent = defaultLabel;
+    }
   });
 
   document.getElementById('rse-clear')?.addEventListener('click', () => {

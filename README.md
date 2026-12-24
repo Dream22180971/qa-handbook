@@ -54,6 +54,7 @@ npm run build    # 输出到 dist/
 
 - `PUBLIC_UMAMI_WEBSITE_ID`：在 [Umami Cloud](https://cloud.umami.is/) 创建站点后填入；未设置时不加载 Umami 脚本，关于页隐私说明只展示 Cloudflare Web Analytics
 - `PUBLIC_UMAMI_SCRIPT_URL`：可选，默认 `https://cloud.umami.is/script.js`；自托管 Umami 时可覆盖
+- `PUBLIC_ASSET_PREFIX`：可选，独立静态资源域名前缀（如 `https://static.example.com`）；设置后 `_astro/*` 资源改从该域名加载并在页面中自动添加 `preconnect`，留空则与主站同域
 
 ### D1 初始化与统计迁移
 
@@ -151,5 +152,6 @@ import Answer from '../../components/Answer.astro';
 - 章节阅读量与点赞：`worker/index.js` 同时作为 Pages `_worker.js` 部署，正式站同域调用 `POST /api/chapter-stats`（不再依赖 workers.dev 域名）；备用 Worker 也提供同域接口；计数保存在 Cloudflare D1 `qa-handbook-stats`（绑定 `DB`，历史 KV 计数导入时带入了 1024 基线，D1 原始值以 1024 起算，接口返回时扣除该基线，所以页面显示的是真实累计；点赞按浏览器 localStorage 的 visitorId 幂等，可取消）
 - 健康检查：`GET /api/health` 检查 D1 可查询后返回 `{"ok":true,"db":"ok","service":"qa-handbook-stats"}`（200），D1 不可用时返回 503；用于 UptimeRobot 等外部监控
 - 一键部署与索引提交：`npm run deploy` 依次执行检查、构建、生成带 `_worker.js` 与 D1/KV 绑定的 Pages 生产部署、备用 Worker 部署（同时注册每周一定时备份触发器）、`scripts/backup-stats.mjs` 把 D1 统计快照写入 KV，再运行 `scripts/indexnow.mjs` 把 `dist/sitemap-0.xml` 中全部地址提交至 IndexNow（需要本机 Wrangler 已登录；可用 `WRANGLER_JS` 指定 Wrangler 入口路径）
+- 缓存策略：HTML 由 `worker/index.js` 添加 300 秒浏览器缓存（`stale-while-revalidate=86400`）；`/search-index*.json`、`/llms*.txt`、`/resume/editor-samples.json` 为 600 秒；`/_astro/*` 与带日期的二维码图片为 1 年 immutable；其余规则见 `public/_headers`
 - 统计备份：根目录 `wrangler.jsonc` 的 Cron Trigger `15 3 * * 1` 让备用 Worker 每周一导出 D1 统计快照到 KV `QA_HANDBOOK_KV`（`qa:backup:stats:YYYY-MM-DD` 保留 90 天 + `qa:backup:stats:latest`）；定时任务先写快照再清理过期去重与限流记录，清理失败不影响备份；每次部署也会通过 `npm run backup` 写一份快照；可选配置 `HEALTHCHECKS_PING_URL` 让定时任务完成后 ping Healthchecks.io
 - 运维监控建议：UptimeRobot 免费档监控 `/`、`/learn/`、`/api/health`、`/sitemap-index.xml`（5 分钟间隔）；Cloudflare 控制台查看 Workers/Pages/D1 用量

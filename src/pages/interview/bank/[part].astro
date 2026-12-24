@@ -1,0 +1,14 @@
+---
+import InterviewBank from '../../../components/InterviewBank.astro';
+
+export function getStaticPaths() {
+  return [2, 3, 4].map((id) => ({
+    params: { part: String(id) },
+    props: { partId: id as 2 | 3 | 4 },
+  }));
+}
+
+const { partId } = Astro.props;
+---
+
+<InterviewBank partId={partId} />

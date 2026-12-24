@@ -52,10 +52,17 @@ function baseOf(href: string): string {
   return raw || '/';
 }
 
+const NAV_BASES = groups.flatMap((group) => group.items.map((item) => baseOf(item.href)));
+
+function baseActive(base: string): boolean {
+  return path === base || path.startsWith(base.endsWith('/') ? base : `${base}/`);
+}
+
 function isActive(href: string): boolean {
   const base = baseOf(href);
   if (base === '/') return false;
-  return path === base || path.startsWith(base.endsWith('/') ? base : `${base}/`);
+  if (!baseActive(base)) return false;
+  return !NAV_BASES.some((other) => other !== '/' && other.length > base.length && baseActive(other));
 }
 
 function groupActive(group: (typeof groups)[number]): boolean {

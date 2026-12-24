@@ -5,6 +5,9 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000
 
+/
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+
 /search/
   X-Robots-Tag: noindex, follow
 
@@ -14,7 +17,28 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-# HTML pages keep Cloudflare Pages' default revalidation policy.
+# Versioned/static data endpoints and generated assets.
+/search-index.json
+  Cache-Control: public, max-age=600, stale-while-revalidate=3600
+/search-index-bank.json
+  Cache-Control: public, max-age=600, stale-while-revalidate=3600
+/llms.txt
+  Cache-Control: public, max-age=600, stale-while-revalidate=3600
+/llms-full.txt
+  Cache-Control: public, max-age=600, stale-while-revalidate=3600
+/resume/editor-samples.json
+  Cache-Control: public, max-age=600, stale-while-revalidate=3600
+/reward-code.20261224.png
+  Cache-Control: public, max-age=31536000, immutable
+/wechat-contact.20261224.png
+  Cache-Control: public, max-age=31536000, immutable
+/og.png
+  Cache-Control: public, max-age=2592000
+/apple-touch-icon.png
+  Cache-Control: public, max-age=2592000
+/favicon.svg
+  Cache-Control: public, max-age=604800
+
 # Only downloadable resource files are cached for 7 days.
 /resources/*.md
   Cache-Control: public, max-age=604800

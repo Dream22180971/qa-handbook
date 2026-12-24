@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import { loadEnv } from 'vite';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
@@ -11,6 +12,8 @@ import { BUSINESS_SCENARIOS } from './src/data/business-scenarios';
 import stripLeadingH1 from './src/lib/remark-strip-leading-h1.mjs';
 
 const SITE = SITE_INFO.url;
+const env = loadEnv(process.env.NODE_ENV || 'production', process.cwd(), '');
+const ASSET_PREFIX = (env.PUBLIC_ASSET_PREFIX || process.env.PUBLIC_ASSET_PREFIX || '').trim().replace(/\/+$/, '');
 const DEFAULT_LAST_UPDATED = `${SITE_INFO.updated}T00:00:00.000Z`;
 const LAST_UPDATED_BY_URL = new Map(
   [
@@ -28,6 +31,7 @@ export default defineConfig({
   site: SITE,
   trailingSlash: 'always',
   prefetch: true,
+  build: ASSET_PREFIX ? { assetsPrefix: ASSET_PREFIX } : {},
   integrations: [
     mdx(),
     sitemap({

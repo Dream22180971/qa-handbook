@@ -10,7 +10,7 @@ import { TASKS } from '../data/tasks';
 import { LEARNING_PATHS, pathHours, pathChapterNumbers } from '../data/learning-paths';
 import { INTERVIEW_QUESTIONS } from '../data/interview-questions';
 import { BUSINESS_SCENARIOS } from '../data/business-scenarios';
-import { BANK_SECTIONS, BANK_QUESTIONS } from '../data/interview-bank';
+import { BANK_QUESTIONS } from '../data/interview-bank';
 
 const PATH_SEARCH_ALIASES: Record<string, string> = {
   'zero-to-qa': '零基础转行 零基础入门 转行学测试',
@@ -36,12 +36,17 @@ export const GET: APIRoute = async () => {
   for (const chapter of PUBLISHED_CHAPTERS) {
     const entry = byId.get(chapter.slug);
     if (!entry) continue;
-    const body = stripMdx(entry.body ?? '').slice(0, 8000);
+    const rawBody = entry.body ?? '';
+    const headings = [...rawBody.matchAll(/^#{2,3}\s+(.+)$/gm)]
+      .map((match) => match[1].replace(/[#*`]/g, '').trim())
+      .slice(0, 24)
+      .join(' ');
+    const body = stripMdx(rawBody).slice(0, 1200);
     items.push({
       type: '章节',
       title: `第${chapter.number}章 ${chapter.title}`,
       url: chapterHref(chapter),
-      text: `${chapter.description} 关键词：${chapter.keywords.join('、')}。${body}`,
+      text: `${chapter.description} 关键词：${chapter.keywords.join('、')}。${headings} ${body}`,
     });
   }
 
@@ -107,17 +112,6 @@ export const GET: APIRoute = async () => {
       url: `/interview/#q-${question.id}`,
       text: `面试题 场景面试题 面试自测 ${question.category} ${question.difficulty} ${question.tags.join(' ')} ${question.answer.join(' ')} 追问：${question.followup} 容易扣分：${question.pitfall} 关联第${question.chapters.join('、')}章`,
     });
-  }
-
-  for (const section of BANK_SECTIONS) {
-    for (const question of section.questions) {
-      items.push({
-        type: '面试题',
-        title: question.question.replace('【2026】', '').trim(),
-        url: `/interview/bank/#q-${question.id}`,
-        text: `面试题 笔试题 八股 ${section.title} 考察点 ${question.focus} 参考答法 ${question.answer} 追问 ${question.followup} 扣分 ${question.pitfall}`,
-      });
-    }
   }
 
   for (const scenario of BUSINESS_SCENARIOS) {

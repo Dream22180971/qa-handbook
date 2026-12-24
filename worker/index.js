@@ -281,7 +281,16 @@ export default {
       }
       return jsonResponse({ error: 'not_found' }, 404, cors);
     }
-    return env.ASSETS.fetch(request);
+    const response = await env.ASSETS.fetch(request);
+    if ((request.method === 'GET' || request.method === 'HEAD') && (response.status === 200 || response.status === 304)) {
+      const contentType = response.headers.get('content-type') || '';
+      if (contentType.includes('text/html')) {
+        const headers = new Headers(response.headers);
+        headers.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=86400');
+        return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+      }
+    }
+    return response;
   },
 
   async scheduled(event, env) {

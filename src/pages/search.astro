@@ -1,5 +1,6 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
+import { SITE } from '../config';
 ---
 <PageLayout
   title="站内搜索"
@@ -8,7 +9,7 @@ import PageLayout from '../layouts/PageLayout.astro';
   description="搜索软件测试入门手册的章节、按任务找方法、学习路线、场景面试题、业务场景专题、术语、工具、资料与案例。"
   noindex
 >
-  <form class="search-form" id="search-form" action="/search/" method="get" role="search">
+  <form class="search-form" id="search-form" action="/search/" method="get" role="search" data-version={SITE.version}>
     <input
       type="search"
       id="search-input"
@@ -40,6 +41,13 @@ import PageLayout from '../layouts/PageLayout.astro';
     }
 
     let index: SearchItem[] | null = null;
+    let bankIndex: SearchItem[] | null = null;
+    let mainPromise: Promise<void> | null = null;
+    let bankPromise: Promise<void> | null = null;
+    let mainFailed = false;
+    let bankFailed = false;
+    const version = form?.dataset.version || '';
+    const withVersion = (path: string) => (version ? `${path}?v=${encodeURIComponent(version)}` : path);
 
     function escapeHtml(str: string): string {
       return str.replace(/[&<>"']/g, (ch) => {
@@ -80,8 +88,12 @@ import PageLayout from '../layouts/PageLayout.astro';
         status.textContent = '请输入关键词开始搜索。';
         return;
       }
-      if (!index) return;
-      const scored = index
+      if (!index) {
+        status.textContent = '正在加载搜索索引…';
+        return;
+      }
+      const items = bankIndex ? [...index, ...bankIndex] : index;
+      const scored = items
         .map((item) => {
           const haystack = `${item.title} ${item.text}`.toLowerCase();
           if (!tokens.every((t) => haystack.includes(t))) return null;
@@ -93,11 +105,16 @@ import PageLayout from '../layouts/PageLayout.astro';
         .slice(0, 30);
 
       if (scored.length === 0) {
+        if (!bankIndex && !bankFailed) {
+          status.textContent = '正在搜索面试题库…';
+          return;
+        }
         status.textContent = `没有找到包含「${query}」的内容。`;
         hint.hidden = false;
         return;
       }
-      status.textContent = `找到 ${scored.length} 条结果${scored.length === 30 ? '（仅显示前 30 条）' : ''}`;
+      const pendingBank = !bankIndex && !bankFailed;
+      status.textContent = `找到 ${scored.length} 条结果${scored.length === 30 ? '（仅显示前 30 条）' : ''}${pendingBank ? '（面试题库结果加载中…）' : ''}`;
       list.innerHTML = scored
         .map(
           ({ item }) =>
@@ -106,25 +123,76 @@ import PageLayout from '../layouts/PageLayout.astro';
         .join('');
     }
 
-    async function loadIndex() {
-      try {
-        const res = await fetch('/search-index.json');
-        const data = (await res.json()) as { items?: SearchItem[] } | SearchItem[];
-        index = Array.isArray(data) ? data : data.items || [];
-      } catch {
-        if (status) status.textContent = '搜索索引加载失败，请刷新页面重试。';
+    function loadMain(): Promise<void> {
+      if (!mainPromise) {
+        mainPromise = fetch(withVersion('/search-index.json'))
+          .then((res) => {
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+          })
+          .then((data: { items?: SearchItem[] } | SearchItem[]) => {
+            index = Array.isArray(data) ? data : data.items || [];
+          })
+          .catch(() => {
+            mainFailed = true;
+            if (status) status.textContent = '搜索索引加载失败，请刷新页面重试。';
+          });
       }
-      const initial = new URLSearchParams(window.location.search).get('q') || '';
-      if (input && initial) input.value = initial;
-      render(initial);
+      return mainPromise;
+    }
+
+    function loadBank(): Promise<void> {
+      if (!bankPromise) {
+        bankPromise = fetch(withVersion('/search-index-bank.json'))
+          .then((res) => {
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+          })
+          .then((data: { items?: SearchItem[] } | SearchItem[]) => {
+            bankIndex = Array.isArray(data) ? data : data.items || [];
+          })
+          .catch(() => {
+            bankFailed = true;
+          });
+      }
+      return bankPromise;
+    }
+
+    function search(query: string) {
+      if (!index) {
+        if (status) status.textContent = '正在加载搜索索引…';
+        void loadMain().then(() => {
+          if (mainFailed) return;
+          render(query);
+          if (query.trim() && !bankIndex && !bankFailed) {
+            void loadBank().then(() => {
+              if (input?.value.trim()) render(input.value);
+            });
+          }
+        });
+        return;
+      }
+      render(query);
+      if (query.trim() && !bankIndex && !bankFailed) {
+        void loadBank().then(() => {
+          if (input?.value.trim()) render(input.value);
+        });
+      }
     }
 
     let timer: number | undefined;
+    input?.addEventListener('focus', () => {
+      if (!index && !mainFailed) {
+        void loadMain().then(() => {
+          if (input?.value.trim()) search(input.value);
+        });
+      }
+    });
     input?.addEventListener('input', () => {
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
-        render(input.value);
         const q = input.value.trim();
+        search(q);
         const url = q ? `/search/?q=${encodeURIComponent(q)}` : '/search/';
         window.history.replaceState(null, '', url);
       }, 150);
@@ -132,9 +200,11 @@ import PageLayout from '../layouts/PageLayout.astro';
 
     form?.addEventListener('submit', (e) => {
       e.preventDefault();
-      render(input?.value || '');
+      search(input?.value || '');
     });
 
-    loadIndex();
+    const initial = new URLSearchParams(window.location.search).get('q') || '';
+    if (input && initial) input.value = initial;
+    if (initial) search(initial);
   </script>
 </PageLayout>
