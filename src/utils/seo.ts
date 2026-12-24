@@ -67,8 +67,8 @@ export function organizationRef(): Record<string, unknown> {
 export function copyrightHolderRef(): Record<string, unknown> {
   return {
     '@type': 'Person',
-    name: '乔鸿恩（肖恩）',
-    alternateName: SITE.author,
+    name: SITE.author,
+    alternateName: 'seanwalter',
     url: SITE.blogUrl,
   };
 }

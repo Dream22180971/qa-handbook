@@ -1,6 +1,6 @@
 # 内容许可（Content License）
 
-Copyright (c) 2026 乔鸿恩 (Sean)
+Copyright (c) 2026 肖恩 (Sean)
 
 本仓库采用代码与内容分别授权的双许可方式：
 
