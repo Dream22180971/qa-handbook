@@ -160,11 +160,14 @@ const jsonLd = [
                       <ul class="qb-tips">
                         <li class="qb-tip-follow">
                           <span>会追问</span>
-                          <Fragment set:html={inline(question.followup)} />
+                          <div>
+                            <p class="qb-fu-q"><Fragment set:html={inline(question.followup)} /></p>
+                            <p class="qb-fu-a"><Fragment set:html={inline(question.followupAnswer)} /></p>
+                          </div>
                         </li>
                         <li class="qb-tip-pit">
                           <span>别这样答</span>
-                          <Fragment set:html={inline(question.pitfall)} />
+                          <p><Fragment set:html={inline(question.pitfall)} /></p>
                         </li>
                       </ul>
                     </div>
@@ -416,6 +419,36 @@ const jsonLd = [
 
   .qb-tip-pit > span {
     color: var(--seal-ink, var(--muted));
+  }
+
+  .qb-fu-q {
+    margin: 0 0 0.25rem;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .qb-fu-a {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .qb-fu-a::before {
+    content: "怎么接：";
+    margin-right: 0.3rem;
+    color: var(--accent-2);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+  .qb-tips li > div > p {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .qb-tips li > p {
+    margin: 0;
   }
 
   .qb-new {
